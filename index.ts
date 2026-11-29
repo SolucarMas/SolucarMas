@@ -6,7 +6,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 type Item = { id: string; nombre: string; cantidad: number; precio: number; subtotal: number };
 type Order = {
   id: string; buy_order: string; session_id: string; token_ws: string | null;
-  amount_clp: number; status: string; items: Item[];
+  amount_clp: number; status: string; items: Item[]; environment: string;
+  updated_at: string; finalized_at: string | null; fulfillment_status: string; tracking: string | null;
+  user_id: string | null; customer: Record<string,string>; tbk_response: Record<string,unknown> | null; inventory_status: string;
 };
 const env = (name: string) => Deno.env.get(name)?.trim() || '';
 const site = env('WEBPAY_SITE_URL') || 'https://solucarmas.cl';
@@ -67,7 +69,7 @@ async function tbk(method: string, url: string, payload?: unknown) {
   } finally { clearTimeout(timeout); }
 }
 async function fetchOrder(column: 'id' | 'token_ws' | 'buy_order', value: string): Promise<Order | null> {
-  const { data, error } = await admin.from('webpay_orders').select('id,buy_order,session_id,token_ws,amount_clp,status,items').eq(column, value).maybeSingle();
+  const { data, error } = await admin.from('webpay_orders').select('id,buy_order,session_id,token_ws,amount_clp,status,items,environment,updated_at,finalized_at,fulfillment_status,tracking,user_id,customer,tbk_response,inventory_status').eq(column, value).maybeSingle();
   if (error) throw error;
   return (data as Order | null);
 }
@@ -90,6 +92,13 @@ async function start(req: Request): Promise<Response> {
     return json({ ok: false, error: 'La tienda aún debe confirmar precios, stock y condiciones de despacho antes de activar cobros reales.' }, 503, responseHeaders);
   let payload: Record<string, unknown>;
   try { payload = await req.json(); } catch { return json({ ok: false, error: 'Solicitud inválida.' }, 400, responseHeaders); }
+  let userId: string | null = null;
+  const bearer = req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+  if (bearer) {
+    const {data:{user},error} = await admin.auth.getUser(bearer);
+    if (error || !user?.email_confirmed_at) return json({ok:false,error:'Tu sesión no es válida. Inicia sesión nuevamente o compra como invitado.'},401,responseHeaders);
+    userId = user.id;
+  }
   const customer = (payload.customer && typeof payload.customer === 'object') ? payload.customer as Record<string, unknown> : {};
   const buyer = {
     nombre: plain(customer.nombre, 100), correo: plain(customer.correo, 160),
@@ -117,7 +126,7 @@ async function start(req: Request): Promise<Response> {
     requested.push({ id, qty: Number(qty), expectedPrice: Number(expectedPrice) });
   }
   const { data: dbProducts, error: catalogError } = await admin.from('store_products')
-    .select('id,name,price_clp,active').in('id', [...ids]);
+    .select('id,name,price_clp,active,stock').in('id', [...ids]);
   if (catalogError || !dbProducts || dbProducts.length !== requested.length)
     return json({ ok: false, error: 'Un producto ya no está disponible en el catálogo.' }, 409, responseHeaders);
   const byId = new Map(dbProducts.map(p => [p.id, p]));
@@ -126,6 +135,8 @@ async function start(req: Request): Promise<Response> {
     const product = byId.get(requestItem.id);
     if (!product?.active || typeof product.name !== 'string' || !Number.isInteger(product.price_clp) || product.price_clp < 1 || product.price_clp > 5000000)
       return json({ ok: false, error: 'Uno de los productos ya no está disponible.' }, 409, responseHeaders);
+    if (environment === 'production' && product.stock != null && product.stock < requestItem.qty)
+      return json({ok:false,error:`Stock insuficiente: ${product.name}. Actualiza tu carrito.`},409,responseHeaders);
     if (product.price_clp !== requestItem.expectedPrice)
       return json({ ok: false, error: 'Los precios cambiaron. Actualiza el carrito antes de pagar.' }, 409, responseHeaders);
     items.push({ id: product.id, nombre: product.name, cantidad: requestItem.qty,
@@ -137,7 +148,7 @@ async function start(req: Request): Promise<Response> {
   const sessionId = crypto.randomUUID();
   const { data, error } = await admin.from('webpay_orders')
     .insert({ buy_order: buyOrder, session_id: sessionId, amount_clp: amount,
-      customer: buyer, items, status: 'creating', environment })
+      customer: buyer, items, status: 'creating', environment, user_id: userId })
     .select('id').single();
   if (error || !data?.id) return json({ ok: false, error: 'No se pudo registrar el pedido.' }, 503, responseHeaders);
   try {
@@ -155,6 +166,72 @@ async function start(req: Request): Promise<Response> {
     await updateOrder(data.id, { status: 'failed' });
     return json({ ok: false, error: 'No se pudo iniciar Webpay. No se realizó ningún cobro.' }, 502, responseHeaders);
   }
+}
+// El correo nunca determina si un pago fue aprobado. El outbox ya está guardado en SQL.
+async function sendSaleMail(id: string) {
+  const row = await fetchOrder('id',id);
+  if (!row || row.status !== 'authorized' || !row.finalized_at || row.environment !== 'production') return;
+  const key = env('RESEND_API_KEY');
+  const from = env('SALES_FROM_EMAIL') || env('CONTACT_FROM_EMAIL') || env('QUOTE_FROM_EMAIL');
+  if (!key || !from) return;
+  const money = (n: number) => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+  const lines = row.items.map(i=>`${i.nombre} × ${i.cantidad} — ${money(i.subtotal)}`).join('\n');
+  const common = `Pedido: ${row.buy_order}\n${lines}\nTotal pagado: ${money(row.amount_clp)}\nDespacho no incluido en el pago.`;
+  await Promise.all(['customer','store'].map(async kind=>{
+    const {data:claim,error} = await admin.rpc('claim_webpay_mail',{p_id:id,p_kind:kind});
+    if (error || !claim) return;
+    const buyer = row.customer;
+    const customerMail = kind==='customer';
+    const subject = customerMail ? `[SOLUCAR MÁS] Confirmación de compra ${row.buy_order}` : `[SOLUCAR MÁS] NUEVA VENTA | ${row.buy_order}`;
+    const text = customerMail ? `Gracias por tu compra, ${buyer.nombre}.\nTu pago fue aprobado.\n\n${common}\n\nCoordinaremos la entrega contigo. Consultas: contacto@solucarmas.cl.` :
+      `Nueva venta pagada.\n${common}\n\nCliente: ${buyer.nombre}\nCorreo: ${buyer.correo}\nTeléfono: ${buyer.telefono}\nComuna: ${buyer.comuna}\nIndicaciones: ${buyer.notas || 'No indicadas'}\nAutorización: ${row.tbk_response?.authorization_code || 'No disponible'}\n${row.inventory_status==='review'?'ATENCIÓN: revisar inventario en el panel.':''}`;
+    let sent = false; let providerId: string|null = null;
+    try {
+      const response = await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json','Idempotency-Key':`solucar-sale-${id}-${kind}`},body:JSON.stringify({from,to:[customerMail?buyer.correo:'contacto@solucarmas.cl'],subject,text,reply_to:'contacto@solucarmas.cl'})});
+      const data = await response.json().catch(()=>({}));
+      sent = response.ok && typeof data.id==='string'; providerId=sent?data.id:null;
+    } catch { /* mantener pendiente de reintento */ }
+    const {error:saveError} = await admin.from('webpay_mail_outbox').update({state:sent?'sent':'failed',provider_id:providerId,lease_until:null}).eq('order_id',id).eq('kind',kind).eq('claim_id',claim);
+    if (saveError) console.error('No se pudo guardar estado de correo',kind);
+  }));
+}
+async function finishResult(row: Order, result: Record<string,unknown>) {
+  if (approved(result,row)) {
+    const {error} = await admin.rpc('finalize_webpay_sale',{p_id:row.id,p_response:responseSubset(result)});
+    if (error) throw error;
+    try { await sendSaleMail(row.id); } catch { console.error('Postventa: correo pendiente'); }
+  } else {
+    const matches = result.buy_order === row.buy_order && result.session_id === row.session_id && Number(result.amount) === row.amount_clp;
+    const state = matches && result.status === 'FAILED' ? 'rejected' : 'review';
+    const {error} = await admin.from('webpay_orders').update({status:state,tbk_response:responseSubset(result),updated_at:new Date().toISOString(),finished_at:new Date().toISOString()}).eq('id',row.id).in('status',['processing','review']);
+    if (error) throw error;
+  }
+}
+async function reconcile(row:Order) {
+  if (!row.token_ws || row.environment!==environment || !['processing','review'].includes(row.status)) return;
+  // Dejar terminar el commit original antes de consultar Transbank.
+  if (row.status==='processing' && Date.now()-Date.parse(row.updated_at)<60000) return;
+  try { const result=await tbk('GET',`${transactionUrl}/${encodeURIComponent(row.token_ws)}`); await finishResult(row,result); }
+  catch { console.error('Postventa: conciliación pendiente'); }
+}
+async function adminRetry(req:Request):Promise<Response> {
+  const h=cors(req);
+  if (!allowedOrigins.has(req.headers.get('origin')||'')) return json({ok:false},403,h);
+  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+  if (!token) return json({ok:false},401,h);
+  const {data:{user},error}=await admin.auth.getUser(token);
+  if (error || !user) return json({ok:false},401,h);
+  if (!env('SUPABASE_ANON_KEY')) return json({ok:false},503,h);
+  const client=createClient(supabaseUrl,env('SUPABASE_ANON_KEY'),{global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false}});
+  const {data:allowed,error:roleError}=await client.rpc('is_store_admin');
+  if(roleError || allowed!==true) return json({ok:false},403,h);
+  const id=new URL(req.url).searchParams.get('pedido')||'';
+  if(!uuidOk(id)) return json({ok:false},400,h);
+  const row=await fetchOrder('id',id);
+  if(!row) return json({ok:false},404,h);
+  if(['review','processing'].includes(row.status)) await reconcile(row);
+  else await sendSaleMail(id);
+  return json({ok:true},200,h);
 }
 async function callback(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -174,7 +251,9 @@ async function callback(request: Request): Promise<Response> {
   if (tokenOk(token)) {
     const row = await fetchOrder('token_ws', token);
     if (!row) return landing(undefined, 'pedido-no-reconocido');
-    if (['authorized', 'rejected', 'aborted', 'review', 'failed'].includes(row.status)) return landing(row.id);
+    if (row.environment !== environment) return landing(row.id);
+    if (['authorized', 'rejected', 'aborted', 'failed'].includes(row.status)) return landing(row.id);
+    if (['review','processing'].includes(row.status)) { await reconcile(row); return landing(row.id); }
     // Marcar processing de forma condicional evita confirmar dos veces el mismo token.
     const { data: locked, error } = await admin.from('webpay_orders')
       .update({ status: 'processing', updated_at: new Date().toISOString() })
@@ -190,21 +269,19 @@ async function callback(request: Request): Promise<Response> {
         return landing(row.id);
       }
     }
-    const matches = result.buy_order === row.buy_order && result.session_id === row.session_id && Number(result.amount) === row.amount_clp;
-    const status = !matches ? 'review' : approved(result, row) ? 'authorized' : 'rejected';
-    await updateOrder(row.id, { status, tbk_response: responseSubset(result), finished_at: new Date().toISOString() });
+    try { await finishResult(row,result); } catch { console.error('Postventa: confirmación pendiente'); }
     return landing(row.id);
   }
   if (tokenOk(abortedToken)) {
     const row = await fetchOrder('token_ws', abortedToken);
     if (!row) return landing(undefined, 'pedido-no-reconocido');
-    if (['pending', 'creating'].includes(row.status)) await updateOrder(row.id, { status: 'aborted', finished_at: new Date().toISOString() });
+    if (['pending', 'creating'].includes(row.status)) await admin.from('webpay_orders').update({ status: 'aborted', finished_at: new Date().toISOString() }).eq('id',row.id).in('status',['pending','creating']);
     return landing(row.id);
   }
   if (orderOk(abortOrder) && abortSession) {
     const row = await fetchOrder('buy_order', abortOrder);
     if (!row || row.session_id !== abortSession) return landing(undefined, 'pedido-no-reconocido');
-    if (['pending', 'creating'].includes(row.status)) await updateOrder(row.id, { status: 'aborted', finished_at: new Date().toISOString() });
+    if (['pending', 'creating'].includes(row.status)) await admin.from('webpay_orders').update({ status: 'aborted', finished_at: new Date().toISOString() }).eq('id',row.id).in('status',['pending','creating']);
     return landing(row.id);
   }
   return landing(undefined, 'sin-token');
@@ -216,9 +293,14 @@ async function status(request: Request): Promise<Response> {
   if (!uuidOk(id)) return json({ ok: false, error: 'Referencia inválida.' }, 400, h);
   const row = await fetchOrder('id', id);
   if (!row) return json({ ok: false, error: 'Pedido no encontrado.' }, 404, h);
+  let mailAccepted=false;
+  if(row.finalized_at && row.environment==='production' && row.status==='authorized'){
+    const {data}=await admin.from('webpay_mail_outbox').select('state').eq('order_id',row.id).eq('kind','customer').maybeSingle();
+    mailAccepted=data?.state==='sent';
+  }
   // No exponer ni correo, teléfono, dirección ni respuesta financiera completa al consultar públicamente.
   return json({ ok: true, pedido: row.id, orden: row.buy_order, total: row.amount_clp,
-    estado: row.status, productos: row.items.map(item => ({ nombre: item.nombre, cantidad: item.cantidad })) }, 200, h);
+    estado: row.status, correo_aceptado: mailAccepted, prueba: row.environment==='integration', asociado: !!row.user_id && !!row.finalized_at && row.environment==='production', despacho: row.status==='authorized' && row.finalized_at && row.environment==='production' ? row.fulfillment_status : null, productos: row.items.map(item => ({ nombre: item.nombre, cantidad: item.cantidad, subtotal: item.subtotal })) }, 200, h);
 }
 Deno.serve(async (request: Request): Promise<Response> => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(request) });
@@ -226,6 +308,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
   try {
     if (action === 'iniciar' && request.method === 'POST') return await start(request);
     if (action === 'retorno' && ['GET', 'POST'].includes(request.method)) return await callback(request);
+    if (action === 'postventa-admin' && request.method === 'POST') return await adminRetry(request);
     if (action === 'estado' && request.method === 'GET') return await status(request);
     return json({ ok: false, error: 'Ruta no encontrada.' }, 404, cors(request));
   } catch (e) {
