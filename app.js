@@ -4,6 +4,7 @@
 'use strict';
 const SETTINGS={contactEmail:'contacto@solucarmas.cl',cartKey:'solucar-cart-v3',themeKey:'solucar-theme'};
 let productList=[];
+const linkedQuotes=new Map();
 const cartProducts=new Map();
 let categoryNames=[],catalogTotal=0;
 const PAGE_SIZE=48;
@@ -14,6 +15,11 @@ const $=sel=>document.querySelector(sel);
 let catalogReady=false;let repaintStore=null;
 const catalogConfig=()=>window.SOLUCAR_AUTH_CONFIG||{};
 function photoForProduct(p){
+ if(p.quoteOnly){
+   const symbol=({'Filtros':'filter','Frenos':'brake','Lubricantes':'oil','Iluminación':'light','Accesorios y mantención':'wiper','Ruedas y neumáticos':'brake'})[p.category]||'package';
+   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270"><rect width="400" height="270" fill="#f2f6fa"/><circle cx="200" cy="120" r="72" fill="#e1eaf3"/><g transform="translate(152 72) scale(4)" fill="none" stroke="#173b60" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[symbol]}</g><text x="200" y="222" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#536b83" letter-spacing="1.2">REFERENCIA DE CATÁLOGO</text></svg>`);
+ }
+
  const config=catalogConfig();
  if(p.imagePath && /^[a-zA-Z0-9_./-]{1,240}$/.test(p.imagePath) && config.url){
    return config.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+p.imagePath.split('/').map(encodeURIComponent).join('/');
@@ -29,8 +35,10 @@ function refreshCategoryButtons(){
    b.setAttribute('aria-pressed',String(name===current||(!names.includes(current)&&name==='')));b.textContent=name||'Todos';return b;
  }));
 }
-function mapProduct(p){return {id:p.id,name:p.name,category:p.category,details:p.details||'',price:p.price_clp,imagePath:p.image_path};}
+function mapProduct(p){return {id:p.id,name:p.name,category:p.category,details:p.details||'',price:p.price_clp,imagePath:p.image_path,quoteOnly:p.quote_only===true};}
 function validProduct(p){return /^[a-z0-9-]{3,50}$/.test(p.id)&&Number.isInteger(p.price_clp)&&p.price_clp>0;}
+function validCatalogItem(p){return p.quote_only===true ? /^consulta-[0-9]{4}$/.test(p.id)&&typeof p.name==='string'&&p.price_clp===null : validProduct(p);}
+function quoteHref(p){const u=new URL('index.html',location.href);u.searchParams.set('producto',p.id);u.searchParams.set('repuesto',p.name);u.hash='cotizar';return u.href;}
 async function catalogRequest(path,body){
  const cfg=catalogConfig();
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url||'')||!cfg.publishableKey)throw Error('Catálogo no configurado');
@@ -41,14 +49,15 @@ async function loadEditableCatalog(){
  try{
    const ids=Object.keys(cart).filter(id=>/^[a-z0-9-]{3,50}$/.test(id)&&Number.isInteger(cart[id])&&cart[id]>=1&&cart[id]<=20);
    const requested=$('#productsGrid')?new URLSearchParams(location.search).get('producto'):null;
-   if(requested&&/^[a-z0-9-]{3,50}$/.test(requested)&&!ids.includes(requested))ids.push(requested);
+   if(requested&&/^[a-z0-9-]{3,50}$/.test(requested)&&!ids.includes(requested)&&!/^consulta-[0-9]{4}$/.test(requested))ids.push(requested);
+   if(requested&&/^consulta-[0-9]{4}$/.test(requested)){const data=await catalogRequest('sm_quote_catalog?select=id,name,category&active=eq.true&id=eq.'+requested);if(Array.isArray(data)&&data[0])linkedQuotes.set(requested,mapProduct({...data[0],details:'Solicita precio, disponibilidad y compatibilidad con tu vehículo.',price_clp:null,quote_only:true}));}
    for(let i=0;i<ids.length;i+=50){
      const data=await catalogRequest('store_products?select=id,name,category,details,price_clp,image_path,active&active=eq.true&id=in.('+ids.slice(i,i+50).join(',')+')');
      if(!Array.isArray(data))throw Error('Catálogo inválido');
      data.filter(validProduct).map(mapProduct).forEach(p=>cartProducts.set(p.id,p));
    }
    if($('#productsGrid')){
-     const cats=await catalogRequest('rpc/sm_catalog_categories_v1',{});
+     const cats=await catalogRequest('rpc/sm_categories_public_v2',{});
      if(!Array.isArray(cats))throw Error('Categorías inválidas');categoryNames=cats.filter(c=>typeof c==='string');refreshCategoryButtons();
    }
    const before=Object.keys(cart).length;
@@ -70,7 +79,7 @@ function normalizeCart(){if(!catalogReady)return;const valid=cartProducts;for(co
 function saveCart(){normalizeCart();try{localStorage.setItem(SETTINGS.cartKey,JSON.stringify(cart))}catch{}renderCart()}
 function cartLines(){normalizeCart();return [...cartProducts.values()].filter(p=>cart[p.id]).map(p=>({...p,qty:cart[p.id]}))}
 function cartSum(){return cartLines().reduce((sum,p)=>sum+p.price*p.qty,0)}
-function addToCart(id){if(!catalogReady)return toast('Espera a que carguen los precios actuales.');const p=productList.find(p=>p.id===id)||cartProducts.get(id);if(!p)return;if(!cart[id]&&Object.keys(cart).length>=8)return toast('Puedes comprar hasta 8 productos distintos por pedido.');cartProducts.set(id,p);cart[id]=Math.min(20,(cart[id]||0)+1);saveCart();toast('Producto agregado al carrito')}
+function addToCart(id){if(!catalogReady)return toast('Espera a que carguen los precios actuales.');const p=productList.find(p=>p.id===id)||cartProducts.get(id);if(!p||p.quoteOnly)return;if(!cart[id]&&Object.keys(cart).length>=8)return toast('Puedes comprar hasta 8 productos distintos por pedido.');cartProducts.set(id,p);cart[id]=Math.min(20,(cart[id]||0)+1);saveCart();toast('Producto agregado al carrito')}
 function adjustQty(id,delta){const next=(cart[id]||0)+delta;if(next<=0)delete cart[id];else cart[id]=Math.min(20,next);saveCart()}
 function renderCart(){const lines=cartLines(),count=lines.reduce((s,p)=>s+p.qty,0);const countNode=$('#cartBadge');if(countNode)countNode.textContent=count;const totalNode=$('#cartTotal');if(totalNode)totalNode.textContent=money(cartSum());const root=$('#cartItems');if(!root)return;root.replaceChildren();if(lines.length===0){root.innerHTML=`<div class="empty-cart">${icon('bag',48)}<h3>Tu carrito está vacío</h3><p>Explora la tienda esencial y añade los productos que necesites.</p><a class="button button-primary" href="${'tienda.html'}">Ir a la tienda</a></div>`}for(const p of lines){const row=document.createElement('div');row.className='cart-line';const left=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name;const small=document.createElement('small');small.textContent=money(p.price)+' c/u · catálogo actualizado';const qty=document.createElement('div');qty.className='quantity';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Quitar una unidad de '+p.name);minus.addEventListener('click',()=>adjustQty(p.id,-1));const number=document.createElement('span');number.className='qty-no';number.textContent=p.qty;const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Agregar una unidad de '+p.name);plus.addEventListener('click',()=>adjustQty(p.id,1));qty.append(minus,number,plus);left.append(title,small,qty);const right=document.createElement('div');right.className='line-total';const price=document.createElement('div');price.textContent=money(p.price*p.qty);const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='Eliminar';remove.addEventListener('click',()=>{delete cart[p.id];saveCart()});right.append(price,remove);row.append(left,right);root.append(row)}const checkout=$('#checkoutStart');if(checkout)checkout.disabled=!catalogReady||!lines.length||lines.length>8}
 let focusBeforeCart=null;
@@ -114,7 +123,7 @@ function normalizePhoneForQuote(raw,countryCode){
 }
 function setupMailForms(){
  const chosen=new URLSearchParams(location.search).get('producto');
- const description=document.querySelector('#quoteDescription');if(description && chosen && /^[a-z0-9-]{3,50}$/.test(chosen) && !description.value)description.value='Quisiera confirmar compatibilidad y disponibilidad del producto código '+chosen+'.';
+ const description=document.querySelector('#quoteDescription');if(description && chosen && /^[a-z0-9-]{3,50}$/.test(chosen) && !description.value){const name=new URLSearchParams(location.search).get('repuesto');description.value='Quisiera cotizar '+(name?name.slice(0,160)+' (referencia '+chosen+')':'el repuesto código '+chosen)+' y confirmar compatibilidad y disponibilidad.';}
 const quote=$('#quoteForm');
 if(quote)quote.addEventListener('submit',async e=>{
  e.preventDefault();
@@ -195,17 +204,17 @@ function setupStore(){
  let category='',requestedProduct=new URLSearchParams(location.search).get('producto'),linkOpened=false,page=0,requestNo=0,debounce;
  const prev=$('#catalogPrev'),next=$('#catalogNext'),pageLabel=$('#catalogPage');
  const search=$('#storeSearch'),dialog=$('#productDetail');
- const pById=id=>productList.find(p=>p.id===id)||cartProducts.get(id);
+ const pById=id=>productList.find(p=>p.id===id)||cartProducts.get(id)||linkedQuotes.get(id);
  function showDetails(id){
   const p=pById(id);if(!p||!dialog)return;
   $('#productDetailCategory').textContent=p.category;
   $('#productDetailTitle').textContent=p.name;
   $('#productDetailCode').textContent='Código de catálogo: '+p.id+' · No equivale a código OEM';
   $('#productDetailDescription').textContent=p.details||'Consulta las características de este artículo antes de comprar.';
-  $('#productDetailPrice').textContent=money(p.price);
+  $('#productDetailPrice').textContent=p.quoteOnly?'Precio a consultar':money(p.price);
   const photo=$('#productDetailPhoto');photo.src=photoForProduct(p);photo.alt='Imagen de '+p.name;
-  $('#productDetailQuote').href='index.html?producto='+encodeURIComponent(p.id)+'#cotizar';
-  const add=$('#productDetailAdd');add.disabled=!catalogReady;add.onclick=()=>{addToCart(p.id);dialog.close()};
+  $('#productDetailQuote').href=quoteHref(p);$('#productDetailQuote').textContent=p.quoteOnly?'Solicitar cotización':'Consultar compatibilidad';
+  const add=$('#productDetailAdd');add.disabled=!catalogReady;add.textContent=p.quoteOnly?'Solicitar cotización':'Agregar al carrito';add.onclick=()=>{if(p.quoteOnly){location.href=quoteHref(p);return;}addToCart(p.id);dialog.close()};
   $('#productDetailShare').onclick=async()=>{
    const url=new URL('tienda.html',location.href);url.searchParams.set('producto',p.id);url.hash='catalogo';
    try{await navigator.clipboard.writeText(url.href);toast('Enlace del producto copiado')}
@@ -226,15 +235,15 @@ function setupStore(){
    const article=document.createElement('article');article.className='product-card reveal in-view';
    const top=document.createElement('div');top.className='product-image';
    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.width=640;img.height=480;img.src=photoForProduct(p);img.alt='Imagen referencial de '+p.name;
-   const label=document.createElement('span');label.className='product-label';label.textContent=p.imagePath?'Imagen de catálogo':'Imagen referencial';top.append(img,label);
+   const label=document.createElement('span');label.className='product-label';label.textContent=p.quoteOnly?'A cotizar':p.imagePath?'Imagen de catálogo':'Imagen referencial';top.append(img,label);
    const content=document.createElement('div');content.className='product-content';
    const cat=document.createElement('span');cat.className='product-category';cat.textContent=p.category;
    const name=document.createElement('h3');name.textContent=p.name;
    const desc=document.createElement('p');desc.className='product-sub';desc.textContent=p.details||'Consulta las características y compatibilidad antes de comprar.';
    const bottom=document.createElement('div');bottom.className='product-bottom';
-   const price=document.createElement('div');price.className='product-price';price.textContent=money(p.price);
-   const small=document.createElement('small');small.textContent='Despacho no incluido · compatibilidad por confirmar';price.append(small);
-   const add=document.createElement('button');add.type='button';add.disabled=!catalogReady;add.className='add-product';add.textContent='+';add.setAttribute('aria-label','Agregar al carrito: '+p.name);add.addEventListener('click',()=>addToCart(p.id));
+   const price=document.createElement('div');price.className='product-price';price.textContent=p.quoteOnly?'A consultar':money(p.price);
+   const small=document.createElement('small');small.textContent=p.quoteOnly?'Disponibilidad por confirmar':'Despacho no incluido · compatibilidad por confirmar';price.append(small);
+   const add=document.createElement('button');add.type='button';add.disabled=!catalogReady;add.className='add-product';add.textContent=p.quoteOnly?'Cotizar':'+';if(p.quoteOnly)add.classList.add('sm-quote-button');add.setAttribute('aria-label',(p.quoteOnly?'Cotizar: ':'Agregar al carrito: ')+p.name);add.addEventListener('click',()=>{if(p.quoteOnly)location.href=quoteHref(p);else addToCart(p.id)});
    bottom.append(price,add);
    const detail=document.createElement('button');detail.type='button';detail.className='sm-product-more';detail.textContent='Ver detalles y compatibilidad';detail.addEventListener('click',()=>showDetails(p.id));
    content.append(cat,name,desc,bottom,detail);article.append(top,content);grid.append(article);
@@ -250,10 +259,10 @@ function setupStore(){
  });
  async function loadPage(){
   if(!catalogReady)return;const serial=++requestNo;prev.disabled=next.disabled=true;$('#catalogCount').textContent='Buscando…';$('#noResults').hidden=true;grid.replaceChildren();
-  try{const result=await catalogRequest('rpc/sm_catalog_page_v1',{p_query:search.value.trim(),p_category:category,p_offset:page*PAGE_SIZE});
+  try{const result=await catalogRequest('rpc/sm_catalog_public_v2',{p_query:search.value.trim(),p_category:category,p_offset:page*PAGE_SIZE});
     if(serial!==requestNo)return;if(!Array.isArray(result?.items)||!Number.isSafeInteger(result.total))throw Error('Respuesta inválida');
     catalogTotal=result.total;if(page>0&&page*PAGE_SIZE>=catalogTotal){page=Math.max(0,Math.ceil(catalogTotal/PAGE_SIZE)-1);return loadPage();}
-    productList=result.items.filter(validProduct).map(mapProduct);for(const p of productList)if(cart[p.id])cartProducts.set(p.id,p);renderCart();draw();
+    productList=result.items.filter(validCatalogItem).map(mapProduct);for(const p of productList)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);renderCart();draw();
   }catch(e){if(serial!==requestNo)return;grid.textContent='No pudimos cargar esta búsqueda. Intenta nuevamente.';$('#catalogCount').textContent='Error de conexión';prev.disabled=page===0;next.disabled=true;pageLabel.textContent='';console.warn(e);}
  }
  prev.addEventListener('click',()=>{if(page>0){page--;loadPage();}});next.addEventListener('click',()=>{page++;loadPage();});
