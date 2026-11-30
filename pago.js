@@ -7,6 +7,10 @@
   const form=$('#paymentForm'), statusNode=$('#paymentStatus'), submit=form?.querySelector('button[type="submit"]');
   let products=[],cart={},lines=[],ready=false,missingProduct=false;
   const config=window.SOLUCAR_AUTH_CONFIG||{};
+  const auth = window.supabase?.createClient && config.url && config.publishableKey ? window.supabase.createClient(config.url,config.publishableKey) : null;
+  async function showAccount(){
+    try{const {data}=await auth.auth.getSession();if(data.session?.user?.email_confirmed_at){$('#checkoutAccount').textContent='Compra asociada a tu cuenta. Podrás verla en Mis pedidos.';if(!$('#orderEmail').value)$('#orderEmail').value=data.session.user.email||'';}}catch{}
+  }
   function inform(message,kind=''){
     if(!statusNode)return;
     statusNode.textContent=message;
@@ -94,12 +98,14 @@
     submit.disabled=true;inform('Conectando de forma segura con Transbank…');
     const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),20000);
     try{
+      const headers={'Content-Type':'application/json',apikey:config.publishableKey};
+      if(auth){const {data,error}=await auth.auth.getSession();if(error)throw Error('No se pudo comprobar tu sesión. Vuelve a iniciar sesión.');if(data.session?.access_token)headers.Authorization='Bearer '+data.session.access_token;}
       const response=await fetch(checkoutUrl,{method:'POST',mode:'cors',signal:ctl.signal,
-        headers:{'Content-Type':'application/json',apikey:config.publishableKey},
+        headers,
         body:JSON.stringify({customer,items:lines.map(p=>({id:p.id,qty:p.qty,expectedPrice:p.price}))})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||data.ok!==true){
-        if(response.status===409){await loadProducts();throw Error('El precio de un producto cambió. Revisa el nuevo total antes de pagar.')}
+        if(response.status===409){await loadProducts();throw Error(data.error||'El catálogo cambió. Revisa el nuevo total antes de pagar.')}
         throw Error(data.error||`No se pudo iniciar el pago (HTTP ${response.status}).`);
       }
       const redirect=new URL(data.url);
@@ -115,5 +121,5 @@
   configureNavigation();
   if(submit){submit.textContent='Pagar con tarjeta →';submit.disabled=true}
   form?.addEventListener('submit',checkout);
-  refreshCart();loadProducts();loadCommunes();
+  refreshCart();loadProducts();loadCommunes();showAccount();
 })();

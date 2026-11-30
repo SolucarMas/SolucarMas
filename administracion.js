@@ -8,7 +8,7 @@
     status('#loginStatus','No se encontró la configuración pública de Supabase. Comprueba supabase-config.js.',true);return;
   }
   const db=window.supabase.createClient(conf.url,conf.publishableKey,{auth:{autoRefreshToken:true,persistSession:true}});
-  let products=[],editing=null,originalImage=null;
+  let products=[],editing=null,originalImage=null,sales=[],salesGeneration=0;
   const publicPhoto=path=>path ? conf.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+path.split('/').map(encodeURIComponent).join('/') : '';
   const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
   // El campo de precio es texto para mostrar separadores de miles, pero se guarda un entero.
@@ -70,11 +70,11 @@
     if(permissionError||allowed!==true){login.classList.remove('hidden');dashboard.classList.add('hidden');
       status('#loginStatus','Esta cuenta inició sesión, pero no tiene permisos de administración. Debe autorizarse su usuario en la tabla store_admins de Supabase.',true);return}
     login.classList.add('hidden');dashboard.classList.remove('hidden');$('#loggedUser').textContent=user.email||'Administrador';
-    await loadProducts();
+    await Promise.all([loadProducts(),loadSales()]);
   }
   async function loadProducts(){
     status('#listStatus','Cargando catálogo…');
-    const {data,error}=await db.from('store_products').select('id,name,category,details,price_clp,image_path,active,sort_order').order('sort_order',{ascending:true}).order('name',{ascending:true});
+    const {data,error}=await db.from('store_products').select('id,name,category,details,price_clp,image_path,active,sort_order,stock').order('sort_order',{ascending:true}).order('name',{ascending:true});
     if(error){status('#listStatus','No se pudo cargar el catálogo: '+error.message,true);return}
     products=data||[];refreshCategoryOptions();draw();status('#listStatus','');
   }
@@ -91,11 +91,12 @@
       image.src=publicPhoto(p.image_path)||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150"><rect width="180" height="150" fill="#e9edf2"/><text x="90" y="78" text-anchor="middle" font-family="Arial" font-size="14" fill="#55677b">Foto actual / referencia</text></svg>');
       const details=document.createElement('div');
       const title=document.createElement('div');title.className='item-title';title.textContent=p.name;
-      const meta=document.createElement('p');meta.className='item-meta';meta.textContent=`${p.category} · ${money(p.price_clp)} · ${p.active?'Visible':'Oculto'}`;
+      const meta=document.createElement('p');meta.className='item-meta';meta.textContent=`${p.category} · ${money(p.price_clp)} · ${p.active?'Visible':'Oculto'} · Stock: ${p.stock==null?'Sin configurar':p.stock}`;
       details.append(title,meta);
       const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.className='secondary';edit.addEventListener('click',()=>openEditor(p));
       const actions=document.createElement('div');actions.className='item-actions';
       actions.append(edit);
+      const inventory=document.createElement('button');inventory.type='button';inventory.className='secondary';inventory.textContent='Stock';inventory.addEventListener('click',()=>editStock(p,inventory));actions.append(inventory);
       const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=p.active?'Ocultar':'Publicar';
       toggle.setAttribute('aria-label',(p.active?'Ocultar':'Publicar')+' producto '+p.name);
       toggle.addEventListener('click',()=>toggleVisibility(p,toggle));actions.append(toggle);
@@ -105,6 +106,52 @@
       actions.append(remove);
       item.append(image,details,actions);root.append(item);
     }
+  }
+  async function editStock(product,button){
+    const entered=prompt('Stock disponible de '+product.name+' (vacío = control manual):',product.stock??'');
+    if(entered===null)return;
+    const raw=entered.trim(),value=raw===''?null:Number(raw);
+    if(value!==null&&(!/^\d+$/.test(raw)||!Number.isSafeInteger(value)||value>2147483647))return status('#listStatus','Stock inválido.',true);
+    button.disabled=true;
+    try{let q=db.from('store_products').update({stock:value}).eq('id',product.id);q=product.stock==null?q.is('stock',null):q.eq('stock',product.stock);const {data,error}=await q.select('id');if(error||!data?.length)throw Error(error?.message||'El stock cambió mientras editabas. Vuelve a revisar.');await loadProducts();status('#listStatus','Stock actualizado.');}catch(e){await loadProducts();status('#listStatus',e.message,true);}finally{button.disabled=false;}
+  }
+  const orderStates=['Pago recibido','En preparación','Despachado','Entregado'];
+  const paymentLabels={creating:'Creando',pending:'Pendiente',processing:'Procesando',authorized:'Pagado',rejected:'Rechazado',aborted:'Cancelado',failed:'Fallido',review:'Por conciliar'};
+  const mailLabels={pending:'Pendiente',sending:'En proceso',sent:'Aceptado por Resend',failed:'Error de envío'};
+  function el(tag,value,cls){const node=document.createElement(tag);if(value!=null)node.textContent=value;if(cls)node.className=cls;return node;}
+  async function loadSales(){
+    const generation=++salesGeneration;status('#salesStatus','Cargando pedidos…');
+    const {data,error}=await db.rpc('list_webpay_sales');if(generation!==salesGeneration)return;
+    if(error){sales=[];drawSales();return status('#salesStatus','No se pudieron cargar los pedidos. Comprueba la migración SQL y los permisos.',true);}
+    sales=Array.isArray(data)?data:[];drawSales();status('#salesStatus',`${sales.length} pedidos recientes`);
+  }
+  function drawSales(){
+    const root=$('#salesList');root.replaceChildren();const filter=$('#salesFilter').value;
+    const visible=sales.filter(o=>filter==='all'||o.status===filter||o.environment===filter||(filter==='review'&&o.status==='processing'));
+    if(!visible.length)root.append(el('p','No hay pedidos para este filtro.'));
+    for(const o of visible){
+      const card=el('article',null,'sale-row');card.append(el('h3',o.buy_order+' · '+money(o.amount_clp)),el('p',`${paymentLabels[o.status]||o.status} · ${o.environment==='production'?'REAL':'PRUEBA'} · ${new Date(o.created_at).toLocaleString('es-CL')}`));
+      if(o.status==='authorized'&&o.environment==='production')card.append(el('p',o.finalized_at?'Entrega: '+o.fulfillment_status:'Venta anterior a la actualización: revisar manualmente.'));
+      if(o.inventory_status==='review')card.append(el('p','Revisar inventario: '+(o.inventory_notes||[]).map(i=>`${i.nombre} (pedido ${i.cantidad}, disponible ${i.disponible??'sin registro'})`).join(' · '),'sale-alert'));
+      const info=el('details');info.append(el('summary','Ver productos y datos del comprador'));const c=o.customer||{};
+      for(const item of o.items||[])info.append(el('p',`${item.nombre} × ${item.cantidad} — ${money(item.subtotal)}`));
+      for(const [label,val] of [['Nombre',c.nombre],['Correo',c.correo],['Teléfono',c.telefono],['Comuna',c.comuna],['Indicaciones',c.notas],['Autorización',o.authorization_code]])if(val)info.append(el('p',label+': '+val));
+      card.append(info);
+      const buttons=el('div',null,'sale-buttons');
+      if(o.finalized_at&&o.environment==='production'&&o.status==='authorized'){
+        card.append(el('p',`Correo cliente: ${mailLabels[o.mail?.customer]||'Sin registro'} · Tienda: ${mailLabels[o.mail?.store]||'Sin registro'}`));
+        const controls=el('div',null,'sale-controls'),state=el('select'),tracking=el('input');state.setAttribute('aria-label','Estado de entrega');tracking.setAttribute('aria-label','Número o información de seguimiento');tracking.placeholder='Seguimiento (opcional)';tracking.maxLength=200;tracking.value=o.tracking||'';
+        for(const value of orderStates){const opt=el('option',value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
+        const save=el('button','Guardar estado');save.type='button';save.addEventListener('click',async()=>{save.disabled=true;const {error}=await db.rpc('update_webpay_fulfillment',{p_id:o.id,p_status:state.value,p_tracking:tracking.value});if(error){status('#salesStatus','No se pudo actualizar: '+error.message,true);save.disabled=false;}else await loadSales();});controls.append(state,tracking,save);card.append(controls);
+        if(o.mail?.customer!=='sent'||o.mail?.store!=='sent'){const retry=el('button','Reintentar correos','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
+      }
+      if(['review','processing'].includes(o.status)){const retry=el('button','Consultar con Transbank','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
+      if(buttons.childNodes.length)card.append(buttons);root.append(card);
+    }
+  }
+  async function retrySale(order,button){
+    button.disabled=true;status('#salesStatus','Consultando servidor…');
+    try{const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida');const res=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=postventa-admin&pedido='+encodeURIComponent(order.id),{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token}});if(!res.ok)throw Error('No se pudo consultar la operación.');await loadSales();}catch(e){status('#salesStatus',e.message,true);}finally{button.disabled=false;}
   }
   // Cambiar visibilidad sin borrar el registro ni las fotos; RLS exige administración autorizada.
   async function toggleVisibility(product,button){
@@ -178,7 +225,7 @@
       }
       const row={id,name,category,details:$('#productDetails').value.trim(),price_clp:price,image_path:path,
         active:$('#productActive').checked,sort_order:sort,updated_at:new Date().toISOString()};
-      const {error}=await db.from('store_products').upsert(row,{onConflict:'id'});
+      const {error}=editing?await db.from('store_products').update(row).eq('id',id):await db.from('store_products').insert(row);
       if(error)throw Error(error.message);
       status('#editStatus','Producto guardado. El catálogo público se actualizará cuando los clientes recarguen la tienda.');
       editing=id;originalImage=path;$('#productId').value=id;
@@ -194,7 +241,8 @@
     if(error)return status('#loginStatus','No se pudo iniciar sesión: '+error.message,true);
     $('#adminPassword').value='';await checkAccess();
   });
-  $('#logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
+  $('#refreshSales').addEventListener('click',loadSales);$('#salesFilter').addEventListener('change',drawSales);
+  $('#logoutBtn').addEventListener('click',async()=>{++salesGeneration;sales=[];$('#salesList').replaceChildren();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
   $('#productCategory').addEventListener('change',syncCustomCategory);
   $('#productPrice').addEventListener('input',keepPriceFormatted);
   $('#adminSearch')?.addEventListener('input',draw);
