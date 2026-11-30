@@ -1,9 +1,21 @@
-SOLUCAR MÁS: favicon para resultados de Google
+SOLUCAR MÁS — PREPARACIÓN PARA CATÁLOGO MAYORISTA (REFAX)
 
-1. En GitHub, repositorio SolucarMas, sube index.html, favicon.png, favicon.ico y apple-touch-icon.png a la RAÍZ del repositorio (junto a index.html). Conserva los demás archivos.
-2. Commit changes y espera despliegue de GitHub Pages.
-3. Comprueba https://solucarmas.cl/favicon.png en navegador: debe verse el logo.
-4. En Google Search Console, inspecciona https://solucarmas.cl/ y usa Solicitar indexación.
-5. Google puede tardar días o semanas en mostrar el favicon; no está garantizado.
+No contiene el catálogo real de Refax. Requiere un archivo autorizado del proveedor, los precios de venta de Solucar Más, disponibilidad confirmada y permisos para fotos/fichas. No incluye API de Refax ni sincronización automática.
 
-No se modificaron los componentes de Webpay, cotizaciones ni administración.
+ANTES DE PUBLICAR
+1. Respaldar el repositorio y Supabase. Probar en ambiente separado, sin pagos reales. Esta versión se basa en el último ZIP de Solucar Más y en la administración V4 de esta conversación.
+2. Ejecutar 01_catalogo_paginado.sql en Supabase SQL Editor. Crea dos funciones de lectura paginada y dos índices; conserva datos y permisos RLS existentes. Si falla, no sustituir los archivos web.
+3. Copiar app.js, tienda.html, index.html, pago.js, pago.html, administracion.js y administracion.html al repositorio (revisar diferencias si hubo ediciones posteriores). Commit y Push. Probar los productos que ya existen. No subir 02_importador_catalogo.html ni archivos del proveedor al sitio público. No cambiar index.ts de Webpay, Resend, secretos ni SQL de postventa.
+4. Probar búsqueda, cambio de página, categorías, enlace a un producto, carrito entre páginas, checkout sin pago y acceso de administrador. Conservar las compras reales desactivadas para cualquier producto sin stock o compatibilidad confirmados.
+
+IMPORTAR CUANDO SE TENGA EL ARCHIVO DE REFAX
+5. Abrir 02_importador_catalogo.html localmente con Chrome/Edge. Preparar un CSV UTF-8 según plantilla_catalogo_refax.csv. Los encabezados obligatorios son sku, nombre, categoria y precio_venta_clp. SKU debe ser el identificador único del proveedor, preservando ceros iniciales. Los precios son finales de venta, no costos. No recortar fichas incompatibles ni duplicar SKU; corregir errores. Los campos opcionales son marca, oem, compatibilidad, descripcion e imagen_path. imagen_path requiere fotos autorizadas ya subidas a store-products. Las fotos ausentes tendrán un marcador de imagen.
+6. Validar. Descargar primero un lote de hasta 250 productos. Revisar y ejecutar el SQL en un ambiente de pruebas. Luego ejecutar los demás lotes cuando corresponda. Los registros nuevos quedan ocultos (active=false) y sin stock (stock=0). El ID se obtiene de manera determinista a partir del SKU y ON CONFLICT DO NOTHING evita duplicar registros del mismo SKU. No modifica ni actualiza automáticamente los productos ya existentes.
+7. Verificar en administración con 'Solo visibles' desmarcado. Revisar precios, compatibilidades, fotos, stock efectivamente disponible y logística. Publicar únicamente productos comprobados. Si no hay stock propio ni confirmación de disponibilidad del proveedor, no ofrecer pago inmediato. En esta versión no se publica masivamente para evitar vender inventario no confirmado.
+
+ALCANCE TÉCNICO
+- Paginación de 48 artículos, búsqueda en servidor por texto (incluye código proveedor, OEM y compatibilidad si están en la ficha), categorías desde la base de datos, y administración paginada.
+- Pago consulta únicamente los IDs del carrito. El servidor Webpay sigue validando precios y cantidades como antes, con límite de 8 productos distintos por pedido.
+- Importador local genera SQL por lotes, sin claves ni credenciales. CSV de revisión es solo para revisión, no una importación directa a producción.
+- No existe aún un catálogo de vehículos estructurado ni validación automática de compatibilidad. Tampoco se modifica ni reserva el stock de Refax.
+- Pruebas realizadas: sintaxis JavaScript e importador con entradas ficticias. Pendiente: ejecución de SQL en Supabase, pruebas de navegador con la base real y verificación de permisos. No está desplegado.

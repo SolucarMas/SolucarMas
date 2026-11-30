@@ -42,10 +42,17 @@
     }
     const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),15000);
     try{
-      const url=config.url.replace(/\/$/,'')+'/rest/v1/store_products?select=id,name,price_clp,active&active=eq.true';
-      const response=await fetch(url,{headers:{apikey:config.publishableKey},signal:ctrl.signal,cache:'no-store'});
-      if(!response.ok)throw Error(`No se pudo obtener el catálogo (HTTP ${response.status}).`);
-      const rows=await response.json();if(!Array.isArray(rows))throw Error('Respuesta inesperada del catálogo.');
+      let inputCart={};try{inputCart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{}
+      if(!inputCart||typeof inputCart!=='object'||Array.isArray(inputCart))inputCart={};
+      const ids=Object.keys(inputCart).filter(id=>/^[a-z0-9-]{3,50}$/.test(id)&&Number.isInteger(inputCart[id])&&inputCart[id]>=1&&inputCart[id]<=20);
+      if(ids.length>8)throw Error('El pedido admite hasta 8 productos distintos. Vuelve al carrito.');
+      let rows=[];
+      if(ids.length){
+        const url=config.url.replace(/\/$/,'')+'/rest/v1/store_products?select=id,name,price_clp,active&active=eq.true&id=in.('+ids.join(',')+')';
+        const response=await fetch(url,{headers:{apikey:config.publishableKey},signal:ctrl.signal,cache:'no-store'});
+        if(!response.ok)throw Error(`No se pudo obtener el catálogo (HTTP ${response.status}).`);
+        rows=await response.json();if(!Array.isArray(rows))throw Error('Respuesta inesperada del catálogo.');
+      }
       products=rows.filter(p=>/^[a-z0-9-]{3,50}$/.test(p.id)&&Number.isInteger(p.price_clp)&&p.price_clp>0)
         .map(p=>({id:p.id,name:p.name,price:p.price_clp}));
       ready=true;
