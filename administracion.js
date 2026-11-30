@@ -242,26 +242,41 @@
     $('#adminPassword').value='';await checkAccess();
   });
   let simulationId = null;
-  $('#simulateSale').addEventListener('click',()=>{
+  function newSimulation(){
     simulationId=crypto.randomUUID();
-    $('#simulationOrder').textContent='Pedido PRUEBA-'+simulationId.slice(0,8);
+    $('#simulationOrder').textContent='Pedido PRUEBA-'+simulationId.slice(0,8).toUpperCase();
     $('#simulationStage').selectedIndex=0;
-    $('#simulationResult').classList.remove('hidden');
+    for(const sel of ['#simulationStatus','#simulationStatusCustomer','#simulationStatusStore'])status(sel,'');
+  }
+  newSimulation();
+  $('#simulateSale').addEventListener('click',newSimulation);
+  $('#simulationEmail').addEventListener('change',()=>{newSimulation();});
+  async function sendSimulation(kind){
+    const input=$('#simulationEmail');
+    if(!input.value.trim()||!input.checkValidity()){input.reportValidity();return status('#simulationStatus','Ingresa un correo válido para el cliente de prueba.',true);}
+    if(!simulationId)newSimulation();
+    const controls=['#simulationMailCustomer','#simulationMailStore','#simulationMailBoth','#simulateSale','#simulationEmail'].map($);
+    controls.forEach(el=>el.disabled=true);
+    const requested=kind==='ambos'?['cliente','tienda']:[kind];
+    const selector=k=>k==='cliente'?'#simulationStatusCustomer':'#simulationStatusStore';
+    requested.forEach(k=>status(selector(k),'Solicitando envío a Resend…'));
     status('#simulationStatus','');
-  });
-  $('#simulationMail').addEventListener('click',async()=>{
-    if(!simulationId)return;
-    const btn=$('#simulationMail'), startBtn=$('#simulateSale');btn.disabled=true;startBtn.disabled=true;
-    status('#simulationStatus','Enviando correos de prueba…');
     try {
-      const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida');
-      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId})});
-      const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'No se pudo enviar');
-      status('#simulationStatus',result.results.map(x=>x.kind+': '+(x.accepted?'Aceptado por Resend; revisa el buzón':'No aceptado (HTTP '+x.http+')')).join('\n'),result.results.some(x=>!x.accepted));
-    }catch(e){status('#simulationStatus',e.message,true);}finally{btn.disabled=false;startBtn.disabled=false;}
-  });
+      const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida. Inicia sesión nuevamente.');
+      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId,kind,customerEmail:input.value.trim()})});
+      const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'No se pudo enviar (HTTP '+r.status+').');
+      if(!Array.isArray(result.results)||result.results.length!==requested.length||!requested.every(k=>result.results.some(x=>x.kind===k&&typeof x.to==='string')))throw Error('Actualiza primero la función webpay a la versión de postcompra. No se puede confirmar este resultado.');
+      for(const x of result.results){
+        status(selector(x.kind),x.accepted?'Aceptado por Resend → '+x.to+'\nID: '+x.providerId:'No se confirmó el envío a '+x.to+' ('+(x.http?'HTTP '+x.http:'sin respuesta')+'). Revisa Resend o reintenta con el mismo pedido.',!x.accepted);
+      }
+      status('#simulationStatus',result.results.every(x=>x.accepted)?'Solicitud aceptada. Revisa la bandeja de entrada y spam.':'Uno o más correos no se confirmaron.',result.results.some(x=>!x.accepted));
+    }catch(e){requested.forEach(k=>status(selector(k),e.message,true));status('#simulationStatus','No se pudo confirmar la prueba.',true);}finally{controls.forEach(el=>el.disabled=false);}
+  }
+  $('#simulationMailCustomer').addEventListener('click',()=>sendSimulation('cliente'));
+  $('#simulationMailStore').addEventListener('click',()=>sendSimulation('tienda'));
+  $('#simulationMailBoth').addEventListener('click',()=>sendSimulation('ambos'));
   $('#refreshSales').addEventListener('click',loadSales);$('#salesFilter').addEventListener('change',drawSales);
-  $('#logoutBtn').addEventListener('click',async()=>{++salesGeneration;sales=[];$('#salesList').replaceChildren();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
+  $('#logoutBtn').addEventListener('click',async()=>{++salesGeneration;sales=[];$('#salesList').replaceChildren();$('#simulationEmail').value='contacto@solucarmas.cl';newSimulation();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
   $('#productCategory').addEventListener('change',syncCustomCategory);
   $('#productPrice').addEventListener('input',keepPriceFormatted);
   $('#adminSearch')?.addEventListener('input',draw);
