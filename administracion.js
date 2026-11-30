@@ -241,6 +241,25 @@
     if(error)return status('#loginStatus','No se pudo iniciar sesión: '+error.message,true);
     $('#adminPassword').value='';await checkAccess();
   });
+  let simulationId = null;
+  $('#simulateSale').addEventListener('click',()=>{
+    simulationId=crypto.randomUUID();
+    $('#simulationOrder').textContent='Pedido PRUEBA-'+simulationId.slice(0,8);
+    $('#simulationStage').selectedIndex=0;
+    $('#simulationResult').classList.remove('hidden');
+    status('#simulationStatus','');
+  });
+  $('#simulationMail').addEventListener('click',async()=>{
+    if(!simulationId)return;
+    const btn=$('#simulationMail'), startBtn=$('#simulateSale');btn.disabled=true;startBtn.disabled=true;
+    status('#simulationStatus','Enviando correos de prueba…');
+    try {
+      const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida');
+      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId})});
+      const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'No se pudo enviar');
+      status('#simulationStatus',result.results.map(x=>x.kind+': '+(x.accepted?'Aceptado por Resend; revisa el buzón':'No aceptado (HTTP '+x.http+')')).join('\n'),result.results.some(x=>!x.accepted));
+    }catch(e){status('#simulationStatus',e.message,true);}finally{btn.disabled=false;startBtn.disabled=false;}
+  });
   $('#refreshSales').addEventListener('click',loadSales);$('#salesFilter').addEventListener('change',drawSales);
   $('#logoutBtn').addEventListener('click',async()=>{++salesGeneration;sales=[];$('#salesList').replaceChildren();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
   $('#productCategory').addEventListener('change',syncCustomCategory);
