@@ -246,16 +246,19 @@
     simulationId=crypto.randomUUID();
     $('#simulationOrder').textContent='Pedido PRUEBA-'+simulationId.slice(0,8).toUpperCase();
     $('#simulationStage').selectedIndex=0;
+    $('#simulationConsent').checked=false;
     for(const sel of ['#simulationStatus','#simulationStatusCustomer','#simulationStatusStore'])status(sel,'');
   }
   newSimulation();
   $('#simulateSale').addEventListener('click',newSimulation);
-  $('#simulationEmail').addEventListener('change',()=>{newSimulation();});
+  $('#simulationEmail').addEventListener('input',newSimulation);
   async function sendSimulation(kind){
     const input=$('#simulationEmail');
     if(!input.value.trim()||!input.checkValidity()){input.reportValidity();return status('#simulationStatus','Ingresa un correo válido para el cliente de prueba.',true);}
     if(!simulationId)newSimulation();
-    const controls=['#simulationMailCustomer','#simulationMailStore','#simulationMailBoth','#simulateSale','#simulationEmail'].map($);
+    const consent=$('#simulationConsent');
+    if(kind!=='tienda'&&!consent.checked){consent.focus();return status('#simulationStatus','Confirma que tienes permiso para enviar el correo de prueba.',true);}
+    const controls=['#simulationMailCustomer','#simulationMailStore','#simulationMailBoth','#simulateSale','#simulationEmail','#simulationConsent'].map($);
     controls.forEach(el=>el.disabled=true);
     const requested=kind==='ambos'?['cliente','tienda']:[kind];
     const selector=k=>k==='cliente'?'#simulationStatusCustomer':'#simulationStatusStore';
@@ -263,7 +266,7 @@
     status('#simulationStatus','');
     try {
       const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida. Inicia sesión nuevamente.');
-      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId,kind,customerEmail:input.value.trim()})});
+      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId,kind,customerEmail:input.value.trim(),recipientConsent:consent.checked})});
       const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'No se pudo enviar (HTTP '+r.status+').');
       if(!Array.isArray(result.results)||result.results.length!==requested.length||!requested.every(k=>result.results.some(x=>x.kind===k&&typeof x.to==='string')))throw Error('Actualiza primero la función webpay a la versión de postcompra. No se puede confirmar este resultado.');
       for(const x of result.results){
