@@ -386,3 +386,75 @@ html[data-theme="dark"] #cotizar #quoteForm .quote-form-footer .button-primary{
   #cotizar #quoteForm .quote-form-heading h3{max-width:none;}
   #cotizar #quoteForm .quote-fast-badge{margin-bottom:10px;}
 }
+
+/* SOLUCAR MÁS · Contraste nocturno 20261130. Solo afecta al tema oscuro. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --sm-dark-field: #1e2b3a;
+  --sm-dark-menu: #152230;
+  --sm-dark-text: #f2f6fc;
+  --sm-dark-muted: #aebed0;
+  --sm-dark-border: #52657b;
+  --sm-dark-focus: #ff8190;
+}
+html[data-theme="dark"] body :is(input:not([type]),input[type="text"],input[type="email"],input[type="password"],input[type="tel"],input[type="number"],input[type="search"],input[type="url"],input[type="date"],input[type="time"],textarea,select) {
+  color-scheme: dark;
+  background-color: var(--sm-dark-field) !important;
+  color: var(--sm-dark-text) !important;
+  -webkit-text-fill-color: var(--sm-dark-text) !important;
+  border-color: var(--sm-dark-border) !important;
+  caret-color: var(--sm-dark-text);
+}
+/* La regla de cotización original usa un selector de mayor especificidad. */
+html[data-theme="dark"] body #cotizar #quoteForm .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select,textarea) {
+  background-color: var(--sm-dark-field) !important;
+  color: var(--sm-dark-text) !important;
+  border-color: var(--sm-dark-border) !important;
+}
+html[data-theme="dark"] body :is(input,textarea)::placeholder,
+html[data-theme="dark"] body #cotizar #quoteForm .field :is(input,textarea)::placeholder {
+  color: var(--sm-dark-muted) !important;
+  -webkit-text-fill-color: var(--sm-dark-muted) !important;
+  opacity: 1;
+}
+html[data-theme="dark"] body :is(select,select option,select optgroup) {
+  background-color: var(--sm-dark-menu) !important;
+  color: var(--sm-dark-text) !important;
+  -webkit-text-fill-color: var(--sm-dark-text) !important;
+}
+html[data-theme="dark"] body select:disabled,
+html[data-theme="dark"] body select option:disabled { color:#aebed0!important;-webkit-text-fill-color:#aebed0!important; }
+html[data-theme="dark"] body :is(.sm-phone-field select,#profilePhoneCountry,.phone-combo select) {
+  background: var(--sm-dark-menu) !important;
+  color: var(--sm-dark-text) !important;
+  -webkit-text-fill-color: var(--sm-dark-text) !important;
+  border-color: var(--sm-dark-border) !important;
+}
+html[data-theme="dark"] body :is(.sm-phone-field select,#profilePhoneCountry) { appearance:auto; }
+html[data-theme="dark"] body .sm-password-toggle {
+  background: #283b50 !important;
+  color: var(--sm-dark-text) !important;
+  -webkit-text-fill-color: var(--sm-dark-text) !important;
+  border-color: var(--sm-dark-border) !important;
+}
+html[data-theme="dark"] body .sm-password-toggle:hover,
+html[data-theme="dark"] body .sm-password-toggle[aria-pressed="true"] { background:#394e65!important;border-color:var(--sm-dark-focus)!important; }
+html[data-theme="dark"] body :is(input,textarea,select):focus-visible,
+html[data-theme="dark"] body .sm-password-toggle:focus-visible { outline:2px solid var(--sm-dark-focus)!important;outline-offset:2px; }
+html[data-theme="dark"] body :is(input,textarea):-webkit-autofill,
+html[data-theme="dark"] body :is(input,textarea):-webkit-autofill:hover,
+html[data-theme="dark"] body :is(input,textarea):-webkit-autofill:focus {
+  -webkit-box-shadow:0 0 0 1000px var(--sm-dark-field) inset!important;
+  -webkit-text-fill-color:var(--sm-dark-text)!important;
+  caret-color:var(--sm-dark-text);
+}
+html[data-theme="dark"] body :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { accent-color:#f04452;color-scheme:dark; }
+html[data-theme="dark"] body input[type="file"] {color:var(--sm-dark-text);color-scheme:dark;}
+html[data-theme="dark"] body input[type="file"]::file-selector-button {background:#283b50;color:var(--sm-dark-text);border:1px solid var(--sm-dark-border);border-radius:8px;padding:8px 12px;cursor:pointer;}
+/* Mantener campos unidos del checkout y el buscador sin bordes adicionales. */
+html[data-theme="dark"] body .pay-fields .phone-combo input,
+html[data-theme="dark"] body .searchbox input { background:transparent!important; }
+html[data-theme="dark"] body .pay-option:has(input:checked) .pay-dot {background:#152230!important;}
+html[data-theme="dark"] body .feedback:not(.error) {color:#75dfac;}
+html[data-theme="dark"] body .feedback.error {color:#ff8e9c;}
+html[data-theme="dark"] body .auth-notice {background:#3a2b18;color:#ffe0a3;border-color:#806339;}
