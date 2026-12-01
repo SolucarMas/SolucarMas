@@ -146,12 +146,26 @@
         card.append(el('p',`Correo cliente: ${mailLabels[o.mail?.customer]||'Sin registro'} · Tienda: ${mailLabels[o.mail?.store]||'Sin registro'}`));
         const controls=el('div',null,'sale-controls'),state=el('select'),tracking=el('input');state.setAttribute('aria-label','Estado de entrega');tracking.setAttribute('aria-label','Número o información de seguimiento');tracking.placeholder='Seguimiento (opcional)';tracking.maxLength=200;tracking.value=o.tracking||'';
         for(const value of orderStates){const opt=el('option',value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
-        const save=el('button','Guardar estado');save.type='button';save.addEventListener('click',async()=>{save.disabled=true;const {error}=await db.rpc('update_webpay_fulfillment',{p_id:o.id,p_status:state.value,p_tracking:tracking.value});if(error){status('#salesStatus','No se pudo actualizar: '+error.message,true);save.disabled=false;}else await loadSales();});controls.append(state,tracking,save);card.append(controls);
+        const save=el('button','Guardar y notificar al cliente');save.type='button';save.addEventListener('click',()=>updateFulfillment(o,save,state.value,tracking.value));controls.append(state,tracking,save);card.append(controls);
+        const notice=o.fulfillment_mail;
+        if(notice){const label=notice.state==='expired'?'Plazo de reintento vencido; revisar en Resend':mailLabels[notice.state]||notice.state;card.append(el('p','Aviso de seguimiento: '+label));if(['pending','failed'].includes(notice.state)){const retry=el('button','Reintentar aviso de seguimiento','secondary');retry.type='button';retry.addEventListener('click',()=>updateFulfillment(o,retry,null,null,true));buttons.append(retry);}}
         if(o.mail?.customer!=='sent'||o.mail?.store!=='sent'){const retry=el('button','Reintentar correos','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
       }
       if(['review','processing'].includes(o.status)){const retry=el('button','Consultar con Transbank','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
       if(buttons.childNodes.length)card.append(buttons);root.append(card);
     }
+  }
+  async function updateFulfillment(order,button,newState,tracking,retry=false){
+    button.disabled=true;status('#salesStatus',retry?'Reintentando correo…':'Guardando estado y notificando…');
+    try{
+      const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida');
+      const payload=retry?{id:order.id,retry:true}:{id:order.id,status:newState,tracking};
+      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=seguimiento-admin',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result=await r.json().catch(()=>({}));if(!r.ok||!result.ok)throw Error(result.error||'No se confirmó la operación.');
+      await loadSales();
+      const messages={sent:retry?'Aviso aceptado por Resend.':'Estado guardado. Aviso aceptado por Resend.',unchanged:'El estado y el seguimiento no cambiaron; no se envió otro correo.',failed:'El estado está guardado, pero no se confirmó el envío. Puedes reintentar.',unknown:'No se confirmó el envío. Revisa el estado del pedido y del aviso antes de reintentar.',sending:'Ya hay un envío en curso. Actualiza el panel.',unconfigured:'Falta configurar el remitente o la clave de Resend. Estado guardado.',expired:'Plazo de reintento vencido. Revisa el historial de Resend.',superseded:'Existe un estado más reciente. Actualiza el panel.',none:'No hay aviso de seguimiento registrado.',unavailable:'Pedido no disponible.'};
+      status('#salesStatus',messages[result.mail]||'Revisa el estado del aviso en el panel.',!['sent','unchanged','sending'].includes(result.mail));
+    }catch(e){await loadSales();status('#salesStatus',e.message+' Revisa el pedido antes de repetir.',true);}finally{button.disabled=false;}
   }
   async function retrySale(order,button){
     button.disabled=true;status('#salesStatus','Consultando servidor…');
@@ -245,13 +259,13 @@
     if(error)return status('#loginStatus','No se pudo iniciar sesión: '+error.message,true);
     $('#adminPassword').value='';await checkAccess();
   });
-  let simulationId = null;
+  let simulationId = null, simulationEvent = null;
   function newSimulation(){
-    simulationId=crypto.randomUUID();
+    simulationId=crypto.randomUUID();simulationEvent=null;$('#simulationTracking').value='';
     $('#simulationOrder').textContent='Pedido PRUEBA-'+simulationId.slice(0,8).toUpperCase();
     $('#simulationStage').selectedIndex=0;
     $('#simulationConsent').checked=false;
-    for(const sel of ['#simulationStatus','#simulationStatusCustomer','#simulationStatusStore'])status(sel,'');
+    for(const sel of ['#simulationStatus','#simulationStatusCustomer','#simulationStatusStore','#simulationStatusFulfillment'])status(sel,'');
   }
   newSimulation();
   $('#simulateSale').addEventListener('click',newSimulation);
@@ -262,15 +276,20 @@
     if(!simulationId)newSimulation();
     const consent=$('#simulationConsent');
     if(kind!=='tienda'&&!consent.checked){consent.focus();return status('#simulationStatus','Confirma que tienes permiso para enviar el correo de prueba.',true);}
-    const controls=['#simulationMailCustomer','#simulationMailStore','#simulationMailBoth','#simulateSale','#simulationEmail','#simulationConsent'].map($);
+    const controls=['#simulationMailCustomer','#simulationMailStore','#simulationMailBoth','#simulateSale','#simulationEmail','#simulationConsent','#simulationStage','#simulationTracking','#simulationMailStatus'].map($);
     controls.forEach(el=>el.disabled=true);
     const requested=kind==='ambos'?['cliente','tienda']:[kind];
-    const selector=k=>k==='cliente'?'#simulationStatusCustomer':'#simulationStatusStore';
+    const selector=k=>k==='estado'?'#simulationStatusFulfillment':k==='cliente'?'#simulationStatusCustomer':'#simulationStatusStore';
     requested.forEach(k=>status(selector(k),'Solicitando envío a Resend…'));
     status('#simulationStatus','');
     try {
       const {data}=await db.auth.getSession();if(!data.session)throw Error('Sesión vencida. Inicia sesión nuevamente.');
-      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId,kind,customerEmail:input.value.trim(),recipientConsent:consent.checked})});
+      if(kind==='estado'){
+        const stage=$('#simulationStage').value,tracking=$('#simulationTracking').value;
+        const key=JSON.stringify([stage,tracking,input.value.trim()]);
+        if(!simulationEvent||simulationEvent.key!==key)simulationEvent={key,eventId:crypto.randomUUID(),eventDate:new Date().toISOString()};
+      }
+      const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=simular-postventa',{method:'POST',headers:{apikey:conf.publishableKey,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id:simulationId,kind,customerEmail:input.value.trim(),recipientConsent:consent.checked,...(kind==='estado'?{stage:$('#simulationStage').value,tracking:$('#simulationTracking').value,eventId:simulationEvent.eventId,eventDate:simulationEvent.eventDate}:{})})});
       const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'No se pudo enviar (HTTP '+r.status+').');
       if(!Array.isArray(result.results)||result.results.length!==requested.length||!requested.every(k=>result.results.some(x=>x.kind===k&&typeof x.to==='string')))throw Error('Actualiza primero la función webpay a la versión de postcompra. No se puede confirmar este resultado.');
       for(const x of result.results){
@@ -279,6 +298,7 @@
       status('#simulationStatus',result.results.every(x=>x.accepted)?'Solicitud aceptada. Revisa la bandeja de entrada y spam.':'Uno o más correos no se confirmaron.',result.results.some(x=>!x.accepted));
     }catch(e){requested.forEach(k=>status(selector(k),e.message,true));status('#simulationStatus','No se pudo confirmar la prueba.',true);}finally{controls.forEach(el=>el.disabled=false);}
   }
+  $('#simulationMailStatus').addEventListener('click',()=>sendSimulation('estado'));
   $('#simulationMailCustomer').addEventListener('click',()=>sendSimulation('cliente'));
   $('#simulationMailStore').addEventListener('click',()=>sendSimulation('tienda'));
   $('#simulationMailBoth').addEventListener('click',()=>sendSimulation('ambos'));
