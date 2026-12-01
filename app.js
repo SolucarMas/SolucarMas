@@ -259,13 +259,13 @@ function setupStore(){
  });
  async function loadPage(){
   if(!catalogReady)return;const serial=++requestNo;prev.disabled=next.disabled=true;$('#catalogCount').textContent='Buscando…';$('#noResults').hidden=true;grid.replaceChildren();
-  try{const result=await catalogRequest('rpc/sm_catalog_public_v2',{p_query:search.value.trim(),p_category:category,p_offset:page*PAGE_SIZE});
+  try{const result=await catalogRequest('rpc/sm_catalog_fitment_v3',{p_query:search.value.trim(),p_category:category,p_offset:page*PAGE_SIZE,p_brand:$('#fitBrand')?.value.trim()||'',p_model:$('#fitModel')?.value.trim()||'',p_year:$('#fitYear')?.value&&$('#fitYear').checkValidity()?Number($('#fitYear').value):null,p_engine:$('#fitEngine')?.value.trim()||''});
     if(serial!==requestNo)return;if(!Array.isArray(result?.items)||!Number.isSafeInteger(result.total))throw Error('Respuesta inválida');
     catalogTotal=result.total;if(page>0&&page*PAGE_SIZE>=catalogTotal){page=Math.max(0,Math.ceil(catalogTotal/PAGE_SIZE)-1);return loadPage();}
     productList=result.items.filter(validCatalogItem).map(mapProduct);for(const p of productList)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);renderCart();draw();
   }catch(e){if(serial!==requestNo)return;grid.textContent='No pudimos cargar esta búsqueda. Intenta nuevamente.';$('#catalogCount').textContent='Error de conexión';prev.disabled=page===0;next.disabled=true;pageLabel.textContent='';console.warn(e);}
  }
  prev.addEventListener('click',()=>{if(page>0){page--;loadPage();}});next.addEventListener('click',()=>{page++;loadPage();});
- search.addEventListener('input',()=>{clearTimeout(debounce);++requestNo;prev.disabled=next.disabled=true;page=0;debounce=setTimeout(loadPage,300);});repaintStore=loadPage;
+ search.addEventListener('input',()=>{clearTimeout(debounce);++requestNo;prev.disabled=next.disabled=true;page=0;debounce=setTimeout(loadPage,300);});for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])$(id)?.addEventListener('change',()=>{page=0;loadPage();});$('#fitClear')?.addEventListener('click',()=>{for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])if($(id))$(id).value='';page=0;loadPage();});repaintStore=loadPage;
 }
 document.addEventListener('DOMContentLoaded',()=>{setupUI();setupMailForms();setupStore();setupReveals();setupQuoteHelpers();loadEditableCatalog()});

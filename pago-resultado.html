@@ -28,12 +28,12 @@
 <p id="resultMessage">Consultando el estado real del pedido con SOLUCAR MÁS. La página no confirma pagos basándose en la dirección del navegador.</p>
 <div class="detail" hidden="" id="receiptDetails">
 <div><span>Orden</span><strong id="receiptOrder">—</strong></div>
-<div><span>Total de productos</span><strong id="receiptAmount">—</strong></div>
+<div><span>Total pagado por productos</span><strong id="receiptAmount">—</strong></div>
 <div><span>Estado</span><strong id="receiptStatus">—</strong></div>
 </div>
 <p class="test-banner" id="testBanner" hidden>Modo de integración: esta operación no corresponde a una compra real.</p>
 <section class="receipt-items" id="receiptItems" hidden><h2>Resumen de tu pedido</h2><div id="receiptLines"></div></section>
-<section class="progress" id="receiptProgress" hidden><h2>Estado del pedido</h2><ol><li>Pago recibido</li><li>En preparación</li><li>Despachado</li><li>Entregado</li></ol></section>
+<section class="progress" id="receiptProgress" hidden><h2>Estado del pedido</h2><ol><li>Pago recibido</li><li>En preparación</li><li>Listo para despacho</li><li>Despachado</li><li>Entregado</li><li hidden>Entrega no concretada</li></ol></section>
 <p class="note" id="receiptAccount" hidden></p><p class="note" id="receiptMail" hidden></p>
 <p class="note">¿Tienes dudas? Escríbenos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a> e indica el número de orden. No vuelvas a pagar si el estado es incierto.</p>
 <div class="actions"><a class="btn primary" id="ordersLink" href="cuenta.html" hidden>Ver mis pedidos</a><a class="btn" href="index.html">Volver al inicio</a><a class="btn" href="tienda.html">Ir a la tienda</a><button class="btn" id="retryButton" type="button">Consultar nuevamente</button></div>
@@ -91,9 +91,10 @@
         $('#receiptItems').hidden = !Array.isArray(data.productos) || !data.productos.length;
         const root=$('#receiptLines');root.replaceChildren();
         for(const product of data.productos||[]){const row=document.createElement('div');row.className='receipt-line';const name=document.createElement('span');name.textContent=`${product.nombre} × ${product.cantidad}`;const price=document.createElement('strong');price.textContent=Number.isFinite(product.subtotal)?cash(product.subtotal):'';row.append(name,price);root.append(row);}
+        if(data.descuento>0){const row=document.createElement('div');row.className='receipt-line';row.textContent='Descuento aplicado: −'+cash(data.descuento);root.append(row);}
         $('#receiptProgress').hidden = !paid || !data.despacho;
-        const steps=['Pago recibido','En preparación','Despachado','Entregado'];
-        $('#receiptProgress').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<=steps.indexOf(data.despacho));if(i===steps.indexOf(data.despacho))li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
+        const steps=['Pago recibido','En preparación','Listo para despacho','Despachado','Entregado','Entrega no concretada'];
+        $('#receiptProgress').querySelectorAll('li').forEach((li,i)=>{if(i===5)li.hidden=data.despacho!=='Entrega no concretada';li.classList.toggle('done',data.despacho==='Entrega no concretada'?i===5:i<=steps.indexOf(data.despacho));if(i===steps.indexOf(data.despacho))li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
         $('#receiptAccount').hidden=!paid||!!data.prueba;
         $('#receiptAccount').textContent=data.asociado?'Puedes consultar el seguimiento desde tu cuenta.':'Compra como invitado: guarda tu número de pedido para consultas.';
         $('#receiptMail').hidden=!paid||!!data.prueba;

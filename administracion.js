@@ -119,7 +119,7 @@
     button.disabled=true;
     try{let q=db.from('store_products').update({stock:value}).eq('id',product.id);q=product.stock==null?q.is('stock',null):q.eq('stock',product.stock);const {data,error}=await q.select('id');if(error||!data?.length)throw Error(error?.message||'El stock cambió mientras editabas. Vuelve a revisar.');await loadProducts();status('#listStatus','Stock actualizado.');}catch(e){await loadProducts();status('#listStatus',e.message,true);}finally{button.disabled=false;}
   }
-  const orderStates=['Pago recibido','En preparación','Despachado','Entregado'];
+  const orderStates=['Pago recibido','En preparación','Listo para despacho','Despachado','Entregado','Entrega no concretada'];
   const paymentLabels={creating:'Creando',pending:'Pendiente',processing:'Procesando',authorized:'Pagado',rejected:'Rechazado',aborted:'Cancelado',failed:'Fallido',review:'Por conciliar'};
   const mailLabels={pending:'Pendiente',sending:'En proceso',sent:'Aceptado por Resend',failed:'Error de envío'};
   function el(tag,value,cls){const node=document.createElement(tag);if(value!=null)node.textContent=value;if(cls)node.className=cls;return node;}
@@ -139,7 +139,7 @@
       if(o.inventory_status==='review')card.append(el('p','Revisar inventario: '+(o.inventory_notes||[]).map(i=>`${i.nombre} (pedido ${i.cantidad}, disponible ${i.disponible??'sin registro'})`).join(' · '),'sale-alert'));
       const info=el('details');info.append(el('summary','Ver productos y datos del comprador'));const c=o.customer||{};
       for(const item of o.items||[])info.append(el('p',`${item.nombre} × ${item.cantidad} — ${money(item.subtotal)}`));
-      for(const [label,val] of [['Nombre',c.nombre],['Correo',c.correo],['Teléfono',c.telefono],['Comuna',c.comuna],['Indicaciones',c.notas],['Autorización',o.authorization_code]])if(val)info.append(el('p',label+': '+val));
+      for(const [label,val] of [['Nombre',c.nombre],['Correo',c.correo],['Teléfono',c.telefono],['Comuna',c.comuna],['Dirección',[c.calle,c.numero,c.unidad,c.comuna,c.region].filter(Boolean).join(', ')],['Receptor',c.receptor],['Indicaciones',c.notas],['Autorización',o.authorization_code]])if(val)info.append(el('p',label+': '+val));
       card.append(info);
       const buttons=el('div',null,'sale-buttons');
       if(o.finalized_at&&o.environment==='production'&&o.status==='authorized'){
