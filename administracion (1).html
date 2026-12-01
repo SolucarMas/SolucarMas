@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+
+<html data-theme="dark" lang="es"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Administración de productos | SOLUCAR MÁS</title>
+<meta content="noindex,nofollow" name="robots"/>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eaf0f9;background:#0b121c;--paper:#162230;--outline:#314355;--muted:#b0c0d0;--red:#e42d49}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% -5%,#243343,#0b121c 45%);min-height:100vh}a{color:#e8a0ac}header{background:#0b1724;border-bottom:2px solid #b31a33}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0}
+.wrap{width:min(1050px,calc(100% - 36px));margin:auto}.brand{font-weight:900;letter-spacing:.04em}.brand b{color:#f04360}h1{font-size:clamp(1.8rem,4vw,2.65rem);margin:1.7rem 0 .4rem}h2{font-size:1.2rem}p,small{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--outline);border-radius:13px;padding:23px;margin:22px 0;box-shadow:0 16px 35px #0002}
+label{display:grid;gap:6px;color:#eff3fb;font-size:.86rem;font-weight:650;margin:12px 0}input,select,textarea{background:#0d1723;color:#fff;border:1px solid #456073;border-radius:8px;padding:12px;min-width:0;width:100%;font:inherit}textarea{min-height:85px;resize:vertical}input:focus,textarea:focus{outline:2px solid #fa4562}button{background:var(--red);border:0;color:#fff;padding:12px 17px;border-radius:8px;font:inherit;font-weight:780;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#283c50}.danger{background:#8c253b}.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 17px}.wide{grid-column:1/-1}.intro{max-width:700px}.login{max-width:470px}.status{min-height:25px;white-space:pre-wrap}.status.error{color:#ff8597}.status.good{color:#65e4ad}.hidden{display:none!important}.items{display:grid;gap:12px}.item{display:grid;grid-template-columns:80px 1fr auto;gap:15px;align-items:center;background:#111c28;border:1px solid var(--outline);padding:12px;border-radius:10px}.item img{width:80px;height:72px;object-fit:contain;background:#e9eff5;border-radius:7px}.item-title{font-weight:850}.item-meta{font-size:.79rem;color:var(--muted)}.chip{padding:3px 8px;border-radius:5px;background:#263a4d;font-size:.74rem}.chip.off{background:#642e3f}.photo-preview{max-width:190px;max-height:148px;object-fit:contain;background:#f2f5f8;border-radius:10px;display:block}.heading-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}#loginBox input{margin:4px 0}#productEditor{scroll-margin-top:16px}.check-line{display:flex;align-items:center;gap:10px}.check-line input{width:18px;height:18px}.check-line label{margin:0}.admin-field-help{display:block;font-size:.74rem;line-height:1.5;font-weight:450;color:var(--muted);margin-top:1px}.admin-field-help::selection{background:#285477;color:#fff}footer{padding:25px 0 35px;color:var(--muted);font-size:.82rem}
+@media(max-width:610px){.grid{grid-template-columns:1fr}.wide{grid-column:1}.item{grid-template-columns:65px 1fr}.item img{width:65px;height:65px}.item button{grid-column:2;justify-self:start}.card{padding:17px}}
+ .item-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+ .item-actions button{padding:10px 13px}
+ @media(max-width:610px){.item-actions{grid-column:2;justify-content:flex-start}.item-actions button{grid-column:auto}}
+ </style>
+<script src="supabase-config.js"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer="" src="administracion.js?v=seguimiento-unico-v2"></script>
+<link href="mejoras-20261105.css?v=1" rel="stylesheet"/><style>#salesList{display:grid;gap:12px;margin-top:12px}.sale-row{border:1px solid var(--line,#d7dee7);border-radius:12px;padding:14px;overflow-wrap:anywhere}.sale-row h3{margin:0 0 6px}.sale-row p{margin:5px 0}.sale-row details{margin-top:10px}.sale-row .sale-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-top:12px}.sale-row .sale-alert{font-weight:700;color:#bd6509}.sale-row .sale-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style></head><body>
+<header><div class="wrap"><div class="brand">SOLUCAR <b>MÁS</b> <span style="font-weight:450;color:#b8c6d5">/ Administración</span></div><a href="tienda.html">Volver a la tienda</a></div></header>
+<main class="wrap"><h1>Gestión de productos</h1><p class="intro">Actualiza nombres, precios, categorías, visibilidad y fotografías. El precio se escribe con separadores de miles y se guarda como número en pesos chilenos.</p>
+<section class="card login" id="loginBox"><h2>Acceso del administrador</h2><p>Inicia sesión con la cuenta que autorizaste en Supabase.</p><form id="loginForm"><label>Correo electrónico<input autocomplete="username" id="adminEmail" required="" type="email" value="contacto@solucarmas.cl"/></label><label>Contraseña<input autocomplete="current-password" id="adminPassword" required="" type="password"/></label><button type="submit">Iniciar sesión</button></form><p class="status" id="loginStatus" role="status"></p></section>
+<section class="hidden" id="dashboard">
+<div class="card heading-row"><div><strong id="loggedUser">Administrador</strong><p>Solo los usuarios autorizados mediante Supabase pueden guardar cambios.</p></div><button class="secondary" id="logoutBtn" type="button">Cerrar sesión</button></div>
+<section class="card" id="simulationPanel">
+<style>
+#simulationPanel .sim-summary{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}#simulationPanel .sim-summary div{flex:1;min-width:135px;border:1px solid var(--outline);padding:12px;border-radius:9px}#simulationPanel .sim-summary strong{display:block;font-size:1.35rem;margin-top:4px}#simulationPanel .sim-mail-card{border:1px solid var(--outline);border-radius:10px;padding:15px;margin:8px 0;min-width:0}#simulationPanel .sim-mail-card h3{font-size:1rem;margin:0 0 7px}#simulationPanel .sim-mail-card button{width:100%;margin-top:6px}#simulationPanel .status{overflow-wrap:anywhere;font-size:.85rem}#simulationPanel .sim-mail-card .status{margin-bottom:0}
+
+#simulationPanel{padding:14px 18px}
+#simulationPanel .simulation-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none}
+#simulationPanel .simulation-toggle::-webkit-details-marker{display:none}
+#simulationPanel .simulation-toggle::marker{content:""}
+#simulationPanel .simulation-toggle:focus-visible{outline:2px solid #fa4562;outline-offset:5px;border-radius:8px}
+#simulationPanel .simulation-title{font-size:1rem;font-weight:800;color:#eff3fb}
+#simulationPanel .simulation-toggle-button{display:inline-flex;align-items:center;gap:10px;background:#283c50;color:#fff;border-radius:8px;padding:10px 13px;font-size:.84rem;font-weight:780}
+#simulationPanel .simulation-toggle-button::after{content:"+";font-size:1.2rem;line-height:1}
+#simulationPanel .simulation-close{display:none}
+#simulationDisclosure[open] > summary .simulation-open{display:none}
+#simulationDisclosure[open] > summary .simulation-close{display:inline}
+#simulationDisclosure[open] > summary .simulation-toggle-button::after{content:"−"}
+#simulationDisclosure[open] > .simulation-body{margin-top:15px;padding-top:4px;border-top:1px solid var(--outline)}
+@media(max-width:420px){#simulationPanel .simulation-toggle-button{width:100%;justify-content:space-between}}
+</style>
+<details id="simulationDisclosure">
+<summary class="simulation-toggle"><span class="simulation-title">Simuladores de postcompra</span><span class="simulation-toggle-button"><span class="simulation-open">Mostrar simuladores</span><span class="simulation-close">Ocultar simuladores</span></span></summary>
+<div class="simulation-body">
+<p>Envía correos reales de prueba, sin realizar cobros, crear ventas ni modificar stock.</p>
+<div class="sim-summary"><div><small>Total ficticio</small><strong>$24.990</strong></div><div><small>Cobro real</small><strong style="color:#65e4ad">$0</strong></div></div>
+<p id="simulationOrder" aria-live="polite"></p><p>Filtro de aceite × 1: $9.990<br>Pastillas de freno × 1: $15.000</p>
+<button type="button" class="secondary" id="simulateSale">Generar nuevo pedido ficticio</button>
+<div id="simulationResult">
+<label for="simulationEmail">Correo del cliente de prueba</label><input id="simulationEmail" type="email" maxlength="254" value="contacto@solucarmas.cl" autocomplete="off" aria-describedby="simulationEmailHelp"/>
+<small id="simulationEmailHelp">Escribe cualquier correo válido al que tengas acceso o cuyo titular haya autorizado la prueba. No necesitas configurarlo en Supabase.</small>
+<div class="check-line" style="margin:12px 0"><input id="simulationConsent" type="checkbox"/><label for="simulationConsent">Confirmo que el correo es mío o que su titular autorizó recibir la prueba.</label></div>
+<div class="grid">
+<div class="sim-mail-card"><h3>Cliente · Confirmación de compra</h3><p>Recibe el resumen y un enlace privado de seguimiento de prueba (válido 30 días).</p><button type="button" id="simulationMailCustomer">Enviar correo al cliente</button><p id="simulationStatusCustomer" role="status" class="status"></p></div>
+<div class="sim-mail-card"><h3>Vendedor · Aviso de nueva venta</h3><p>Recibe el detalle del pedido y datos ficticios del comprador en contacto@solucarmas.cl.</p><button type="button" id="simulationMailStore">Enviar correo al vendedor</button><p id="simulationStatusStore" role="status" class="status"></p></div>
+</div>
+<button type="button" id="simulationMailBoth" class="secondary">Enviar ambos correos</button><p id="simulationStatus" role="status" class="status"></p>
+<small>Los asuntos llevan [PRUEBA - SIN COBRO]. Resend puede aceptar un mensaje sin garantizar su entrega. Para repetir el envío con un nuevo número, genera otro pedido ficticio.</small>
+<details><summary>Vista previa de postventa (solo simulada)</summary><h3>¡Gracias por tu compra! (PRUEBA)</h3><p>Historial ficticio: pedido de prueba · Inventario ficticio: 5 → 4 unidades por producto.</p><label>Estado de entrega simulado<select id="simulationStage"><option>Pago recibido</option><option>En preparación</option><option>Despachado</option><option>Entregado</option></select></label><input type="hidden" id="simulationTracking" value=""/><button type="button" id="simulationMailStatus">Actualizar seguimiento de prueba (sin correo)</button><p id="simulationStatusFulfillment" role="status" class="status"></p><p>La prueba no cambia ningún pedido ni inventario real.</p></details>
+</div></div></details></section><section class="card" id="salesPanel"><div class="heading-row"><div><h2>Pedidos y ventas</h2><p>Últimos 100 pedidos · al cambiar el estado o seguimiento de una venta real, se guarda el cambio y se actualiza el enlace del correo original. No se envían avisos adicionales.</p></div><button type="button" id="refreshSales" class="secondary">Actualizar</button></div><label for="salesFilter">Filtrar pedidos</label><select id="salesFilter"><option value="all">Todos</option><option value="authorized">Pagados</option><option value="review">Por conciliar</option><option value="production">Solo reales</option><option value="integration">Solo pruebas</option></select><p id="salesStatus" class="status" role="status"></p><div id="salesList"></div></section>
+<div class="card"><div class="heading-row"><div><h2>Catálogo de la tienda</h2><p id="productCount"></p><div class="sm-admin-filter"><label for="adminSearch">Buscar productos</label><input autocomplete="off" id="adminSearch" placeholder="Buscar por nombre, código o categoría" type="search"/><label class="sm-admin-check"><input id="adminActiveOnly" type="checkbox"/>Solo visibles</label></div></div><button id="newBtn" type="button">+ Nuevo producto</button></div><div class="items" id="productList"></div><nav class="inline" aria-label="Páginas del catálogo" style="justify-content:center;align-items:center;margin-top:14px"><button id="adminPrev" type="button" class="secondary" disabled>Anterior</button><span id="adminPage" aria-live="polite"></span><button id="adminNext" type="button" class="secondary" disabled>Siguiente</button></nav><p class="status" id="listStatus" role="status"></p></div>
+<div class="card hidden" id="productEditor"><div class="heading-row"><h2 id="editorTitle">Editar producto</h2><button class="secondary" id="cancelBtn" type="button">Cancelar</button></div>
+<form id="productForm"><div class="grid"><label>ID del producto <input id="productId" maxlength="50" placeholder="Se genera automáticamente" readonly=""/></label><label>Nombre del producto <input id="productName" maxlength="130" placeholder="Ej.: Filtro de combustible" required=""/></label><label>Categoría
+<select id="productCategory" required>
+  <option value="">Selecciona una categoría</option>
+  <optgroup label="Categorías habituales">
+    <option value="Accesorios">Accesorios</option>
+    <option value="Filtros">Filtros</option>
+    <option value="Lubricantes">Lubricantes</option>
+    <option value="Frenos">Frenos</option>
+    <option value="Iluminación">Iluminación</option>
+    <option value="Baterías y sistema eléctrico">Baterías y sistema eléctrico</option>
+    <option value="Refrigeración">Refrigeración</option>
+    <option value="Motor">Motor</option>
+    <option value="Correas y distribución">Correas y distribución</option>
+    <option value="Transmisión y embrague">Transmisión y embrague</option>
+    <option value="Suspensión y dirección">Suspensión y dirección</option>
+    <option value="Combustible e inyección">Combustible e inyección</option>
+    <option value="Limpiaparabrisas">Limpiaparabrisas</option>
+    <option value="Neumáticos y ruedas">Neumáticos y ruedas</option>
+    <option value="Carrocería y espejos">Carrocería y espejos</option>
+    <option value="Seguridad y señalización">Seguridad y señalización</option>
+    <option value="Herramientas">Herramientas</option>
+    <option value="Escape y emisiones">Escape y emisiones</option>
+  </optgroup>
+  <optgroup id="existingCategoriesGroup" label="Otras categorías de tu catálogo"></optgroup>
+  <option value="__new__">+ Crear otra categoría…</option>
+</select>
+<small class="admin-field-help">Estas categorías también se usarán en los filtros de la tienda.</small>
+</label>
+<label>Precio en pesos chilenos (CLP)
+<input id="productPrice" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Ej.: 25.000" aria-describedby="productPriceHelp" required/>
+<small id="productPriceHelp" class="admin-field-help">Los puntos se agregan automáticamente. Ejemplo: 25000 → 25.000.</small>
+</label>
+<label id="customCategoryRow" class="wide hidden">Nombre de la nueva categoría
+<input id="productCategoryCustom" type="text" maxlength="60" placeholder="Ej.: Mangueras" autocomplete="off" />
+<small class="admin-field-help">Se guardará como una categoría nueva y aparecerá en los filtros de la tienda.</small>
+</label><label class="wide">Descripción / compatibilidad <textarea id="productDetails" maxlength="750" placeholder="Especificaciones y vehículo compatible"></textarea></label>
+<label>Orden en la tienda <input id="productSort" max="99999" min="0" step="1" type="number" value="100"/></label><div class="check-line"><input checked="" id="productActive" type="checkbox"/><label for="productActive">Producto visible en la tienda</label></div>
+<label class="wide">Fotografía (JPG, PNG o WebP, máximo 5 MB)<input accept="image/jpeg,image/png,image/webp" id="productPhoto" type="file"/></label>
+<div class="wide"><img alt="Vista previa de la fotografía" class="photo-preview hidden" id="productPreview"/><p class="item-meta">Si no cargas una imagen nueva, se conservará la actual. Los productos originales mantienen su foto referencial hasta reemplazarla.</p></div>
+</div><div class="inline"><button id="saveBtn" type="submit">Guardar producto</button><button class="secondary" id="resetPhotoBtn" type="button">Descartar foto seleccionada</button></div><p class="status" id="editStatus" role="status"></p></form>
+</div></section>
+</main><footer class="wrap">SOLUCAR MÁS · Panel protegido con Supabase Auth, permisos RLS y Storage.</footer>
+</body></html>
