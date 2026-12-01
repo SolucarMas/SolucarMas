@@ -458,3 +458,20 @@ html[data-theme="dark"] body .pay-option:has(input:checked) .pay-dot {background
 html[data-theme="dark"] body .feedback:not(.error) {color:#75dfac;}
 html[data-theme="dark"] body .feedback.error {color:#ff8e9c;}
 html[data-theme="dark"] body .auth-notice {background:#3a2b18;color:#ffe0a3;border-color:#806339;}
+
+/* Contraste de controles generados por solucar-ui.js */
+html[data-theme="dark"] body .sm-phone-field select,
+html[data-theme="dark"] body .sm-phone-field select:focus,
+html[data-theme="dark"] body .sm-phone-field select option,
+html[data-theme="dark"] body .sm-phone-field select optgroup {
+ background: #1e2b3a !important; color: #f2f6fc !important;
+ -webkit-text-fill-color: #f2f6fc !important; border-color: #52657b !important;
+ color-scheme: dark; opacity: 1;
+}
+html[data-theme="dark"] body .sm-password-wrap .sm-password-toggle {
+ background: #283b50 !important; color: #f2f6fc !important;
+ -webkit-text-fill-color: #f2f6fc !important; border-color: #52657b !important;
+}
+html[data-theme="dark"] body .sm-phone-field input::placeholder {
+ color: #aebed0 !important; -webkit-text-fill-color: #aebed0 !important; opacity:1;
+}
