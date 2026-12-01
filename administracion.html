@@ -26,8 +26,26 @@ label{display:grid;gap:6px;color:#eff3fb;font-size:.86rem;font-weight:650;margin
 <section class="card" id="simulationPanel">
 <style>
 #simulationPanel .sim-summary{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}#simulationPanel .sim-summary div{flex:1;min-width:135px;border:1px solid var(--outline);padding:12px;border-radius:9px}#simulationPanel .sim-summary strong{display:block;font-size:1.35rem;margin-top:4px}#simulationPanel .sim-mail-card{border:1px solid var(--outline);border-radius:10px;padding:15px;margin:8px 0;min-width:0}#simulationPanel .sim-mail-card h3{font-size:1rem;margin:0 0 7px}#simulationPanel .sim-mail-card button{width:100%;margin-top:6px}#simulationPanel .status{overflow-wrap:anywhere;font-size:.85rem}#simulationPanel .sim-mail-card .status{margin-bottom:0}
+
+#simulationPanel{padding:14px 18px}
+#simulationPanel .simulation-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none}
+#simulationPanel .simulation-toggle::-webkit-details-marker{display:none}
+#simulationPanel .simulation-toggle::marker{content:""}
+#simulationPanel .simulation-toggle:focus-visible{outline:2px solid #fa4562;outline-offset:5px;border-radius:8px}
+#simulationPanel .simulation-title{font-size:1rem;font-weight:800;color:#eff3fb}
+#simulationPanel .simulation-toggle-button{display:inline-flex;align-items:center;gap:10px;background:#283c50;color:#fff;border-radius:8px;padding:10px 13px;font-size:.84rem;font-weight:780}
+#simulationPanel .simulation-toggle-button::after{content:"+";font-size:1.2rem;line-height:1}
+#simulationPanel .simulation-close{display:none}
+#simulationDisclosure[open] > summary .simulation-open{display:none}
+#simulationDisclosure[open] > summary .simulation-close{display:inline}
+#simulationDisclosure[open] > summary .simulation-toggle-button::after{content:"−"}
+#simulationDisclosure[open] > .simulation-body{margin-top:15px;padding-top:4px;border-top:1px solid var(--outline)}
+@media(max-width:420px){#simulationPanel .simulation-toggle-button{width:100%;justify-content:space-between}}
 </style>
-<h2>Simulador de postcompra</h2><p>Envía correos reales de prueba, sin realizar cobros, crear ventas ni modificar stock.</p>
+<details id="simulationDisclosure">
+<summary class="simulation-toggle"><span class="simulation-title">Simuladores de postcompra</span><span class="simulation-toggle-button"><span class="simulation-open">Mostrar simuladores</span><span class="simulation-close">Ocultar simuladores</span></span></summary>
+<div class="simulation-body">
+<p>Envía correos reales de prueba, sin realizar cobros, crear ventas ni modificar stock.</p>
 <div class="sim-summary"><div><small>Total ficticio</small><strong>$24.990</strong></div><div><small>Cobro real</small><strong style="color:#65e4ad">$0</strong></div></div>
 <p id="simulationOrder" aria-live="polite"></p><p>Filtro de aceite × 1: $9.990<br>Pastillas de freno × 1: $15.000</p>
 <button type="button" class="secondary" id="simulateSale">Generar nuevo pedido ficticio</button>
@@ -42,7 +60,7 @@ label{display:grid;gap:6px;color:#eff3fb;font-size:.86rem;font-weight:650;margin
 <button type="button" id="simulationMailBoth" class="secondary">Enviar ambos correos</button><p id="simulationStatus" role="status" class="status"></p>
 <small>Los asuntos llevan [PRUEBA - SIN COBRO]. Resend puede aceptar un mensaje sin garantizar su entrega. Para repetir el envío con un nuevo número, genera otro pedido ficticio.</small>
 <details><summary>Vista previa de postventa (solo simulada)</summary><h3>¡Gracias por tu compra! (PRUEBA)</h3><p>Historial ficticio: pedido de prueba · Inventario ficticio: 5 → 4 unidades por producto.</p><label>Estado de entrega simulado<select id="simulationStage"><option>Pago recibido</option><option>En preparación</option><option>Despachado</option><option>Entregado</option></select></label><input type="hidden" id="simulationTracking" value=""/><button type="button" id="simulationMailStatus">Actualizar seguimiento de prueba (sin correo)</button><p id="simulationStatusFulfillment" role="status" class="status"></p><p>La prueba no cambia ningún pedido ni inventario real.</p></details>
-</div></section><section class="card" id="salesPanel"><div class="heading-row"><div><h2>Pedidos y ventas</h2><p>Últimos 100 pedidos · al cambiar el estado o seguimiento de una venta real, se guarda el cambio y se actualiza el enlace del correo original. No se envían avisos adicionales.</p></div><button type="button" id="refreshSales" class="secondary">Actualizar</button></div><label for="salesFilter">Filtrar pedidos</label><select id="salesFilter"><option value="all">Todos</option><option value="authorized">Pagados</option><option value="review">Por conciliar</option><option value="production">Solo reales</option><option value="integration">Solo pruebas</option></select><p id="salesStatus" class="status" role="status"></p><div id="salesList"></div></section>
+</div></div></details></section><section class="card" id="salesPanel"><div class="heading-row"><div><h2>Pedidos y ventas</h2><p>Últimos 100 pedidos · al cambiar el estado o seguimiento de una venta real, se guarda el cambio y se actualiza el enlace del correo original. No se envían avisos adicionales.</p></div><button type="button" id="refreshSales" class="secondary">Actualizar</button></div><label for="salesFilter">Filtrar pedidos</label><select id="salesFilter"><option value="all">Todos</option><option value="authorized">Pagados</option><option value="review">Por conciliar</option><option value="production">Solo reales</option><option value="integration">Solo pruebas</option></select><p id="salesStatus" class="status" role="status"></p><div id="salesList"></div></section>
 <div class="card"><div class="heading-row"><div><h2>Catálogo de la tienda</h2><p id="productCount"></p><div class="sm-admin-filter"><label for="adminSearch">Buscar productos</label><input autocomplete="off" id="adminSearch" placeholder="Buscar por nombre, código o categoría" type="search"/><label class="sm-admin-check"><input id="adminActiveOnly" type="checkbox"/>Solo visibles</label></div></div><button id="newBtn" type="button">+ Nuevo producto</button></div><div class="items" id="productList"></div><nav class="inline" aria-label="Páginas del catálogo" style="justify-content:center;align-items:center;margin-top:14px"><button id="adminPrev" type="button" class="secondary" disabled>Anterior</button><span id="adminPage" aria-live="polite"></span><button id="adminNext" type="button" class="secondary" disabled>Siguiente</button></nav><p class="status" id="listStatus" role="status"></p></div>
 <div class="card hidden" id="productEditor"><div class="heading-row"><h2 id="editorTitle">Editar producto</h2><button class="secondary" id="cancelBtn" type="button">Cancelar</button></div>
 <form id="productForm"><div class="grid"><label>ID del producto <input id="productId" maxlength="50" placeholder="Se genera automáticamente" readonly=""/></label><label>Nombre del producto <input id="productName" maxlength="130" placeholder="Ej.: Filtro de combustible" required=""/></label><label>Categoría
