@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /correo-confirmacion.html
+Disallow: /correo-recuperacion.html
 Sitemap: https://solucarmas.cl/sitemap.xml
