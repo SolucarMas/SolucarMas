@@ -67,7 +67,10 @@
   }
 
   try {
-    if (sessionStorage.getItem(key) === '1') widget.classList.add('sm-wa-collapsed');
+    const saved = sessionStorage.getItem(key);
+    if (saved === '1' || (saved === null && document.body.dataset.page === 'home')) {
+      widget.classList.add('sm-wa-collapsed');
+    }
   } catch (_) { /* almacenamiento deshabilitado */ }
   widget.addEventListener('animationend', (event) => {
     if (event.animationName === 'smWaEnter') widget.classList.add('sm-wa-entered');

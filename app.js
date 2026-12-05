@@ -124,13 +124,16 @@ function normalizePhoneForQuote(raw,countryCode){
 function setupMailForms(){
  const chosen=new URLSearchParams(location.search).get('producto');
  const description=document.querySelector('#quoteDescription');if(description && chosen && /^[a-z0-9-]{3,50}$/.test(chosen) && !description.value){const name=new URLSearchParams(location.search).get('repuesto');description.value='Quisiera cotizar '+(name?name.slice(0,160)+' (referencia '+chosen+')':'el repuesto código '+chosen)+' y confirmar compatibilidad y disponibilidad.';}
-const quote=$('#quoteForm');
+ const quote=$('#quoteForm');
+ quote?.addEventListener('input', e=>{
+   if(e.target.matches('#quotePlate,#quoteEmail'))e.target.setCustomValidity('');
+ });
 if(quote)quote.addEventListener('submit',async e=>{
  e.preventDefault();
  const status=$('#quoteStatus'), submit=quote.querySelector('button[type="submit"]');
  const cfg=window.SOLUCAR_AUTH_CONFIG||{};
  status.classList.remove('is-success','is-error');
- if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url||'')||!cfg.publishableKey){status.textContent='Servicio no configurado. Comunícate con contacto@solucarmas.cl.';status.classList.add('is-error');return;}
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url||'')||!cfg.publishableKey){status.textContent='La cotización en línea no está disponible. Escríbenos a contacto@solucarmas.cl.';status.classList.add('is-error');return;}
  const d=new FormData(quote);
  const phoneField=$('#quotePhone');
  const phoneCountry=$('#quotePhoneCountry');
@@ -141,18 +144,23 @@ if(quote)quote.addEventListener('submit',async e=>{
  payload.comuna=titleCase(payload.comuna);
  payload.website=String(d.get('website')||'');
  payload.patente=payload.patente.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-Z]{3}[0-9]{2}$/.test(payload.patente))payload.patente=payload.patente.slice(0,3)+'0'+payload.patente.slice(3);
- if(!/^[A-Z0-9]{6}$/.test(payload.patente)){
-   status.textContent='Escribe una patente chilena válida de 6 caracteres (ejemplo: ABCD12 o AB1234).';status.classList.add('is-error');document.getElementById('quotePlate')?.focus();return;
- }
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.correo)){
-   status.textContent='Revisa el correo electrónico.';status.classList.add('is-error');return;
+ const plateValid=/^[A-Z0-9]{6}$/.test(payload.patente);
+ const emailValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.correo);
+ if(!plateValid||!emailValid){
+   const field=quote.querySelector(plateValid?'#quoteEmail':'#quotePlate');
+   const message=plateValid?'Revisa el correo electrónico.':'Escribe una patente chilena válida, como ABCD12 o AB1234.';
+   field.setCustomValidity(message);
+   field.reportValidity();
+   status.textContent=message;
+   status.classList.add('is-error');
+   return;
  }
  // Abrir la pestaña desde el gesto del usuario evita bloqueos de ventanas emergentes.
  // La pestaña solo mostrará la confirmación tras una respuesta exitosa de Supabase.
  const confirmationUrl=new URL('cotizacion-recibida.html',location.href);
  let confirmationTab=null;
  try{confirmationTab=window.open(confirmationUrl.href,'_blank');}catch{}
- submit.disabled=true;status.textContent='Enviando solicitud y consultando datos básicos de la patente…';
+ submit.disabled=true;status.textContent='Enviando tu solicitud…';
  let timer;
  try{
    const controller=new AbortController();timer=setTimeout(()=>controller.abort(),23000);
@@ -163,7 +171,7 @@ if(quote)quote.addEventListener('submit',async e=>{
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||result.ok!==true){
-     const defaultMsg=response.status===404?'La función enviar-cotizacion no está publicada en Supabase.':response.status===401||response.status===403?'La función está bloqueada por la configuración de autenticación (Verify JWT).':response.status===503?'Falta configurar Resend en las variables secretas de Supabase.':'El servidor no confirmó el envío (HTTP '+response.status+').';
+     const defaultMsg='El servicio de cotizaciones no pudo recibir tu solicitud.';
      throw new Error(typeof result.error==='string'?result.error:defaultMsg);
    }
    // Solo se genera un comprobante visual si el backend confirmó la recepción.
@@ -193,7 +201,7 @@ if(quote)quote.addEventListener('submit',async e=>{
    // Ante un error no mostrar jamás la pantalla de cotización recibida.
    if(confirmationTab && !confirmationTab.closed){try{confirmationTab.close()}catch{}}
    status.classList.add('is-error');
-   const msg=err.name==='AbortError'?'Se agotó el tiempo de conexión. Antes de reintentar, comprueba si recibimos la solicitud.':err instanceof TypeError?'No se pudo conectar con el servidor de cotizaciones. Es posible que la función no esté desplegada, tenga un error CORS o que el navegador bloquee la conexión.':'No se pudo enviar: '+(err.message||'Error desconocido');
+   const msg=err.name==='AbortError'?'La conexión tardó demasiado. Antes de volver a enviar, consulta si recibimos tu solicitud.':err instanceof TypeError?'No pudimos conectarnos al servicio de cotizaciones.':'No se pudo enviar: '+(err.message||'Error desconocido');
    status.textContent=msg+' No hemos confirmado el envío. Puedes comunicarte con contacto@solucarmas.cl.';
  }finally{clearTimeout(timer);submit.disabled=false;}
 });
