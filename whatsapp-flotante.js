@@ -68,7 +68,8 @@
 
   try {
     const saved = sessionStorage.getItem(key);
-    if (saved === '1' || (saved === null && document.body.dataset.page === 'home')) {
+    const compactPage = ['home', 'store'].includes(document.body.dataset.page);
+    if (saved === '1' || (saved === null && compactPage)) {
       widget.classList.add('sm-wa-collapsed');
     }
   } catch (_) { /* almacenamiento deshabilitado */ }

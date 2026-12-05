@@ -95,7 +95,6 @@
     $('#themeToggle')?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem(THEME_KEY,next)}catch{}});
     $('#accountOpen')?.addEventListener('click',()=>location.href='cuenta.html');
     $('#cartOpen')?.addEventListener('click',()=>location.href='tienda.html');
-    $('#menuToggle')?.addEventListener('click',()=>{const menu=$('#mainNav');const opened=menu.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(opened))});
   }
   async function checkout(event){
     event.preventDefault();if(!form.reportValidity())return;

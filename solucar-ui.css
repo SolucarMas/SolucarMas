@@ -43,37 +43,123 @@ html[data-theme="dark"] body .sm-phone-field input::placeholder {
  color: #aebed0 !important; -webkit-text-fill-color: #aebed0 !important; opacity:1;
 }
 
-/* Menú principal y accesos de portada */
-body[data-page="home"] {
+/* Cabecera compartida entre inicio, tienda, pago y cuenta. */
+body[data-page="home"], .sm-site-header {
   --sm-motion: cubic-bezier(.22,.61,.36,1);
+}
+html body .sm-site-header {
   --sm-nav-accent: #0f57c1;
   --sm-nav-accent-ink: #fff;
+  --sm-nav-surface: #fff;
+  --sm-nav-ink: #19283a;
+  --sm-nav-muted: #46566a;
+  --sm-nav-line: #cbd5e1;
+  --sm-nav-hover: #edf4ff;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--sm-nav-surface) !important;
+  color: var(--sm-nav-ink);
+  border-bottom: 2px solid var(--sm-nav-accent) !important;
+  box-shadow: 0 5px 18px rgb(1 8 16 / 12%) !important;
+  font-family: 'DM Sans', system-ui, sans-serif;
 }
-html[data-theme="dark"] body[data-page="home"] {
+html[data-theme="dark"] body .sm-site-header {
   --sm-nav-accent: #ff7582;
   --sm-nav-accent-ink: #260f15;
+  --sm-nav-surface: #111b27;
+  --sm-nav-ink: #edf3fb;
+  --sm-nav-muted: #b8c6d6;
+  --sm-nav-line: #3b4d62;
+  --sm-nav-hover: #202e3c;
+  background: var(--sm-nav-surface) !important;
 }
-body[data-page="home"] .site-header #mainNav a {
+html body .sm-site-header .header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: min(1190px, calc(100% - 40px));
+  height: 88px !important;
+  min-height: 0 !important;
+  margin-inline: auto;
+  padding: 0;
+}
+html body .sm-site-header .brand {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 0;
+}
+html body .sm-site-header .brand img {
+  width: min(155px, 100%) !important;
+  max-width: 155px !important;
+  height: 67px !important;
+  max-height: 67px !important;
+  object-fit: contain;
+  object-position: left center;
+}
+html body .sm-site-header .header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 7px !important;
+}
+html body .sm-site-header .header-actions :is(.icon-button, .theme-button) {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  border: 1px solid var(--sm-nav-line) !important;
+  border-radius: 10px !important;
+  background: var(--sm-nav-surface) !important;
+  color: var(--sm-nav-ink) !important;
+}
+html body .sm-site-header #mainNav {
+  align-items: center;
+  gap: 4px;
+}
+html body .sm-site-header #mainNav a {
   position: relative;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
+  border: 0 !important;
+  border-radius: 9px !important;
+  padding: 8px clamp(11px, 1.2vw, 17px) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--sm-nav-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: 700 .91rem/1.2 'DM Sans', system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
 }
-body[data-page="home"] .site-header #mainNav .sm-nav-quote {
-  padding-inline: 16px;
+html body .sm-site-header #mainNav a:hover {
+  background: var(--sm-nav-hover) !important;
+  color: var(--sm-nav-ink) !important;
+}
+html body .sm-site-header #mainNav a[aria-current] {
+  color: var(--sm-nav-accent) !important;
+}
+html body .sm-site-header #mainNav .sm-nav-quote {
+  padding-inline: 16px !important;
   background: var(--sm-nav-accent) !important;
   color: var(--sm-nav-accent-ink) !important;
-  -webkit-text-fill-color: var(--sm-nav-accent-ink) !important;
 }
-body[data-page="home"] .site-header #mainNav a:focus-visible,
-body[data-page="home"] .site-header #menuToggle:focus-visible {
+.sm-site-header #mainNav a:focus-visible,
+.sm-site-header #menuToggle:focus-visible {
   outline: 2px solid var(--sm-nav-accent);
   outline-offset: 3px;
 }
-body[data-page="home"] .site-header #menuToggle[aria-expanded="true"] {
-  color: var(--sm-nav-accent);
-  border-color: currentColor;
-  background: var(--surface2);
+html body .sm-site-header #menuToggle {
+  display: none;
+}
+html body .sm-site-header #menuToggle[aria-expanded="true"] {
+  color: var(--sm-nav-accent) !important;
+  border-color: currentColor !important;
 }
 body[data-page="home"] .reveal:focus-within {
   opacity: 1;
@@ -81,7 +167,11 @@ body[data-page="home"] .reveal:focus-within {
   transition-duration: 0s;
 }
 @media (min-width: 851px) {
-  body[data-page="home"] .site-header #mainNav a:not(.sm-nav-quote)::after {
+  html body .sm-site-header #mainNav {
+    display: flex;
+    position: static;
+  }
+  .sm-site-header #mainNav a:not(.sm-nav-quote)::after {
     content: "";
     position: absolute;
     inset: auto 12px 5px;
@@ -91,12 +181,37 @@ body[data-page="home"] .reveal:focus-within {
     transform: scaleX(0);
     transition: transform 220ms var(--sm-motion);
   }
-  body[data-page="home"] .site-header #mainNav a:is(:hover, :focus-visible, [aria-current])::after {
+  .sm-site-header #mainNav a:is(:hover, :focus-visible, [aria-current])::after {
     transform: scaleX(1);
   }
 }
 @media (max-width: 850px) {
-  body[data-page="home"] .site-header #mainNav {
+  html body .sm-site-header .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(100% - 32px);
+    height: 70px !important;
+  }
+  html body .sm-site-header .brand img {
+    width: 67px !important;
+    height: 54px !important;
+  }
+  html body .sm-site-header .header-actions {
+    gap: 5px !important;
+  }
+  html body .sm-site-header .header-actions :is(.icon-button, .theme-button) {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+  html body .sm-site-header #menuToggle {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+  html body .sm-site-header #mainNav {
+    position: absolute;
+    flex-direction: column;
+    align-items: stretch;
     display: flex;
     top: calc(100% + 8px) !important;
     right: 16px;
@@ -107,9 +222,9 @@ body[data-page="home"] .reveal:focus-within {
     overflow: auto;
     overscroll-behavior: contain;
     padding: 10px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--sm-nav-line);
     border-radius: 16px;
-    background: var(--surface);
+    background: var(--sm-nav-surface);
     box-shadow: 0 14px 35px rgb(7 18 32 / 22%);
     visibility: hidden;
     opacity: 0;
@@ -118,25 +233,25 @@ body[data-page="home"] .reveal:focus-within {
     transform-origin: top right;
     transition: opacity 180ms var(--sm-motion), transform 220ms var(--sm-motion), visibility 0s 220ms;
   }
-  body[data-page="home"] .site-header #mainNav.open {
+  .sm-site-header #mainNav.open {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
     transform: none;
     transition-delay: 0s;
   }
-  body[data-page="home"] .site-header #mainNav a {
+  html body .sm-site-header #mainNav a {
     min-height: 44px;
     padding-inline: 14px !important;
   }
-  body[data-page="home"] .site-header #mainNav a:focus-visible {
+  .sm-site-header #mainNav a:focus-visible {
     outline-offset: -2px;
   }
-  body[data-page="home"] .site-header #menuToggle[aria-expanded="true"] > svg {
-    visibility: hidden;
+  .sm-site-header #menuToggle[aria-expanded="true"] > svg {
+    visibility: hidden !important;
   }
-  body[data-page="home"] .site-header #menuToggle[aria-expanded="true"]::before,
-  body[data-page="home"] .site-header #menuToggle[aria-expanded="true"]::after {
+  .sm-site-header #menuToggle[aria-expanded="true"]::before,
+  .sm-site-header #menuToggle[aria-expanded="true"]::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -147,7 +262,7 @@ body[data-page="home"] .reveal:focus-within {
     background: currentColor;
     transform: rotate(45deg);
   }
-  body[data-page="home"] .site-header #menuToggle[aria-expanded="true"]::after {
+  .sm-site-header #menuToggle[aria-expanded="true"]::after {
     transform: rotate(-45deg);
   }
 }
@@ -175,9 +290,9 @@ body[data-page="home"] .reveal:focus-within {
 }
 @media (prefers-reduced-motion: reduce) {
   html {scroll-behavior: auto;}
-  body[data-page="home"] .site-header #mainNav,
-  body[data-page="home"] .site-header #mainNav a,
-  body[data-page="home"] .site-header #mainNav a::after,
+  .sm-site-header #mainNav,
+  .sm-site-header #mainNav a,
+  .sm-site-header #mainNav a::after,
   body[data-page="home"] .hero-buttons .button {
     transition: none !important;
   }

@@ -54,27 +54,31 @@
     for(const town of towns){const o=document.createElement('option');o.value=town;dl.append(o)}
     input.setAttribute('list',dl.id);input.parentNode.append(dl);
   }
-  function enhanceHomeNavigation() {
-    const header = document.querySelector('body[data-page="home"] .site-header');
+  function enhanceSiteNavigation() {
+    const header = document.querySelector('.sm-site-header');
     const nav = header?.querySelector('#mainNav');
     const toggle = header?.querySelector('#menuToggle');
     if (!nav || !toggle) return;
 
     const mobile = window.matchMedia('(max-width: 850px)');
     const links = [...nav.querySelectorAll('a[href]')];
-    const close = (returnFocus = false) => {
-      nav.classList.remove('open');
-      nav.inert = mobile.matches;
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Abrir menú');
-      if (returnFocus) toggle.focus({ preventScroll: true });
+    const setOpen = open => {
+      nav.classList.toggle('open', open);
+      nav.inert = mobile.matches && !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     };
     const isOpen = () => mobile.matches && nav.classList.contains('open');
+    const close = (returnFocus = false) => {
+      setOpen(false);
+      if (returnFocus) toggle.focus({ preventScroll: true });
+    };
     const path = url => url.pathname.replace(/\/index\.html$/, '/');
     const markCurrentLink = () => {
       const current = new URL(window.location.href);
       const currentPath = path(current);
       const local = links.filter(link => path(new URL(link.href)) === currentPath);
+      if (!local.length) return;
       const active = local.find(link => new URL(link.href).hash === current.hash)
         || local.find(link => !new URL(link.href).hash);
       for (const link of links) {
@@ -87,6 +91,12 @@
     nav.addEventListener('click', event => {
       if (mobile.matches && event.target.closest('a[href]')) close();
     });
+    toggle.addEventListener('click', () => {
+      if (!mobile.matches) return;
+      const open = !isOpen();
+      setOpen(open);
+      if (open) links[0]?.focus({ preventScroll: true });
+    });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !isOpen()) return;
       event.preventDefault();
@@ -94,13 +104,7 @@
       close(true);
     }, true);
     document.addEventListener('click', event => {
-      // app.js toggles the button at the target before this document handler runs.
-      if (toggle.contains(event.target)) {
-        const open = isOpen();
-        nav.inert = mobile.matches && !open;
-        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-        if (open) links[0]?.focus({ preventScroll: true });
-      } else if (isOpen() && !nav.contains(event.target)) {
+      if (isOpen() && !nav.contains(event.target) && !toggle.contains(event.target)) {
         close(nav.contains(document.activeElement));
       }
     });
@@ -112,6 +116,6 @@
     close();
     markCurrentLink();
   }
-  function init(){addVisibilityButtons();enhanceProfilePhone();addTownSuggestions();enhanceHomeNavigation()}
+  function init(){addVisibilityButtons();enhanceProfilePhone();addTownSuggestions();enhanceSiteNavigation()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
