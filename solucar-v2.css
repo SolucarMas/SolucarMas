@@ -395,3 +395,4 @@ html body .sm2-panel-dark .eyebrow{color:#ff8f9c!important}
 body .footer .sm-footer-legal span{color:#9fb0c4!important}
 body .footer .sm-footer-legal a{color:#8cb8ff!important}
 html:not([data-theme="dark"]) body .direct-contact-actions a[href^="tel"]{color:#0d52b8!important;border-color:#0d52b8!important}
+.sm2-noscript{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid currentColor;font-size:.9rem;line-height:1.45}

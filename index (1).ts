@@ -1,73 +1,95 @@
-// SOLUCAR MÁS - Edge Function contacto (Supabase + Resend)
-// Destino: contacto@solucarmas.cl
-// Asunto identificador para filtro Gmail: tuntuncatapumbalachi
-// Secrets: RESEND_API_KEY y CONTACT_FROM_EMAIL (o QUOTE_FROM_EMAIL).
-const allowedOrigins = new Set(['https://solucarmas.cl', 'https://www.solucarmas.cl']);
-const destination = 'contacto@solucarmas.cl';
-const marker = 'tuntuncatapumbalachi';
-function respond(data: unknown, status: number, origin: string) {
-  return new Response(JSON.stringify(data), {
+// SOLUCAR MÁS | Edge Function OPCIONAL «vehiculo-patente» (2026-12-06)
+// Consulta datos TÉCNICOS de un vehículo por patente para que el cliente los confirme
+// antes de cotizar. NO reemplaza ni modifica «enviar-cotizacion».
+//
+// - Fuente: endpoint público documentado de AutoRiesgo (el mismo que ya usa enviar-cotizacion, ver LEEME_V18).
+// - Devuelve SOLO: marca, modelo, año, versión, motor, combustible y tipo. Nunca datos del propietario.
+// - Límite de uso en memoria por IP (mejor esfuerzo) + caché de 24 h por patente.
+// - Desplegar con Verify JWT desactivado:  supabase functions deploy vehiculo-patente --no-verify-jwt
+// - NO PROBADA contra AutoRiesgo desde el entorno de desarrollo: revisar la respuesta real en los Logs
+//   tras desplegar y ajustar ALIASES si el proveedor usa otros nombres de campo.
+
+const ALLOWED = new Set(['https://solucarmas.cl', 'https://www.solucarmas.cl']);
+const PROVIDER = 'https://api.autoriesgo.cl/api/v1/report/agent/lookup?patente=';
+const ALIASES: Record<string, string[]> = {
+  marca: ['marca', 'brand', 'make'],
+  modelo: ['modelo', 'model'],
+  anio: ['anio', 'ano', 'año', 'year', 'anio_fabricacion', 'year_of_manufacture'],
+  version: ['version', 'versión', 'variant', 'trim'],
+  motor: ['motor', 'engine', 'cilindrada', 'motorizacion', 'motorización', 'engine_size'],
+  combustible: ['combustible', 'fuel', 'fuel_type'],
+  tipo: ['tipo', 'tipo_vehiculo', 'vehicle_type', 'type'],
+};
+// Ramas que nunca se recorren: datos personales, legales o financieros.
+const BLOCKED = /(propiet|owner|titular|persona|rut|run|nombre|name|direcc|address|multa|fine|deuda|debt|prenda|embargo|compra|purchase|pago|payment|email|tel)/i;
+
+const hits = new Map<string, number[]>();
+const cache = new Map<string, { at: number; data: Record<string, string> | null }>();
+
+function respond(body: unknown, status: number, origin: string, extra: HeadersInit = {}) {
+  return new Response(JSON.stringify(body), {
     status,
     headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info',
-      'Vary': 'Origin',
+      'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info', Vary: 'Origin', ...extra,
     },
   });
 }
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch] || ch));
+function limited(ip: string) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 3_600_000);
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.filter((t) => now - t < 60_000).length > 6 || list.length > 30;
 }
-function field(value: unknown, max: number) {
-  return typeof value === 'string' ? value.trim().slice(0, max + 1) : '';
+function pick(obj: unknown, depth = 0, out: Record<string, string> = {}): Record<string, string> {
+  if (!obj || typeof obj !== 'object' || depth > 4) return out;
+  for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
+    if (BLOCKED.test(key)) continue;
+    if (value && typeof value === 'object') { pick(value, depth + 1, out); continue; }
+    const k = key.toLowerCase();
+    for (const [field, names] of Object.entries(ALIASES)) {
+      if (out[field] || !names.includes(k)) continue;
+      const text = String(value ?? '').trim();
+      if (!text || text.length > 60) continue;
+      if (field === 'anio' && !/^(19[5-9]\d|20\d\d|2100)$/.test(text)) continue;
+      out[field] = text.replace(/[<>]/g, '');
+    }
+  }
+  return out;
 }
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') || '';
-  if (!allowedOrigins.has(origin)) return new Response('Forbidden', { status: 403 });
+  if (!ALLOWED.has(origin)) return new Response('Forbidden', { status: 403 });
   if (req.method === 'OPTIONS') return respond({ ok: true }, 200, origin);
-  if (req.method !== 'POST') return respond({ok:false,error:'Método no permitido'},405,origin);
-  if (Number(req.headers.get('content-length') || 0) > 16000) return respond({ok:false,error:'Solicitud demasiado extensa'},413,origin);
-  let input: Record<string,unknown>;
-  try {
-    input = await req.json();
-    if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Formato inválido');
-  } catch { return respond({ok:false,error:'Datos inválidos'},400,origin); }
-  if (field(input.empresa_web, 100)) return respond({ok:true},200,origin);
-  const nombre=field(input.nombre,100), correo=field(input.correo,254);
-  const telefono=field(input.telefono,30), empresa=field(input.empresa,120);
-  const motivo=field(input.motivo,80) || 'Consulta general';
-  const mensaje=field(input.mensaje,3000);
-  if (!nombre || nombre.length>100 || !correo || correo.length>254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) ||
-    !mensaje || mensaje.length>3000 || telefono.length>30 || empresa.length>120 || motivo.length>80) {
-    return respond({ok:false,error:'Revisa los campos del formulario'},400,origin);
+  if (req.method !== 'POST') return respond({ ok: false, error: 'Método no permitido.' }, 405, origin);
+  if (Number(req.headers.get('content-length') || 0) > 512) return respond({ ok: false, error: 'Solicitud inválida.' }, 413, origin);
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'desconocida';
+  if (limited(ip)) return respond({ ok: false, error: 'Demasiadas consultas seguidas. Espera un momento.' }, 429, origin, { 'Retry-After': '60' });
+
+  let plate = '';
+  try { plate = String((await req.json())?.patente || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch { /* inválido */ }
+  if (!/^[A-Z0-9]{6}$/.test(plate)) return respond({ ok: false, error: 'Patente inválida.' }, 400, origin);
+
+  const cached = cache.get(plate);
+  if (cached && Date.now() - cached.at < 86_400_000) {
+    return cached.data ? respond({ ok: true, vehiculo: cached.data, fuente: 'AutoRiesgo' }, 200, origin)
+      : respond({ ok: false, error: 'No encontramos datos técnicos para esta patente.' }, 404, origin);
   }
-  const apiKey=Deno.env.get('RESEND_API_KEY');
-  const from=Deno.env.get('CONTACT_FROM_EMAIL') || Deno.env.get('QUOTE_FROM_EMAIL');
-  if (!apiKey || !from) return respond({ok:false,error:'Servicio de correo no configurado'},503,origin);
-  const safeMotivo = motivo.replace(/[\r\n]/g,' ').slice(0,80);
-  const subject=`[SOLUCAR MÁS] ${marker} | ${safeMotivo} | ${nombre.replace(/[\r\n]/g,' ')}`;
-  const when = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',dateStyle:'full',timeStyle:'short'}).format(new Date());
-  const items=[['Nombre',nombre],['Correo',correo],['Teléfono',telefono||'No indicado'],['Empresa',empresa||'No indicada'],['Motivo',motivo],['Fecha de recepción',when]];
-  const details=items.map(([k,v])=>`<tr><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#64748b;width:38%">${escapeHtml(k)}</td><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a">${escapeHtml(v)}</td></tr>`).join('');
-  const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;padding:32px 12px;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f172a"><main style="max-width:640px;margin:auto;background:white;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0"><header style="background:#102a47;padding:28px;color:white"><div style="font-size:13px;font-weight:bold;letter-spacing:1.6px;color:#b9d8fa">SOLUCAR MÁS</div><h1 style="font-size:24px;margin:12px 0 0">Nueva consulta desde el sitio web</h1><p style="color:#dbeafe;margin:10px 0 0">${escapeHtml(safeMotivo)}</p></header><section style="padding:26px"><h2 style="font-size:16px;margin:0 0 12px">Datos del cliente</h2><table role="presentation" style="border-collapse:collapse;width:100%;font-size:14px">${details}</table><h2 style="font-size:16px;margin:27px 0 12px">Mensaje recibido</h2><div style="background:#f4f7fb;border-left:4px solid #2563eb;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px">${escapeHtml(mensaje)}</div><p style="margin:22px 0 0;font-size:13px;color:#475569">Puedes responder directamente a este correo: la respuesta se dirigirá al correo proporcionado por el cliente.</p></section><footer style="padding:15px 26px;background:#eaf0f7;color:#475569;font-size:12px">Identificador de clasificación: ${marker}</footer></main></body></html>`;
-  const plain=`SOLUCAR MÁS - NUEVA CONSULTA\nIdentificador: ${marker}\n\n${items.map(([k,v])=>`${k}: ${v}`).join('\n')}\n\nMENSAJE\n${mensaje}\n\nResponder a: ${correo}`;
   try {
-    const r=await fetch('https://api.resend.com/emails',{
-      method:'POST',
-      headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
-      body:JSON.stringify({from,to:[destination],reply_to:correo,subject,html,text:plain}),
-    });
-    if (!r.ok) {
-      console.error('Resend contacto error',r.status,(await r.text()).slice(0,500));
-      return respond({ok:false,error:'El servicio de correo no aceptó el envío'},502,origin);
-    }
-    return respond({ok:true},200,origin);
-  } catch(e) {
-    console.error('Error de red Resend',String(e));
-    return respond({ok:false,error:'No fue posible confirmar el envío'},502,origin);
+    const r = await fetch(PROVIDER + encodeURIComponent(plate), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (r.status === 429) return respond({ ok: false, error: 'El servicio de consulta está ocupado. Intenta más tarde o envía tu solicitud igual.' }, 503, origin);
+    if (r.status === 404) { cache.set(plate, { at: Date.now(), data: null }); return respond({ ok: false, error: 'No encontramos datos técnicos para esta patente.' }, 404, origin); }
+    if (!r.ok) throw new Error('Proveedor HTTP ' + r.status);
+    const data = pick(await r.json());
+    if (!data.marca && !data.modelo) { cache.set(plate, { at: Date.now(), data: null }); return respond({ ok: false, error: 'No encontramos datos técnicos para esta patente.' }, 404, origin); }
+    cache.set(plate, { at: Date.now(), data });
+    if (cache.size > 2000) cache.clear();
+    return respond({ ok: true, vehiculo: data, fuente: 'AutoRiesgo' }, 200, origin);
+  } catch (e) {
+    console.error('vehiculo-patente', String(e).slice(0, 200)); // sin registrar la patente
+    return respond({ ok: false, error: 'La consulta automática no respondió.' }, 502, origin);
   }
 });

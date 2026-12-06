@@ -8,7 +8,7 @@
     status('#loginStatus','No se encontró la configuración pública de Supabase. Comprueba supabase-config.js.',true);return;
   }
   const db=window.supabase.createClient(conf.url,conf.publishableKey,{auth:{autoRefreshToken:true,persistSession:true}});
-  let products=[],editing=null,originalImage=null,sales=[],salesGeneration=0;
+  let products=[],editing=null,originalImage=null,sales=[],salesGeneration=0,editorToken=0;
   let adminPage=0,adminTotal=0,adminGeneration=0,adminDebounce;
   const publicPhoto=path=>path ? conf.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+path.split('/').map(encodeURIComponent).join('/') : '';
   const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
@@ -201,7 +201,7 @@
     finally{button.disabled=false;}
   }
   function openEditor(product=null){
-    editing=product?.id||null;originalImage=product?.image_path||null;
+    editorToken++;editing=product?.id||null;originalImage=product?.image_path||null;
     $('#editorTitle').textContent=product?'Editar producto':'Nuevo producto';
     $('#productId').value=product?.id||'';$('#productName').value=product?.name||'';
     const category=product?.category||'';
@@ -220,32 +220,45 @@
   }
   async function save(event){
     event.preventDefault();
+    /* Todo se fija AL INICIO: producto, operación (crear/editar), datos del formulario y foto.
+       Abrir otro producto durante la subida ya no puede mezclar campos ni cambiar el destino. */
+    const token=editorToken, op=editing?'update':'insert', baseImage=originalImage;
     const name=$('#productName').value.trim(), category=selectedCategory();
     const price=parsePrice($('#productPrice').value), sort=Number($('#productSort').value);
+    const details=$('#productDetails').value.trim(), active=$('#productActive').checked;
     if(name.length<3||category.length<2||category.length>60||!Number.isInteger(price)||price<1||price>5000000||!Number.isInteger(sort)){
       status('#editStatus','Revisa nombre, categoría, precio y orden.',true);return}
     const id=editing||(`${cleanId(name)||'producto'}-${crypto.randomUUID().slice(0,6)}`);
     if(id.length>50||!/^[a-z0-9-]{3,50}$/.test(id))return status('#editStatus','El identificador generado no es válido.',true);
     const file=$('#productPhoto').files[0];
     if(file&&(!imageTypes.has(file.type)||file.size>5*1024*1024))return status('#editStatus','Solo imágenes JPG, PNG o WebP de hasta 5 MB.',true);
-    const button=$('#saveBtn');button.disabled=true;status('#editStatus','Guardando…');
+    const button=$('#saveBtn');button.disabled=true;status('#editStatus','Guardando «'+name+'»…');
+    // Si el usuario abrió otro producto mientras tanto, el resultado se informa en la lista (no en el editor ajeno).
+    const report=(msg,isError=false)=>token===editorToken?status('#editStatus',msg,isError):status('#listStatus',msg,isError);
+    let uploadedKey=null;
     try{
-      let path=originalImage;
+      let path=baseImage;
       if(file){
         const suffix=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
         const objectKey=`${id}/${crypto.randomUUID()}.${suffix}`;
         const {error:uploadError}=await db.storage.from('store-products').upload(objectKey,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
         if(uploadError)throw Error('No se pudo subir la fotografía: '+uploadError.message);
-        path=objectKey;
+        path=objectKey;uploadedKey=objectKey;
       }
-      const row={id,name,category,details:$('#productDetails').value.trim(),price_clp:price,image_path:path,
-        active:$('#productActive').checked,sort_order:sort,updated_at:new Date().toISOString()};
-      const {error}=editing?await db.from('store_products').update(row).eq('id',id):await db.from('store_products').insert(row);
+      const row={id,name,category,details,price_clp:price,image_path:path,active,sort_order:sort,updated_at:new Date().toISOString()};
+      // .select('id') devuelve las filas realmente escritas: 0 filas = nada se guardó (RLS, producto eliminado, etc.).
+      const {data,error}=op==='update'?await db.from('store_products').update(row).eq('id',id).select('id'):await db.from('store_products').insert(row).select('id');
       if(error)throw Error(error.message);
-      status('#editStatus','Producto guardado. El catálogo público se actualizará cuando los clientes recarguen la tienda.');
-      editing=id;originalImage=path;$('#productId').value=id;
-      await loadProducts();
-    }catch(err){status('#editStatus',err.message||'No se pudo guardar el producto.',true)}
+      if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Object.assign(Error('No se guardó ningún cambio en «'+name+'» (0 filas modificadas). El producto pudo haber sido eliminado o la cuenta no tiene permiso de edición.'),{zeroRows:true});
+      uploadedKey=null;
+      if(token===editorToken){editing=id;originalImage=path;$('#productId').value=id;$('#productPhoto').value='';}
+      await loadProducts(); // primero recargar (limpia #listStatus) y luego informar
+      report('«'+name+'» '+(op==='insert'?'creado':'guardado')+(file?' con su nueva fotografía':'')+'. El catálogo público se actualizará cuando los clientes recarguen la tienda.');
+    }catch(err){
+      // Foto subida pero fila no escrita: se elimina SOLO ese archivo recién subido para no dejar huérfanos.
+      if(uploadedKey){try{await db.storage.from('store-products').remove([uploadedKey])}catch{}}
+      report(err.message||'No se pudo guardar el producto.',true);
+    }
     finally{button.disabled=false}
   }
   $('#loginForm').addEventListener('submit',async e=>{

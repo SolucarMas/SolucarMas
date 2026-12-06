@@ -14,6 +14,7 @@
     status.style.color = error ? '#e3485b' : '#18855d';
   };
   // Captura antes del manejador heredado de app.js (que abría mailto).
+  if (submit) submit.disabled = false; // viene deshabilitado en el HTML hasta que exista este manejador
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();

@@ -126,7 +126,11 @@ function normalizePhoneForQuote(raw,countryCode){
 }
 /* Cotización por patente: formato chileno, consulta opcional de datos técnicos,
    confirmación/corrección manual y protección contra envíos duplicados. */
-const quoteVehicle={confirmed:null,lookup:null};
+// Los datos del vehículo (consulta o manuales) quedan atados a la patente que los originó.
+// Cambiar la patente los descarta y cualquier consulta en curso se invalida (req).
+const quoteVehicle={plate:'',confirmed:null,lookup:null,req:0,ctrl:null};
+function quotePlateNorm(v){let p=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-Z]{3}[0-9]{2}$/.test(p))p=p.slice(0,3)+'0'+p.slice(3);return p}
+function resetQuoteVehicle(){quoteVehicle.req++;try{quoteVehicle.ctrl?.abort()}catch{}quoteVehicle.ctrl=null;quoteVehicle.confirmed=null;quoteVehicle.lookup=null;quoteVehicle.plate='';const b=$('#vehicleResult');if(b){b.hidden=true;b.replaceChildren()}}
 function enhanceQuoteForm(){
  const form=$('#quoteForm'),plate=$('#quotePlate');if(!form||!plate)return;
  const SM=window.SM,fb=$('#plateFeedback'),btn=$('#plateLookup'),box=$('#vehicleResult');
@@ -149,60 +153,69 @@ function enhanceQuoteForm(){
   return norm;
  }
  plate.addEventListener('input',()=>{const pos=plate.selectionStart,before=plate.value.length;plate.value=plate.value.toUpperCase().replace(/[\s.\-·•_]/g,'');const d=before-plate.value.length;try{plate.setSelectionRange(Math.max(0,pos-d),Math.max(0,pos-d))}catch{}
-  if(quoteVehicle.lookup&&quoteVehicle.lookup.plate!==SM?.plate.normalize(plate.value)){quoteVehicle.lookup=null;quoteVehicle.confirmed=null;if(box){box.hidden=true;box.replaceChildren()}}
+  if((quoteVehicle.plate||quoteVehicle.ctrl)&&quoteVehicle.plate!==quotePlateNorm(plate.value))resetQuoteVehicle();
   feedback()});
  plate.addEventListener('blur',()=>{const n=feedback();if(n&&/^[A-Z0-9]{6}$/.test(n))plate.value=n});
  feedback();
  if(!btn||!box)return;
- let busy=false,last=0;
+ let last=0;
  btn.addEventListener('click',async()=>{
-  const p=feedback();
+  feedback();const p=quotePlateNorm(plate.value);
   if(!/^[A-Z0-9]{6}$/.test(p)){plate.focus();fb&&(fb.textContent='Escribe una patente válida antes de buscar.',fb.className='sm2-plate-fb warn');return}
-  if(busy||Date.now()-last<4000)return;busy=true;last=Date.now();
+  if(quoteVehicle.ctrl||Date.now()-last<4000)return;last=Date.now();
+  resetQuoteVehicle();const my=quoteVehicle.req,ctrl=new AbortController();quoteVehicle.ctrl=ctrl;quoteVehicle.plate=p;
+  const tmo=setTimeout(()=>ctrl.abort(new DOMException('timeout','TimeoutError')),12000);
+  const current=()=>my===quoteVehicle.req&&quotePlateNorm(plate.value)===p;
   btn.disabled=true;btn.setAttribute('aria-busy','true');const label=btn.textContent;btn.textContent='Buscando…';
   box.hidden=false;box.replaceChildren(Object.assign(document.createElement('p'),{className:'sm2-help',textContent:'Consultando datos técnicos del vehículo…'}));
   const cfg=window.SOLUCAR_AUTH_CONFIG||{};
   try{
-   const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/vehiculo-patente',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.publishableKey},body:JSON.stringify({patente:p}),signal:AbortSignal.timeout(12000)});
+   const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/vehiculo-patente',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.publishableKey},body:JSON.stringify({patente:p}),signal:ctrl.signal});
    const d=await r.json().catch(()=>({}));
+   if(!current())return; // respuesta tardía de otra patente: se descarta
    if(r.status===404&&!d.error)throw Object.assign(Error('no-desplegado'),{soft:true});
    if(!r.ok||!d.ok||!d.vehiculo)throw Error(d.error||'No encontramos datos para esta patente.');
-   quoteVehicle.lookup={plate:p,...d.vehiculo};showVehicle(d.vehiculo,true);SM?.track('plate_lookup',{found:true});
+   quoteVehicle.lookup={...d.vehiculo,plate:p};showVehicle(d.vehiculo,true,p);SM?.track('plate_lookup',{found:true});
   }catch(e){
+   if(!current())return;
    SM?.track('plate_lookup',{found:false});
    box.replaceChildren();const m=document.createElement('p');m.className='sm2-help';
    m.textContent=(e.soft||e instanceof TypeError||e.name==='TimeoutError'?'La consulta automática no está disponible en este momento.':e.message)+' Puedes enviar tu solicitud igual: revisaremos los datos con la patente. Si quieres, indícanos marca, modelo y año.';
-   box.append(m,manualForm({}));
-  }finally{busy=false;btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=label}
+   box.append(m,manualForm({},p));
+  }finally{clearTimeout(tmo);if(quoteVehicle.ctrl===ctrl)quoteVehicle.ctrl=null;btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=label}
  });
  function row(k,v){const d=document.createElement('div');const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;d.append(dt,dd);return d}
- function showVehicle(d,fromLookup){
+ function showVehicle(d,fromLookup,forPlate){
   box.replaceChildren();
   const h=document.createElement('p');h.className='sm2-veh-found';h.textContent=fromLookup?'Encontramos estos datos técnicos. ¿Corresponden a tu vehículo?':'Datos del vehículo indicados por ti:';
   const dl=document.createElement('dl');dl.className='sm2-veh-dl';
   for(const [k,label] of [['marca','Marca'],['modelo','Modelo'],['anio','Año'],['version','Versión'],['motor','Motor'],['combustible','Combustible'],['tipo','Tipo']])if(d[k])dl.append(row(label,String(d[k])));
   const actions=document.createElement('div');actions.className='sm2-actions';
   const yes=document.createElement('button');yes.type='button';yes.className='button button-primary';yes.textContent=fromLookup?'Sí, son correctos':'Listo';
-  yes.onclick=()=>{quoteVehicle.confirmed={...d,origen:fromLookup?'consulta confirmada por el cliente':'indicado por el cliente'};yes.disabled=true;yes.textContent='✓ Confirmado';$('#quoteDescription')?.focus()};
-  const fix=document.createElement('button');fix.type='button';fix.className='button button-outline';fix.textContent='Corregir datos';fix.onclick=()=>{box.replaceChildren(manualForm(d))};
+  yes.onclick=()=>{if(forPlate!==quotePlateNorm(plate.value)){resetQuoteVehicle();return}quoteVehicle.plate=forPlate;quoteVehicle.confirmed={...d,plate:forPlate,origen:fromLookup?'consulta confirmada por el cliente':'indicado por el cliente'};yes.disabled=true;yes.textContent='✓ Confirmado';$('#quoteDescription')?.focus()};
+  const fix=document.createElement('button');fix.type='button';fix.className='button button-outline';fix.textContent='Corregir datos';fix.onclick=()=>{box.replaceChildren(manualForm(d,forPlate))};
   actions.append(yes,fix);
   const note=document.createElement('small');note.className='sm2-help';note.textContent='Datos de referencia: no confirman la compatibilidad de un repuesto. Nunca mostramos datos del propietario.';
   box.append(h,dl,actions,note);
  }
- function manualForm(d){
+ function manualForm(d,forPlate){
   const wrap=document.createElement('div');wrap.className='sm2-grid2 sm2-manual-veh';
   const f=(id,label,val,attrs={})=>{const l=document.createElement('label');l.className='sm2-field';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.id=id;i.value=val||'';for(const [k,v] of Object.entries(attrs))i.setAttribute(k,v);l.append(s,i);return l};
   wrap.append(f('qvBrand','Marca',d.marca,{maxlength:60}),f('qvModel','Modelo',d.modelo,{maxlength:60}),f('qvYear','Año',d.anio,{type:'number',min:1950,max:new Date().getFullYear()+1}),f('qvEngine','Motor / versión (opcional)',d.motor||d.version,{maxlength:60}));
   const ok=document.createElement('button');ok.type='button';ok.className='button button-outline';ok.textContent='Usar estos datos';
-  ok.onclick=()=>{const val=id=>wrap.querySelector(id).value.trim();const data={marca:val('#qvBrand'),modelo:val('#qvModel'),anio:val('#qvYear'),motor:val('#qvEngine')};if(!data.marca&&!data.modelo){wrap.querySelector('#qvBrand').focus();return}quoteVehicle.confirmed={...data,origen:'indicado por el cliente'};showVehicle(data,false);quoteVehicle.confirmed={...data,origen:'indicado por el cliente'};box.querySelector('.button-primary').disabled=true;box.querySelector('.button-primary').textContent='✓ Datos guardados para la solicitud'};
+  ok.onclick=()=>{const val=id=>wrap.querySelector(id).value.trim();const data={marca:val('#qvBrand'),modelo:val('#qvModel'),anio:val('#qvYear'),motor:val('#qvEngine')};if(!data.marca&&!data.modelo){wrap.querySelector('#qvBrand').focus();return}const cur=quotePlateNorm(plate.value);if(forPlate&&forPlate!==cur){resetQuoteVehicle();return}if(!/^[A-Z0-9]{6}$/.test(cur)){plate.focus();fb&&(fb.textContent='Escribe primero la patente: los datos del vehículo se asocian a ella.',fb.className='sm2-plate-fb warn');return}showVehicle(data,false,cur);quoteVehicle.plate=cur;quoteVehicle.confirmed={...data,plate:cur,origen:'indicado por el cliente'};box.querySelector('.button-primary').disabled=true;box.querySelector('.button-primary').textContent='✓ Datos guardados para la solicitud'};
   const c=document.createElement('div');c.className='sm2-actions';c.append(ok);const outer=document.createElement('div');outer.append(wrap,c);return outer;
  }
 }
-function quoteVehicleText(){
- const d=quoteVehicle.confirmed;if(!d)return '';
+function quoteVehicleData(forPlate){const d=quoteVehicle.confirmed;return d&&d.plate&&d.plate===forPlate?d:null}
+function quoteVehicleText(forPlate){
+ const d=quoteVehicleData(forPlate);if(!d)return '';
  const parts=[['Marca',d.marca],['Modelo',d.modelo],['Año',d.anio],['Versión',d.version],['Motor',d.motor]].filter(([,v])=>v).map(([k,v])=>k+': '+String(v).slice(0,60));
  return parts.length?'\n\n[Vehículo '+d.origen+'] '+parts.join(' · '):'';
 }
+// Cambiar a true SOLO después de confirmar que la función enviar-cotizacion desplegada acepta el campo
+// «vehiculo» (ver docs/GUIA_DESPLIEGUE_20261206.md). Con false, la ficha viaja al final de «necesidad».
+const QUOTE_VEHICLE_FIELD=false;
 function quoteFingerprint(payload){
  // Síncrono a propósito: abrir la pestaña de confirmación debe ocurrir dentro del gesto del usuario.
  const txt=[payload.patente,payload.correo.toLowerCase(),payload.necesidad.trim().toLowerCase()].join('|');
@@ -216,6 +229,7 @@ function setupMailForms(){
  quote?.addEventListener('input', e=>{
    if(e.target.matches('#quotePlate,#quoteEmail'))e.target.setCustomValidity('');
  });
+if(quote)queueMicrotask(()=>{const b=quote.querySelector('[data-sm-js-enable]');if(b)b.disabled=false});
 if(quote)quote.addEventListener('submit',async e=>{
  e.preventDefault();
  const status=$('#quoteStatus'), submit=quote.querySelector('button[type="submit"]');
@@ -244,7 +258,12 @@ if(quote)quote.addEventListener('submit',async e=>{
    return;
  }
  // Protección contra envíos duplicados (mismo contenido en los últimos 10 minutos).
- const fp=quoteFingerprint(payload);payload.necesidad=(payload.necesidad+quoteVehicleText()).slice(0,2000);let lastSent=null;try{lastSent=JSON.parse(sessionStorage.getItem('solucar-cotizacion-ultima')||'null')}catch{}
+ const fp=quoteFingerprint(payload);
+ // La ficha del vehículo nunca se trunca: se reserva su espacio dentro del límite de 2.000 caracteres
+ // y, si el servicio lo admite (QUOTE_VEHICLE_FIELD), también se envía como campo separado.
+ const vData=quoteVehicleData(payload.patente),vText=quoteVehicleText(payload.patente);
+ if(vText){const room=2000-vText.length;payload.necesidad=(payload.necesidad.length>room?payload.necesidad.slice(0,room-1)+'…':payload.necesidad)+vText}
+ if(QUOTE_VEHICLE_FIELD&&vData)payload.vehiculo={marca:vData.marca||'',modelo:vData.modelo||'',anio:String(vData.anio||''),version:vData.version||'',motor:vData.motor||'',origen:vData.origen,patente:vData.plate};let lastSent=null;try{lastSent=JSON.parse(sessionStorage.getItem('solucar-cotizacion-ultima')||'null')}catch{}
  if(lastSent&&lastSent.fp===fp&&Date.now()-lastSent.at<600000&&quote.dataset.confirmRepeat!==fp){
    quote.dataset.confirmRepeat=fp;status.classList.add('is-error');
    status.textContent='Ya enviaste esta misma solicitud hace '+Math.max(1,Math.round((Date.now()-lastSent.at)/60000))+' min. Si de verdad quieres repetirla, presiona «Enviar solicitud» otra vez.';return;
@@ -272,8 +291,8 @@ if(quote)quote.addEventListener('submit',async e=>{
    // Solo se genera un comprobante visual si el backend confirmó la recepción.
    const receipt={reference:String(result.reference||'').slice(0,60),createdAt:Date.now()};
    try{sessionStorage.setItem('solucar-cotizacion-ultima',JSON.stringify({fp,at:Date.now()}))}catch{}
-   window.SM?.track('quote_submitted',{with_vehicle:!!quoteVehicle.confirmed});
-   if($('#quoteSaveVehicle')?.checked&&window.SM){const c=quoteVehicle.confirmed||{};window.SM.vehicle.set({plate:payload.patente,brand:c.marca||window.SM.vehicle.get()?.brand||'',model:c.modelo||window.SM.vehicle.get()?.model||'',year:/^\d{4}$/.test(String(c.anio))?c.anio:window.SM.vehicle.get()?.year||null,engine:c.motor||''})}
+   window.SM?.track('quote_submitted',{with_vehicle:!!vData});
+   if($('#quoteSaveVehicle')?.checked&&window.SM){const c=vData||{};window.SM.vehicle.set({plate:payload.patente,brand:c.marca||window.SM.vehicle.get()?.brand||'',model:c.modelo||window.SM.vehicle.get()?.model||'',year:/^\d{4}$/.test(String(c.anio))?c.anio:window.SM.vehicle.get()?.year||null,engine:c.motor||''})}
    const receiptKey='solucar-cotizacion-recibida-v20';
    let opened=false;
    if(confirmationTab && !confirmationTab.closed){
@@ -286,7 +305,7 @@ if(quote)quote.addEventListener('submit',async e=>{
    }
    status.classList.add('is-success');
    status.textContent='¡Tu cotización ha sido recibida! '+(opened?'Se abrió la pestaña de confirmación.':'Tu navegador bloqueó la nueva pestaña; puedes abrir la confirmación aquí mismo.');
-   quote.reset();quoteVehicle.confirmed=null;quoteVehicle.lookup=null;const vr=$('#vehicleResult');if(vr){vr.hidden=true;vr.replaceChildren()}
+   quote.reset();resetQuoteVehicle();
    if(!opened){
      try{
        sessionStorage.setItem(receiptKey,JSON.stringify(receipt));
@@ -305,14 +324,31 @@ if(quote)quote.addEventListener('submit',async e=>{
 });
 const contact=$('#contactForm');if(contact)contact.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(contact);$('#contactStatus').textContent='Se abrirá tu correo: debes confirmar el envío.';makeMail('SOLUCAR MÁS - '+d.get('motivo'),`Nombre: ${d.get('nombre')}\nCorreo: ${d.get('correo')}\nMotivo: ${d.get('motivo')}\n\n${d.get('mensaje')}`)});
 }
-function fitmentActive(){return ['#fitBrand','#fitModel','#fitYear','#fitEngine'].some(id=>$(id)?.value.trim())}
-function fitmentLabel(){return [$('#fitBrand')?.value,$('#fitModel')?.value,$('#fitYear')?.value,$('#fitEngine')?.value].map(v=>String(v||'').trim()).filter(Boolean).join(' ')}
+/* Criterios de compatibilidad: el año se valida ANTES de consultar. Solo los criterios válidos
+   viajan a sm_catalog_fitment_v3 y solo esos aparecen en la etiqueta «Compatible según ficha».
+   Un año fuera de rango se informa como «no verificado» y nunca se presenta como compatible. */
+const FIT_YEAR_MIN=1950,FIT_YEAR_MAX=new Date().getFullYear()+1;
+function fitYearState(raw){raw=String(raw||'').trim();if(!raw)return {raw:'',value:null,valid:true};const n=Number(raw);const ok=/^\d{4}$/.test(raw)&&n>=FIT_YEAR_MIN&&n<=FIT_YEAR_MAX;return {raw,value:ok?n:null,valid:ok}}
+function fitCriteria(){
+ const v=id=>String($(id)?.value||'').trim();const y=fitYearState(v('#fitYear'));
+ return {brand:v('#fitBrand'),model:v('#fitModel'),year:y.value,engine:v('#fitEngine'),yearRaw:y.raw,yearInvalid:!y.valid};
+}
+function fitmentActive(){const c=fitCriteria();return !!(c.brand||c.model||c.year||c.engine||c.yearRaw)}
+/* Etiqueta con los criterios efectivamente consultados (sin el año inválido). */
+function fitmentLabel(c=fitCriteria()){return [c.brand,c.model,c.year?String(c.year):'',c.engine?'motor '+c.engine:''].filter(Boolean).join(' ')}
+function fitmentUnverified(c=fitCriteria()){return c.yearInvalid?'Año «'+c.yearRaw.slice(0,8)+'» fuera de rango ('+FIT_YEAR_MIN+'–'+FIT_YEAR_MAX+'): no se verificó el año.':''}
+function fitYearFeedback(){
+ const el=$('#fitYear');if(!el)return;const c=fitCriteria();
+ el.setCustomValidity(c.yearInvalid?'Ingresa un año entre '+FIT_YEAR_MIN+' y '+FIT_YEAR_MAX+'.':'');el.setAttribute('aria-invalid',c.yearInvalid?'true':'false');
+ let m=$('#fitYearError');if(!m&&c.yearInvalid){m=document.createElement('small');m.id='fitYearError';m.className='sm2-field-error';m.setAttribute('role','alert');el.insertAdjacentElement('afterend',m);el.setAttribute('aria-describedby','fitYearError')}
+ if(m){m.textContent=c.yearInvalid?'Año fuera de rango: no se usará para verificar compatibilidad.':'';m.hidden=!c.yearInvalid}
+}
 /* Estado de compatibilidad: SOLO "declarada" cuando el producto proviene del filtro de fichas
    de compatibilidad cargadas por Solucar Más (sm_catalog_fitment_v3 con marca/modelo/año/motor).
    Nunca se deduce por coincidencia de nombres. */
 function compatState(p){
  if(p.quoteOnly)return null;
- if(p.fitDeclared)return {kind:'ok',text:'Compatible según ficha: '+p.fitDeclared,hint:'Compatibilidad declarada por Solucar Más. Confirma con tu patente o código OEM.'};
+ if(p.fitDeclared)return {kind:'ok',text:'Compatible según ficha: '+p.fitDeclared+(p.fitUnverified?' (año sin verificar)':''),hint:(p.fitUnverified?p.fitUnverified+' ':'')+'Compatibilidad declarada por Solucar Más para los datos indicados. Confirma con tu patente o código OEM.'};
  const v=window.SM?.vehicle.get();
  if(v&&(v.brand||v.model))return {kind:'unknown',text:'Compatibilidad no verificada',hint:'Aún no confirmamos este producto para tu '+window.SM.vehicle.label(v)+'.'};
  return {kind:'neutral',text:'Compatibilidad por confirmar',hint:'Agrega tu vehículo o consúltanos antes de comprar.'};
@@ -436,7 +472,7 @@ function setupStore(){
   const chips=[];
   if(search.value.trim())chips.push(['Búsqueda: '+search.value.trim(),()=>{search.value='';}]);
   if(category)chips.push(['Categoría: '+category,()=>{category='';refreshCategoryButtons();markCategory()}]);
-  if(fitmentActive())chips.push(['Vehículo: '+fitmentLabel(),()=>{for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])if($(id))$(id).value='';const t=$('#fitOnly');if(t)t.checked=false}]);
+  if(fitmentActive())chips.push(['Vehículo: '+(fitmentLabel()||'sin datos válidos')+(fitCriteria().yearInvalid?' (año no verificado)':''),()=>{for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])if($(id))$(id).value='';const t=$('#fitOnly');if(t)t.checked=false}]);
   for(const [text,fn] of chips){const b=document.createElement('button');b.type='button';b.className='sm2-filter-chip';b.textContent=text+' ×';b.setAttribute('aria-label','Quitar filtro '+text);b.addEventListener('click',()=>{fn();page=0;loadPage()});box.append(b)}
   if(chips.length>1){const all=document.createElement('button');all.type='button';all.className='sm2-link';all.textContent='Limpiar todo';all.addEventListener('click',clearAll);box.append(all)}
   box.hidden=!chips.length;
@@ -449,25 +485,25 @@ function setupStore(){
   clearTimeout(debounce);page=0;loadPage();
  });
  new MutationObserver(markCategory).observe($('#productFilters'),{childList:true});
- async function fetchPage(q){
-  return catalogRequest('rpc/sm_catalog_fitment_v3',{p_query:q,p_category:category,p_offset:page*PAGE_SIZE,p_brand:$('#fitBrand')?.value.trim()||'',p_model:$('#fitModel')?.value.trim()||'',p_year:$('#fitYear')?.value&&$('#fitYear').checkValidity()?Number($('#fitYear').value):null,p_engine:$('#fitEngine')?.value.trim()||''});
+ async function fetchPage(q,fc=fitCriteria()){
+  return catalogRequest('rpc/sm_catalog_fitment_v3',{p_query:q,p_category:category,p_offset:page*PAGE_SIZE,p_brand:fc.brand,p_model:fc.model,p_year:fc.year,p_engine:fc.engine});
  }
  async function loadPage(){
   if(!catalogReady)return;const serial=++requestNo;prev.disabled=next.disabled=true;$('#catalogCount').textContent='Buscando…';$('#noResults').hidden=true;if(notice)notice.hidden=true;skeleton();paintChips();
-  const raw=search.value.trim();
+  const raw=search.value.trim();const fc=fitCriteria();fitYearFeedback();
   try{
-    let result=await fetchPage(raw);usedQuery=raw;
+    let result=await fetchPage(raw,fc);usedQuery=raw;
     if(serial!==requestNo)return;if(!Array.isArray(result?.items)||!Number.isSafeInteger(result.total))throw Error('Respuesta inválida');
     // Sinónimos y errores comunes: solo si la búsqueda exacta no devolvió resultados.
     if(result.total===0&&raw&&page===0&&SM){
       for(const alt of SM.searchCandidates(raw).slice(1)){
-        const r=await fetchPage(alt);if(serial!==requestNo)return;
+        const r=await fetchPage(alt,fc);if(serial!==requestNo)return;
         if(Array.isArray(r?.items)&&r.total>0){result=r;usedQuery=alt;break}
       }
     }
     catalogTotal=result.total;if(page>0&&page*PAGE_SIZE>=catalogTotal){page=Math.max(0,Math.ceil(catalogTotal/PAGE_SIZE)-1);return loadPage();}
-    const declared=fitmentActive()?fitmentLabel():'';
-    productList=result.items.filter(validCatalogItem).map(mapProduct).map(p=>declared&&!p.quoteOnly?{...p,fitDeclared:declared}:p);for(const p of productList)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);renderCart();draw();
+    const declared=fitmentLabel(fc),unverified=fitmentUnverified(fc);
+    productList=result.items.filter(validCatalogItem).map(mapProduct).map(p=>declared&&!p.quoteOnly?{...p,fitDeclared:declared,fitUnverified:unverified}:p);for(const p of productList)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);renderCart();draw();
     if(notice&&usedQuery!==raw){notice.textContent=`No encontramos «${raw}». Mostramos resultados para «${usedQuery}».`;notice.hidden=false}
     if(raw){SM?.track(catalogTotal?'search':'search_no_results',{query_length:raw.length,results:catalogTotal});if(catalogTotal)SM?.history.add(raw)}
     const u=new URL(location.href);raw?u.searchParams.set('q',raw):u.searchParams.delete('q');category?u.searchParams.set('categoria',category):u.searchParams.delete('categoria');history.replaceState(null,'',u.pathname+u.search+u.hash);
@@ -476,11 +512,12 @@ function setupStore(){
  prev.addEventListener('click',()=>{if(page>0){page--;loadPage();grid.scrollIntoView({block:'start'})}});next.addEventListener('click',()=>{page++;loadPage();grid.scrollIntoView({block:'start'})});
  search.addEventListener('input',()=>{clearTimeout(debounce);++requestNo;prev.disabled=next.disabled=true;page=0;debounce=setTimeout(loadPage,320);});
  sortSel?.addEventListener('change',()=>{SM?.track('sort',{mode:sortSel.value});draw()});
- for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])$(id)?.addEventListener('change',()=>{page=0;SM?.track('filter_vehicle',{});loadPage();});
+ $('#fitYear')?.setAttribute('max',String(FIT_YEAR_MAX));$('#fitYear')?.addEventListener('input',fitYearFeedback);
+ for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])$(id)?.addEventListener('change',()=>{fitYearFeedback();page=0;SM?.track('filter_vehicle',{});loadPage();});
  $('#fitClear')?.addEventListener('click',()=>{for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])if($(id))$(id).value='';const t=$('#fitOnly');if(t)t.checked=false;page=0;loadPage();});
  // "Mi vehículo": completar el filtro de fichas solo si el cliente lo pide.
  const fitOnly=$('#fitOnly');
- function syncFitFromVehicle(){const v=SM?.vehicle.get();if(!fitOnly)return;fitOnly.disabled=!v||!v.brand;if(fitOnly.checked&&v){$('#fitBrand').value=v.brand||'';$('#fitModel').value=v.model||'';$('#fitYear').value=v.year||'';$('#fitEngine').value='';}}
+ function syncFitFromVehicle(){const v=SM?.vehicle.get();if(!fitOnly)return;fitOnly.disabled=!v||!v.brand;if(fitOnly.checked&&v){$('#fitBrand').value=v.brand||'';$('#fitModel').value=v.model||'';$('#fitYear').value=v.year||'';$('#fitEngine').value=v.engine||'';fitYearFeedback();}}
  fitOnly?.addEventListener('change',()=>{if(fitOnly.checked)syncFitFromVehicle();else for(const id of ['#fitBrand','#fitModel','#fitYear','#fitEngine'])if($(id))$(id).value='';page=0;loadPage()});
  document.addEventListener('sm:vehicle',()=>{syncFitFromVehicle();if(catalogReady){if(fitOnly?.checked)loadPage();else draw()}});
  syncFitFromVehicle();
@@ -554,7 +591,14 @@ function setupCompareTray(){
   scroller.append(table);dlg.append(head,note,scroller);dlg.showModal();x.focus();
  });
 }
-async function loadFavProducts(ids){if(!ids.length)return [];const data=await catalogRequest('store_products?select=id,name,category,details,price_clp,image_path,active&active=eq.true&id=in.('+ids.slice(0,50).join(',')+')');return Array.isArray(data)?data.filter(validProduct).map(mapProduct):[]}
+// Consulta TODOS los favoritos (hasta 60) en lotes de 25 para no exceder el largo de URL.
+const FAV_BATCH=25;
+async function loadFavProducts(ids){
+ ids=[...new Set(ids.filter(id=>/^[a-z0-9-]{3,50}$/.test(id)))];if(!ids.length)return [];
+ const batches=[];for(let i=0;i<ids.length;i+=FAV_BATCH)batches.push(ids.slice(i,i+FAV_BATCH));
+ const parts=await Promise.all(batches.map(b=>catalogRequest('store_products?select=id,name,category,details,price_clp,image_path,active&active=eq.true&id=in.('+b.join(',')+')')));
+ return parts.flatMap(data=>Array.isArray(data)?data.filter(validProduct).map(mapProduct):[]);
+}
 function drawFavCount(){const n=window.SM?.favs.list().length||0;const b=$('#favOpen');if(b){b.textContent='♡ Favoritos'+(n?' ('+n+')':'');b.hidden=false}}
 function setupFavorites(){
  const SM=window.SM,btn=$('#favOpen');if(!SM||!btn)return;drawFavCount();

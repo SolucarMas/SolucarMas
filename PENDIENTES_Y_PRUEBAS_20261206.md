@@ -1,5 +1,7 @@
 # SOLUCAR MÁS · Auditoría, pruebas y pendientes (06-12-2026)
 
+> **Actualización 06-12-2026 (revisión de 9 puntos):** ver `docs/CORRECCIONES_REVISION_20261206.md` y la guía vigente `docs/GUIA_DESPLIEGUE_20261206.md`. Varios pendientes de esta lista quedaron resueltos (reserva de stock, checkout ante fallos, sesión de cuenta, formularios sin JavaScript).
+
 ## 1. Arquitectura encontrada (resumen de la auditoría)
 
 - **Sitio estático** en GitHub Pages (`CNAME` = solucarmas.cl). HTML + JS sin framework ni proceso de compilación.

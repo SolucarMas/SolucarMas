@@ -5,12 +5,17 @@
   const $ = s => document.querySelector(s);
   const form = $('#paymentForm'); if (!form) return;
   const KEY = 'solucar-checkout-borrador-v1';
-  const FIELDS = ['orderName', 'orderEmail', 'orderPhone', 'orderTown', 'orderNotes', 'orderRegion', 'orderStreet', 'orderNumber', 'orderUnit', 'orderRecipient'];
+  const FIELDS = ['orderName', 'orderEmail', 'orderPhoneCountry', 'orderPhone', 'orderTown', 'orderNotes', 'orderRegion', 'orderStreet', 'orderNumber', 'orderUnit', 'orderRecipient'];
 
   /* Conservar lo escrito si la página se recarga o el pago falla (solo en esta pestaña). */
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) || '{}');
-    for (const id of FIELDS) { const n = document.getElementById(id); if (n && !n.value && typeof saved[id] === 'string') n.value = saved[id].slice(0, 300); }
+    for (const id of FIELDS) {
+      const n = document.getElementById(id); const v = saved[id]; if (!n || typeof v !== 'string') continue;
+      // Los <select> (prefijo telefónico, región) traen un valor por defecto: se restauran si el valor guardado es una opción válida.
+      if (n.tagName === 'SELECT') { if ([...n.options].some(o => o.value === v)) { n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); } }
+      else if (!n.value) n.value = v.slice(0, 300);
+    }
   } catch { /* sin almacenamiento */ }
   const persist = () => { try { const d = {}; for (const id of FIELDS) { const n = document.getElementById(id); if (n) d[id] = n.value; } sessionStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 

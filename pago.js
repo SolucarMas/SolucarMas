@@ -5,6 +5,7 @@
   const $ = selector => document.querySelector(selector);
   const money = n => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
   const form=$('#paymentForm'), statusNode=$('#paymentStatus'), submit=form?.querySelector('button[type="submit"]');
+  let loadState='loading',loadSerial=0,retryTimer=null,retryCount=0;const RETRY_DELAYS=[5000,15000,30000,60000,120000];
   let products=[],cart={},lines=[],ready=false,missingProduct=false,delivery=null,discount=0,appliedCode=''; const subtotal=()=>lines.reduce((sum,p)=>sum+p.price*p.qty,0);
   function totals(){ $('#paymentTotal').textContent=money(subtotal()); if($('#finalTotal'))$('#finalTotal').textContent=money(subtotal()-discount); if($('#discountLine'))$('#discountLine').hidden=!discount; if($('#discountValue'))$('#discountValue').textContent='−'+money(discount); }
   function canPay(){return ready&&lines.length&&!missingProduct&&delivery?.enabled===true;}
@@ -26,9 +27,11 @@
     if(!cart||typeof cart!=='object'||Array.isArray(cart))cart={};
     lines=products.filter(p=>Number.isInteger(cart[p.id])&&cart[p.id]>0&&cart[p.id]<=20)
       .map(p=>({...p,qty:cart[p.id]}));
-    $('#emptyPaymentCart').hidden=lines.length>0 || !ready;
-    $('#paymentContent').hidden=lines.length===0 || !ready;
-    const badge=$('#cartBadge');if(badge)badge.textContent=lines.reduce((sum,p)=>sum+p.qty,0);
+    // Tres estados distintos: cargando / error (catalogState) · carrito vacío (emptyPaymentCart) · listo (paymentContent).
+    $('#emptyPaymentCart').hidden=!(ready&&lines.length===0);
+    $('#paymentContent').hidden=!(ready&&lines.length>0);
+    paintLoadState();
+    const badge=$('#cartBadge');if(badge)badge.textContent=ready?lines.reduce((sum,p)=>sum+p.qty,0):Object.values(cart).filter(q=>Number.isInteger(q)&&q>0&&q<=20).reduce((a,b)=>a+b,0); // sin catálogo se muestra lo guardado
     const root=$('#paymentItems');root.replaceChildren();
     for(const p of lines){
       const row=document.createElement('div');row.className='pay-item';
@@ -40,17 +43,34 @@
     discount=0;appliedCode='';totals();
     if(submit)submit.disabled=!canPay();
   }
+  function paintLoadState(message){
+    const box=$('#catalogState');if(!box)return;
+    box.hidden=loadState==='ready';box.dataset.state=loadState;box.setAttribute('role',loadState==='error'?'alert':'status');
+    if(loadState==='loading'){$('#catalogStateTitle').textContent='Verificando tu pedido…';$('#catalogStateText').textContent='Estamos consultando los precios vigentes de los productos de tu carrito.';}
+    else if(loadState==='error'&&message!==undefined){$('#catalogStateTitle').textContent='No pudimos cargar el catálogo';$('#catalogStateText').textContent=message;}
+    $('#catalogRetry').hidden=loadState!=='error';$('#catalogBack').hidden=loadState!=='error';
+  }
+  function scheduleRetry(){
+    clearTimeout(retryTimer);if(retryCount>=RETRY_DELAYS.length)return '';
+    const ms=RETRY_DELAYS[retryCount++];retryTimer=setTimeout(()=>{if(loadState==='error')loadProducts()},ms);
+    return ' Reintentaremos automáticamente en '+Math.round(ms/1000)+' segundos.';
+  }
+  $('#catalogRetry')?.addEventListener('click',()=>{retryCount=0;loadProducts()});
+  window.addEventListener('online',()=>{if(loadState==='error'){retryCount=0;loadProducts()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loadState==='error')loadProducts()});
   async function loadProducts(){
+    const serial=++loadSerial;clearTimeout(retryTimer);
+    if(loadState!=='ready'){loadState='loading';ready=false;paintLoadState();}
     inform('Verificando los precios actualizados de tu pedido…');
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url||'')||!config.publishableKey){
-      inform('La conexión con el catálogo no está configurada.','error');return;
+      loadState='error';ready=false;refreshCart();paintLoadState('La conexión con el catálogo no está configurada. Tu carrito sigue guardado en este navegador; escríbenos por WhatsApp para completar la compra.');inform('');return;
     }
     const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),15000);
     try{
       let inputCart={};try{inputCart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{}
       if(!inputCart||typeof inputCart!=='object'||Array.isArray(inputCart))inputCart={};
       const ids=Object.keys(inputCart).filter(id=>/^[a-z0-9-]{3,50}$/.test(id)&&Number.isInteger(inputCart[id])&&inputCart[id]>=1&&inputCart[id]<=20);
-      if(ids.length>8)throw Error('El pedido admite hasta 8 productos distintos. Vuelve al carrito.');
+      if(ids.length>8)throw Object.assign(Error('El pedido admite hasta 8 productos distintos. Vuelve al carrito.'),{permanent:true});
       let rows=[];
       if(ids.length){
         const url=config.url.replace(/\/$/,'')+'/rest/v1/store_products?select=id,name,price_clp,active&active=eq.true&id=in.('+ids.join(',')+')';
@@ -58,14 +78,22 @@
         if(!response.ok)throw Error(`No se pudo obtener el catálogo (HTTP ${response.status}).`);
         rows=await response.json();if(!Array.isArray(rows))throw Error('Respuesta inesperada del catálogo.');
       }
+      if(serial!==loadSerial)return;
       products=rows.filter(p=>/^[a-z0-9-]{3,50}$/.test(p.id)&&Number.isInteger(p.price_clp)&&p.price_clp>0)
         .map(p=>({id:p.id,name:p.name,price:p.price_clp}));
-      ready=true;
+      ready=true;loadState='ready';retryCount=0;
       let currentCart={};try{currentCart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{}
       missingProduct=Object.keys(currentCart||{}).some(id=>currentCart[id]>0&&!products.some(p=>p.id===id));
       refreshCart();
       inform(missingProduct?'Uno o más productos del carrito ya no están disponibles. Vuelve a la tienda y actualiza tu carrito antes de pagar.':'',missingProduct?'error':'');
-    }catch(err){ready=false;refreshCart();inform('No se pudieron verificar los precios actuales. No inicies el pago: actualiza la página más tarde. '+(err.message||''),'error');}
+    }catch(err){
+      if(serial!==loadSerial)return;
+      // El carrito (localStorage) NO se modifica: al volver el servicio se recupera tal cual.
+      ready=false;loadState='error';refreshCart();
+      const detail=err.name==='AbortError'?'El servicio tardó demasiado en responder.':(err.message||'');
+      paintLoadState('No pudimos verificar los precios vigentes, así que el pago está bloqueado por seguridad. Tu carrito sigue guardado. '+detail+(err.permanent?'':scheduleRetry()));
+      inform('');
+    }
     finally{clearTimeout(timeout)}
   }
   function normalizePhone(raw,country){

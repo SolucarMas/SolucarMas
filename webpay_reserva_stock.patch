@@ -1,0 +1,77 @@
+--- a/supabase/functions/webpay/index.ts (versión antigua del ZIP)	2026-12-06 20:24:56.342751338 +0000
++++ b/supabase/functions/webpay/index.ts (con RESERVA-STOCK)	2026-12-06 21:19:30.993651768 +0000
+@@ -1,4 +1,12 @@
+ // SOLUCAR MÁS | Webpay Plus (Transbank API v1.2)
++// ─────────────────────────────────────────────────────────────────────────────────────────
++// ATENCIÓN (06-12-2026): este archivo es la versión ANTIGUA que venía en el ZIP (raíz/index.ts)
++// + los ganchos de reserva de stock marcados con «RESERVA-STOCK». La función desplegada en
++// Supabase es MÁS NUEVA (tiene seguimiento-publico, seguimiento-admin, simular-postventa y
++// cupones). NO desplegar este archivo tal cual: descarga el código desplegado
++// (supabase functions download webpay) y aplica solo los bloques «RESERVA-STOCK»
++// (ver docs/webpay_reserva_stock.patch y docs/GUIA_DESPLIEGUE_20261206.md).
++// ─────────────────────────────────────────────────────────────────────────────────────────
+ // Supabase Edge Function pública: desplegar con --no-verify-jwt para aceptar el retorno de Transbank.
+ // La llave de producción y la service_role nunca se envían al navegador.
+ import { createClient } from 'npm:@supabase/supabase-js@2';
+@@ -73,6 +81,11 @@
+   if (error) throw error;
+   return (data as Order | null);
+ }
++// RESERVA-STOCK: devuelve las unidades reservadas si el pago no se concretó (idempotente en SQL).
++async function releaseStock(id: string, reason: string) {
++  const { error } = await admin.rpc('sm_release_order_stock', { p_order: id, p_reason: reason });
++  if (error) console.error('Reserva de stock: liberación pendiente', id, error.message);
++}
+ async function updateOrder(id: string, values: Record<string, unknown>) {
+   const { error } = await admin.from('webpay_orders').update({ ...values, updated_at: new Date().toISOString() }).eq('id', id);
+   if (error) throw error;
+@@ -151,6 +164,18 @@
+       customer: buyer, items, status: 'creating', environment, user_id: userId })
+     .select('id').single();
+   if (error || !data?.id) return json({ ok: false, error: 'No se pudo registrar el pedido.' }, 503, responseHeaders);
++  // RESERVA-STOCK: reserva TODAS las unidades de TODAS las líneas antes de crear el cobro.
++  // Si falta stock en cualquier línea, la base marca el pedido 'failed' y no descuenta nada.
++  const { data: reservation, error: reserveError } = await admin.rpc('sm_reserve_order_stock', { p_order: data.id, p_minutes: 30 });
++  if (reserveError) {
++    console.error('Reserva de stock:', reserveError.message);
++    await updateOrder(data.id, { status: 'failed' });
++    return json({ ok: false, error: 'No pudimos reservar el stock de tu pedido. No se realizó ningún cobro.' }, 503, responseHeaders);
++  }
++  if (!reservation?.ok) {
++    const names = Array.isArray(reservation?.faltantes) ? reservation.faltantes.map((f: Record<string, unknown>) => String(f.nombre || f.id)).join(', ') : '';
++    return json({ ok: false, error: `Stock insuficiente${names ? ': ' + names : ''}. Actualiza tu carrito. No se realizó ningún cobro.` }, 409, responseHeaders);
++  }
+   try {
+     const returnUrl = `${supabaseUrl}/functions/v1/webpay?accion=retorno`;
+     const payment = await tbk('POST', transactionUrl, {
+@@ -164,6 +189,7 @@
+   } catch (e) {
+     console.error('webpay iniciar:', e);
+     await updateOrder(data.id, { status: 'failed' });
++    await releaseStock(data.id, 'error al crear transacción'); // RESERVA-STOCK
+     return json({ ok: false, error: 'No se pudo iniciar Webpay. No se realizó ningún cobro.' }, 502, responseHeaders);
+   }
+ }
+@@ -205,6 +231,7 @@
+     const state = matches && result.status === 'FAILED' ? 'rejected' : 'review';
+     const {error} = await admin.from('webpay_orders').update({status:state,tbk_response:responseSubset(result),updated_at:new Date().toISOString(),finished_at:new Date().toISOString()}).eq('id',row.id).in('status',['processing','review']);
+     if (error) throw error;
++    if (state === 'rejected') await releaseStock(row.id, 'pago rechazado'); // RESERVA-STOCK ('review' conserva la reserva)
+   }
+ }
+ async function reconcile(row:Order) {
+@@ -276,12 +303,14 @@
+     const row = await fetchOrder('token_ws', abortedToken);
+     if (!row) return landing(undefined, 'pedido-no-reconocido');
+     if (['pending', 'creating'].includes(row.status)) await admin.from('webpay_orders').update({ status: 'aborted', finished_at: new Date().toISOString() }).eq('id',row.id).in('status',['pending','creating']);
++    await releaseStock(row.id, 'pago anulado'); // RESERVA-STOCK (SQL no libera si el pedido no está anulado/fallido)
+     return landing(row.id);
+   }
+   if (orderOk(abortOrder) && abortSession) {
+     const row = await fetchOrder('buy_order', abortOrder);
+     if (!row || row.session_id !== abortSession) return landing(undefined, 'pedido-no-reconocido');
+     if (['pending', 'creating'].includes(row.status)) await admin.from('webpay_orders').update({ status: 'aborted', finished_at: new Date().toISOString() }).eq('id',row.id).in('status',['pending','creating']);
++    await releaseStock(row.id, 'pago anulado'); // RESERVA-STOCK (SQL no libera si el pedido no está anulado/fallido)
+     return landing(row.id);
+   }
+   return landing(undefined, 'sin-token');
