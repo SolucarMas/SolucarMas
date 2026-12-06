@@ -26,3 +26,11 @@ Distinción usada: **implementado** (código escrito), **probado aquí** (ejecut
   - **Semántica del motor:** no se pudo revisar si `sm_catalog_fitment_v3` filtra el motor de forma estricta, porque su SQL no venía en el ZIP. Hasta revisarlo, la etiqueta indica el motor consultado y no promete más que la ficha.
 
 No se desplegó nada en producción ni se hicieron cobros.
+
+## Ajuste posterior (06-12-2026): la patente basta para identificar el vehículo
+
+- La consulta es **automática** al escribir una patente válida (sin botón). Si encuentra datos, muestra «✓ Vehículo identificado con tu patente» y los incluye en la solicitud como «identificado automáticamente por patente».
+- Marca, modelo y año **ya no se piden**: solo aparece un enlace opcional para corregir o completar si la consulta no encuentra datos o vienen incompletos.
+- Si la función opcional `vehiculo-patente` no está desplegada, el formulario informa que con la patente basta (la identificación la hace `enviar-cotizacion` en el servidor) y la solicitud se envía igual.
+- Se retiró la barra «Agrega tu vehículo» de la sección de cotización (sigue en la portada y la tienda para filtrar el catálogo).
+- Pruebas: identificación automática sin botón, patente sin datos con corrección opcional, cambio de patente durante la consulta, función no desplegada. Total navegador: 47/47.

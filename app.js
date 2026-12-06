@@ -157,55 +157,78 @@ function enhanceQuoteForm(){
   feedback()});
  plate.addEventListener('blur',()=>{const n=feedback();if(n&&/^[A-Z0-9]{6}$/.test(n))plate.value=n});
  feedback();
- if(!btn||!box)return;
- let last=0;
- btn.addEventListener('click',async()=>{
-  feedback();const p=quotePlateNorm(plate.value);
-  if(!/^[A-Z0-9]{6}$/.test(p)){plate.focus();fb&&(fb.textContent='Escribe una patente válida antes de buscar.',fb.className='sm2-plate-fb warn');return}
-  if(quoteVehicle.ctrl||Date.now()-last<4000)return;last=Date.now();
-  resetQuoteVehicle();const my=quoteVehicle.req,ctrl=new AbortController();quoteVehicle.ctrl=ctrl;quoteVehicle.plate=p;
+ if(!box)return;
+ /* La patente es el único dato necesario: el vehículo se identifica AUTOMÁTICAMENTE al escribirla
+    (vehiculo-patente → AutoRiesgo). Marca/modelo/año solo se piden como corrección opcional si la
+    consulta no encuentra datos o vienen incompletos. Si la función opcional no está desplegada,
+    enviar-cotizacion identifica el vehículo en el servidor al recibir la solicitud. */
+ const cache=new Map();let debounce=null,serviceDown=false;
+ const validPlate=p=>/^[A-Z0-9]{6}$/.test(p)&&(!SM||['antigua','nueva','moto'].includes(SM.plate.kind(p)));
+ const SERVER_NOTE='Con tu patente identificaremos el vehículo al recibir tu solicitud. No necesitas escribir marca ni modelo.';
+ function schedule(delay){clearTimeout(debounce);const p=quotePlateNorm(plate.value);if(!validPlate(p))return;if(quoteVehicle.plate===p&&(quoteVehicle.ctrl||!box.hidden))return;debounce=setTimeout(()=>lookup(p),delay)}
+ plate.addEventListener('input',()=>schedule(600));
+ plate.addEventListener('blur',()=>schedule(0));
+ if(btn){btn.hidden=true;btn.addEventListener('click',()=>{const p=quotePlateNorm(plate.value);cache.delete(p);quoteVehicle.plate='';schedule(0)})}
+ const msg=(text,cls='sm2-help')=>Object.assign(document.createElement('p'),{className:cls,textContent:text});
+ const link=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='sm2-link';b.textContent=text;b.onclick=fn;return b};
+ async function lookup(p){
+  if(p!==quotePlateNorm(plate.value))return;
+  resetQuoteVehicle();quoteVehicle.plate=p;box.hidden=false;if(btn)btn.hidden=true;
+  if(serviceDown){box.replaceChildren(msg(SERVER_NOTE));return}
+  if(cache.has(p))return render(p,cache.get(p));
+  const my=quoteVehicle.req,ctrl=new AbortController();quoteVehicle.ctrl=ctrl;
   const tmo=setTimeout(()=>ctrl.abort(new DOMException('timeout','TimeoutError')),12000);
   const current=()=>my===quoteVehicle.req&&quotePlateNorm(plate.value)===p;
-  btn.disabled=true;btn.setAttribute('aria-busy','true');const label=btn.textContent;btn.textContent='Buscando…';
-  box.hidden=false;box.replaceChildren(Object.assign(document.createElement('p'),{className:'sm2-help',textContent:'Consultando datos técnicos del vehículo…'}));
-  const cfg=window.SOLUCAR_AUTH_CONFIG||{};
+  box.setAttribute('aria-busy','true');box.replaceChildren(msg('Identificando tu vehículo con la patente…'));
+  const cfg=window.SOLUCAR_AUTH_CONFIG||{};let res;
   try{
-   const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/vehiculo-patente',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.publishableKey},body:JSON.stringify({patente:p}),signal:ctrl.signal});
-   const d=await r.json().catch(()=>({}));
-   if(!current())return; // respuesta tardía de otra patente: se descarta
-   if(r.status===404&&!d.error)throw Object.assign(Error('no-desplegado'),{soft:true});
-   if(!r.ok||!d.ok||!d.vehiculo)throw Error(d.error||'No encontramos datos para esta patente.');
-   quoteVehicle.lookup={...d.vehiculo,plate:p};showVehicle(d.vehiculo,true,p);SM?.track('plate_lookup',{found:true});
-  }catch(e){
-   if(!current())return;
-   SM?.track('plate_lookup',{found:false});
-   box.replaceChildren();const m=document.createElement('p');m.className='sm2-help';
-   m.textContent=(e.soft||e instanceof TypeError||e.name==='TimeoutError'?'La consulta automática no está disponible en este momento.':e.message)+' Puedes enviar tu solicitud igual: revisaremos los datos con la patente. Si quieres, indícanos marca, modelo y año.';
-   box.append(m,manualForm({},p));
-  }finally{clearTimeout(tmo);if(quoteVehicle.ctrl===ctrl)quoteVehicle.ctrl=null;btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=label}
- });
- function row(k,v){const d=document.createElement('div');const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;d.append(dt,dd);return d}
- function showVehicle(d,fromLookup,forPlate){
+   if(!cfg.url||!cfg.publishableKey)res={down:true};
+   else{
+    const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/vehiculo-patente',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.publishableKey},body:JSON.stringify({patente:p}),signal:ctrl.signal});
+    const d=await r.json().catch(()=>({}));
+    if(!current())return; // respuesta tardía de otra patente: se descarta
+    if(r.ok&&d.ok&&d.vehiculo)res={vehiculo:d.vehiculo};
+    else if(r.status===404&&!d.error)res={down:true}; // la función opcional no está desplegada
+    else if(r.status===404)res={notFound:true};
+    else res={temporary:true};
+   }
+  }catch(e){if(!current())return;res={temporary:true}}
+  finally{clearTimeout(tmo);if(quoteVehicle.ctrl===ctrl)quoteVehicle.ctrl=null;box.removeAttribute('aria-busy')}
+  if(res.down)serviceDown=true;
+  if(res.vehiculo||res.notFound)cache.set(p,res);
+  SM?.track('plate_lookup',{found:!!res.vehiculo});
+  render(p,res);
+ }
+ function render(p,res){
+  if(res.vehiculo){
+   const v=res.vehiculo;quoteVehicle.lookup={...v,plate:p};quoteVehicle.confirmed={...v,plate:p,origen:'identificado automáticamente por patente'};
+   showVehicle(v,'lookup',p);return;
+  }
   box.replaceChildren();
-  const h=document.createElement('p');h.className='sm2-veh-found';h.textContent=fromLookup?'Encontramos estos datos técnicos. ¿Corresponden a tu vehículo?':'Datos del vehículo indicados por ti:';
+  if(res.notFound){box.append(msg('No encontramos datos automáticos para esta patente. Puedes enviar tu solicitud igual: revisaremos el vehículo con la patente.'),link('Agregar marca y modelo (opcional)',()=>box.replaceChildren(manualForm({},p))));return}
+  box.append(msg(SERVER_NOTE));
+  if(res.temporary&&btn)btn.hidden=false;
+ }
+ function row(k,v){const d=document.createElement('div');const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;d.append(dt,dd);return d}
+ function showVehicle(d,origin,forPlate){
+  box.replaceChildren();
+  const h=msg(origin==='lookup'?'✓ Vehículo identificado con tu patente':'✓ Datos del vehículo indicados por ti','sm2-veh-found');
   const dl=document.createElement('dl');dl.className='sm2-veh-dl';
   for(const [k,label] of [['marca','Marca'],['modelo','Modelo'],['anio','Año'],['version','Versión'],['motor','Motor'],['combustible','Combustible'],['tipo','Tipo']])if(d[k])dl.append(row(label,String(d[k])));
-  const actions=document.createElement('div');actions.className='sm2-actions';
-  const yes=document.createElement('button');yes.type='button';yes.className='button button-primary';yes.textContent=fromLookup?'Sí, son correctos':'Listo';
-  yes.onclick=()=>{if(forPlate!==quotePlateNorm(plate.value)){resetQuoteVehicle();return}quoteVehicle.plate=forPlate;quoteVehicle.confirmed={...d,plate:forPlate,origen:fromLookup?'consulta confirmada por el cliente':'indicado por el cliente'};yes.disabled=true;yes.textContent='✓ Confirmado';$('#quoteDescription')?.focus()};
-  const fix=document.createElement('button');fix.type='button';fix.className='button button-outline';fix.textContent='Corregir datos';fix.onclick=()=>{box.replaceChildren(manualForm(d,forPlate))};
-  actions.append(yes,fix);
-  const note=document.createElement('small');note.className='sm2-help';note.textContent='Datos de referencia: no confirman la compatibilidad de un repuesto. Nunca mostramos datos del propietario.';
-  box.append(h,dl,actions,note);
+  const incomplete=!d.marca||!d.modelo||!d.anio;
+  const fix=link(origin==='lookup'?(incomplete?'Completar datos (opcional)':'¿No es tu vehículo? Corregir'):'Editar',()=>box.replaceChildren(manualForm(d,forPlate)));
+  const note=Object.assign(document.createElement('small'),{className:'sm2-help',textContent:'Datos de referencia: no confirman la compatibilidad de un repuesto. Nunca mostramos datos del propietario.'});
+  box.append(h,dl,fix,note);
  }
  function manualForm(d,forPlate){
   const wrap=document.createElement('div');wrap.className='sm2-grid2 sm2-manual-veh';
   const f=(id,label,val,attrs={})=>{const l=document.createElement('label');l.className='sm2-field';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.id=id;i.value=val||'';for(const [k,v] of Object.entries(attrs))i.setAttribute(k,v);l.append(s,i);return l};
   wrap.append(f('qvBrand','Marca',d.marca,{maxlength:60}),f('qvModel','Modelo',d.modelo,{maxlength:60}),f('qvYear','Año',d.anio,{type:'number',min:1950,max:new Date().getFullYear()+1}),f('qvEngine','Motor / versión (opcional)',d.motor||d.version,{maxlength:60}));
   const ok=document.createElement('button');ok.type='button';ok.className='button button-outline';ok.textContent='Usar estos datos';
-  ok.onclick=()=>{const val=id=>wrap.querySelector(id).value.trim();const data={marca:val('#qvBrand'),modelo:val('#qvModel'),anio:val('#qvYear'),motor:val('#qvEngine')};if(!data.marca&&!data.modelo){wrap.querySelector('#qvBrand').focus();return}const cur=quotePlateNorm(plate.value);if(forPlate&&forPlate!==cur){resetQuoteVehicle();return}if(!/^[A-Z0-9]{6}$/.test(cur)){plate.focus();fb&&(fb.textContent='Escribe primero la patente: los datos del vehículo se asocian a ella.',fb.className='sm2-plate-fb warn');return}showVehicle(data,false,cur);quoteVehicle.plate=cur;quoteVehicle.confirmed={...data,plate:cur,origen:'indicado por el cliente'};box.querySelector('.button-primary').disabled=true;box.querySelector('.button-primary').textContent='✓ Datos guardados para la solicitud'};
+  ok.onclick=()=>{const val=id=>wrap.querySelector(id).value.trim();const data={marca:val('#qvBrand'),modelo:val('#qvModel'),anio:val('#qvYear'),motor:val('#qvEngine')};if(!data.marca&&!data.modelo){wrap.querySelector('#qvBrand').focus();return}const cur=quotePlateNorm(plate.value);if(forPlate&&forPlate!==cur){resetQuoteVehicle();return}if(!/^[A-Z0-9]{6}$/.test(cur)){plate.focus();fb&&(fb.textContent='Escribe primero la patente: los datos del vehículo se asocian a ella.',fb.className='sm2-plate-fb warn');return}quoteVehicle.plate=cur;quoteVehicle.confirmed={...data,plate:cur,origen:'indicado por el cliente'};showVehicle(data,'manual',cur)};
   const c=document.createElement('div');c.className='sm2-actions';c.append(ok);const outer=document.createElement('div');outer.append(wrap,c);return outer;
  }
+ schedule(0); // patente precargada (vehículo guardado, portada o enlace)
 }
 function quoteVehicleData(forPlate){const d=quoteVehicle.confirmed;return d&&d.plate&&d.plate===forPlate?d:null}
 function quoteVehicleText(forPlate){

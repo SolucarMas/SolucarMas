@@ -165,42 +165,57 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await ctx.close();
   }
 
-  /* ---------- 7. Cotización: patente y vehículo ---------- */
+  /* ---------- 7. Cotización: la patente identifica el vehículo ---------- */
   {
-    const sent = []; let lookupMode = '404';
+    const sent = []; let lookupMode = 'auto';
     const ctx = await newCtx(b, {}, (r, u) => {
       if (u.includes('vehiculo-patente')) {
-        if (lookupMode === '404') return r.fulfill({ status: 404, json: {}, headers: { 'access-control-allow-origin': '*' } });
-        return sleep(1500).then(() => r.fulfill({ json: { ok: true, vehiculo: { marca: 'Nissan', modelo: 'Tiida', anio: 2012 } }, headers: { 'access-control-allow-origin': '*' } }).catch(() => {}));
+        const h = { 'access-control-allow-origin': '*' };
+        if (lookupMode === 'nodeploy') return r.fulfill({ status: 404, body: '', headers: h });
+        const plate = JSON.parse(r.request().postData() || '{}').patente;
+        const known = { DDDD56: { marca: 'Nissan', modelo: 'Tiida', anio: 2012 }, FFFF90: { marca: 'Nissan', modelo: 'Tiida', anio: 2012 } }[plate];
+        return sleep(plate === 'DDDD56' ? 1500 : 200).then(() => r.fulfill(known ? { json: { ok: true, vehiculo: known }, headers: h } : { status: 404, json: { ok: false, error: 'No encontramos datos técnicos para esta patente.' }, headers: h })).catch(() => {});
       }
       if (u.includes('enviar-cotizacion')) { sent.push(JSON.parse(r.request().postData())); return r.fulfill({ json: { ok: true, reference: 'COT-1' }, headers: { 'access-control-allow-origin': '*' } }); }
     });
     const p = await ctx.newPage(); p.on('pageerror', e => pageErrors.push('cotiza: ' + e.message)); p.on('popup', pp => pp.close().catch(() => {}));
     const fill = async (desc) => { await p.fill('#quoteDescription', desc); await p.fill('#quoteName', 'Prueba Test'); await p.fill('#quoteEmail', 'p' + Math.random().toString(36).slice(2, 6) + '@example.com'); await p.fill('#quotePhone', '912345678'); };
-    // a) datos manuales y luego cambio de patente
+    const vr = () => p.evaluate(() => document.querySelector('#vehicleResult').innerText);
+    // a) identificación automática SIN botón ni datos manuales
     await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
-    await p.fill('#quotePlate', 'BBBB12'); await p.click('#plateLookup'); await p.waitForTimeout(700);
-    await p.fill('#qvBrand', 'Toyota'); await p.fill('#qvModel', 'Yaris'); await p.fill('#qvYear', '2019'); await p.click('.sm2-manual-veh + .sm2-actions button'); await p.waitForTimeout(200);
-    await p.fill('#quotePlate', 'CCCC34'); await p.waitForTimeout(200);
-    check('7a al cambiar la patente se borran los datos manuales', await p.locator('#vehicleResult').isHidden());
-    await fill('Pastillas'); await p.click('.quote-submit'); await p.waitForTimeout(1200);
-    check('7a la cotización de CCCC34 no lleva el Toyota de BBBB12', sent.length === 1 && sent[0].patente === 'CCCC34' && !/Toyota/.test(sent[0].necesidad), JSON.stringify(sent[0] || {}).slice(0, 140));
-    // b) cambio de patente con consulta en curso
-    lookupMode = 'slow'; await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
-    await p.fill('#quotePlate', 'DDDD56'); await p.click('#plateLookup'); await p.waitForTimeout(300);
-    await p.fill('#quotePlate', 'EEEE78'); await p.waitForTimeout(1800);
-    const vr = await p.evaluate(() => document.querySelector('#vehicleResult').innerText);
-    check('7b la respuesta tardía de DDDD56 se descarta', !/Nissan/.test(vr), vr.slice(0, 60));
-    await fill('Filtro de aire'); await p.click('.quote-submit'); await p.waitForTimeout(1200);
-    check('7b enviar-cotizacion no recibe el Nissan', sent.length === 2 && sent[1].patente === 'EEEE78' && !/Nissan/.test(sent[1].necesidad));
-    // c) misma patente, consulta confirmada + descripción de 2.000 caracteres
-    await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
-    await p.fill('#quotePlate', 'FFFF90'); await p.click('#plateLookup'); await p.waitForTimeout(1900);
-    await p.click('#vehicleResult .button-primary'); await p.waitForTimeout(100);
+    await p.fill('#quotePlate', 'FFFF90'); await p.waitForTimeout(1200);
+    const auto = await vr();
+    check('7a con solo escribir la patente se identifica el vehículo', /Vehículo identificado con tu patente/.test(auto) && /Nissan/.test(auto), auto.slice(0, 80));
+    check('7a no hay botón ni campos obligatorios de marca/modelo', (await p.locator('#plateLookup').isHidden()) && (await p.locator('#qvBrand').count()) === 0);
     await fill('x'.repeat(2000)); await p.click('.quote-submit'); await p.waitForTimeout(1200);
-    const last = sent.at(-1) || {};
-    check('7c con 2.000 caracteres la ficha técnica llega completa', last.necesidad && last.necesidad.length <= 2000 && /\[Vehículo consulta confirmada por el cliente\] Marca: Nissan · Modelo: Tiida · Año: 2012$/.test(last.necesidad), 'largo=' + (last.necesidad || '').length);
-    check('7c no se envía campo «vehiculo» mientras el servicio no lo confirme', !('vehiculo' in last));
+    let last = sent.at(-1) || {};
+    check('7a la ficha identificada llega completa aun con 2.000 caracteres', last.necesidad && last.necesidad.length <= 2000 && /\[Vehículo identificado automáticamente por patente\] Marca: Nissan · Modelo: Tiida · Año: 2012$/.test(last.necesidad), 'largo=' + (last.necesidad || '').length);
+    check('7a no se envía campo «vehiculo» mientras el servicio no lo confirme', !('vehiculo' in last));
+    // b) patente sin datos → corrección opcional; luego cambio de patente
+    await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
+    await p.fill('#quotePlate', 'BBBB12'); await p.waitForTimeout(1200);
+    check('7b sin datos automáticos se ofrece completar (opcional)', /No encontramos datos automáticos/.test(await vr()) && (await p.locator('button:has-text("Agregar marca y modelo (opcional)")').count()) === 1);
+    await p.click('button:has-text("Agregar marca y modelo (opcional)")');
+    await p.fill('#qvBrand', 'Toyota'); await p.fill('#qvModel', 'Yaris'); await p.fill('#qvYear', '2019'); await p.click('.sm2-manual-veh + .sm2-actions button'); await p.waitForTimeout(200);
+    await p.fill('#quotePlate', 'CCCC34'); await p.waitForTimeout(1200);
+    check('7b al cambiar la patente se borran los datos manuales', !/Toyota/.test(await vr()));
+    await fill('Pastillas'); await p.click('.quote-submit'); await p.waitForTimeout(1200);
+    last = sent.at(-1) || {};
+    check('7b la cotización de CCCC34 no lleva el Toyota de BBBB12', last.patente === 'CCCC34' && !/Toyota/.test(last.necesidad));
+    // c) cambio de patente durante la consulta
+    await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
+    await p.fill('#quotePlate', 'DDDD56'); await p.waitForTimeout(800);
+    await p.fill('#quotePlate', 'EEEE78'); await p.waitForTimeout(1800);
+    check('7c la respuesta tardía de DDDD56 se descarta', !/Nissan/.test(await vr()));
+    await fill('Filtro de aire'); await p.click('.quote-submit'); await p.waitForTimeout(1200);
+    last = sent.at(-1) || {};
+    check('7c enviar-cotizacion no recibe el Nissan', last.patente === 'EEEE78' && !/Nissan/.test(last.necesidad));
+    // d) función opcional no desplegada: basta la patente
+    lookupMode = 'nodeploy'; await p.goto(base + '/index.html#cotizar'); await p.waitForTimeout(700);
+    await p.fill('#quotePlate', 'GGGG12'); await p.waitForTimeout(1200);
+    check('7d sin la función opcional se informa que basta la patente', /identificaremos el vehículo al recibir tu solicitud/.test(await vr()) && (await p.locator('#qvBrand').count()) === 0);
+    const before = sent.length; await fill('Ampolleta'); await p.click('.quote-submit'); await p.waitForTimeout(1200);
+    check('7d la solicitud se envía solo con la patente', sent.length === before + 1 && sent.at(-1).patente === 'GGGG12');
     await ctx.close();
   }
 
