@@ -1,5 +1,5 @@
 // ⚠ ARCHIVO REUBICADO (06-12-2026). Esta copia en la raíz se conserva solo como respaldo.
-// Función: webpay (versión ANTIGUA). Ruta vigente: supabase/functions/webpay/index.ts (con ganchos de reserva) — NO desplegar ninguno de los dos sin combinarlo con el código desplegado.
+// Función: webpay (versión ANTIGUA). Ruta vigente: supabase/functions/webpay/index.ts (versión desplegada + reserva de stock). Esta copia antigua NO se debe desplegar.
 // GitHub Pages no ejecuta este archivo; subirlo al repositorio no despliega nada.
 // SOLUCAR MÁS | Webpay Plus (Transbank API v1.2)
 // Supabase Edge Function pública: desplegar con --no-verify-jwt para aceptar el retorno de Transbank.

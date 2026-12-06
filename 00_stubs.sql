@@ -1,4 +1,4 @@
-create role anon; create role authenticated; create role service_role;
+do $$ begin if not exists (select 1 from pg_roles where rolname='anon') then create role anon; create role authenticated; create role service_role; end if; end $$;
 create schema auth;
 create table auth.users(id uuid primary key default gen_random_uuid());
 create function auth.uid() returns uuid language sql as $$ select null::uuid $$;

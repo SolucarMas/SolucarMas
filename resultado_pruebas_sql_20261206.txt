@@ -27,14 +27,22 @@ PASS: no libera processing
 PASS: aceite sigue 4
 PASS: F consumido, aceite 4
 --- 7. Pedido antiguo sin reserva y stock insuficiente en una línea: sin descuento parcial
-PASS: G en revisión, sin descuento
+PASS: G en revisión, sin descuento parcial (finalize desplegado descontó aceite y se devolvió)
+PASS: G queda autorizado (el cliente pagó)
 --- 8. Pedido antiguo sin reserva con stock suficiente: descuenta todo una vez
 PASS: H descuenta aceite 2; manual queda en revisión
+--- 8b. Respuesta bancaria inválida: todo se revierte, la reserva sigue vigente
+PASS: finalize rechaza respuesta inválida
+PASS: reserva sigue held y stock sin cambios
+--- 8c. Dos confirmaciones simultáneas del mismo pago
+PASS: un solo descuento con confirmación concurrente
 --- 9. Integración (pruebas Transbank) no toca stock real
 PASS: integración omitida
-PASS: aceite sigue 2
+PASS: aceite sigue 1
 --- 10. Permisos: anon/authenticated no pueden ejecutar
+PASS: anon no puede confirmar
 PASS: anon sin permiso
+PASS: authenticated no puede confirmar
 PASS: authenticated sin permiso
 PASS: anon no lee reservas
 TOTAL FALLOS: 0
