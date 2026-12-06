@@ -1,0 +1,48 @@
+--- 1. Dos clientes compran la última unidad al mismo tiempo (dos transacciones reales)
+  T1: {"ok": true}
+  T2: {"ok": false, "faltantes": [{"id": "ultimo", "nombre": "Filtro", "cantidad": 1, "disponible": 0}]}  (esperó 1.5 s por el bloqueo)
+PASS: T1 reservó
+PASS: T2 rechazado sin descontar
+PASS: stock final 0 (nunca negativo)
+--- 2. Pago de A confirmado dos veces: no descuenta dos veces
+PASS: A autorizado, inventario ok, reserva consumida
+PASS: stock sigue en 0 tras confirmación repetida
+PASS: reserva consumida una vez
+--- 3. Carrito con varias líneas y stock insuficiente en una
+PASS: reserva rechazada con detalle
+PASS: ninguna línea descontada
+PASS: pedido C failed/insufficient
+PASS: sin reservas para C
+--- 4. Pago rechazado: libera una sola vez
+PASS: reserva todo-o-nada OK
+PASS: liberación devuelve 2 líneas
+PASS: liberación repetida no devuelve nada
+PASS: stock restaurado exacto
+--- 5. Reserva vencida de pedido abandonado
+PASS: pendiente no vencida no se libera
+PASS: vencida se libera
+PASS: stock aceite vuelve a 5
+--- 6. Pedido en processing con reserva vencida NO se libera (banco respondiendo)
+PASS: no libera processing
+PASS: aceite sigue 4
+PASS: F consumido, aceite 4
+--- 7. Pedido antiguo sin reserva y stock insuficiente en una línea: sin descuento parcial
+PASS: G en revisión, sin descuento parcial (finalize desplegado descontó aceite y se devolvió)
+PASS: G queda autorizado (el cliente pagó)
+--- 8. Pedido antiguo sin reserva con stock suficiente: descuenta todo una vez
+PASS: H descuenta aceite 2; manual queda en revisión
+--- 8b. Respuesta bancaria inválida: todo se revierte, la reserva sigue vigente
+PASS: finalize rechaza respuesta inválida
+PASS: reserva sigue held y stock sin cambios
+--- 8c. Dos confirmaciones simultáneas del mismo pago
+PASS: un solo descuento con confirmación concurrente
+--- 9. Integración (pruebas Transbank) no toca stock real
+PASS: integración omitida
+PASS: aceite sigue 1
+--- 10. Permisos: anon/authenticated no pueden ejecutar
+PASS: anon no puede confirmar
+PASS: anon sin permiso
+PASS: authenticated no puede confirmar
+PASS: authenticated sin permiso
+PASS: anon no lee reservas
+TOTAL FALLOS: 0

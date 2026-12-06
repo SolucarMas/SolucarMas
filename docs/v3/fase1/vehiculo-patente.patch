@@ -1,0 +1,49 @@
+diff --git a/supabase/functions/vehiculo-patente/index.ts b/supabase/functions/vehiculo-patente/index.ts
+index eb30da7..b9900e4 100644
+--- a/supabase/functions/vehiculo-patente/index.ts
++++ b/supabase/functions/vehiculo-patente/index.ts
+@@ -9,6 +9,7 @@
+ // - NO PROBADA contra AutoRiesgo desde el entorno de desarrollo: revisar la respuesta real en los Logs
+ //   tras desplegar y ajustar ALIASES si el proveedor usa otros nombres de campo.
+ // - 06-12-2026: alineada con la función desplegada enviar-cotizacion (lee solo vehicle_data).
++// - 07-12-2026 (V3.0 fase 1): además del límite en memoria, límite persistente en Postgres (10/min, 60/hora).
+ 
+ const ALLOWED = new Set(['https://solucarmas.cl', 'https://www.solucarmas.cl']);
+ const PROVIDER = 'https://api.autoriesgo.cl/api/v1/report/agent/lookup?patente=';
+@@ -69,6 +70,26 @@ function pick(raw: unknown): Record<string, string> {
+   return out;
+ }
+ 
++// LIMITE-SOLICITUDES (07-12-2026, V3.0 fase 1): contador persistente en Postgres por hash de
++// «tramo|IP» (nunca se guarda la IP). Requiere supabase/sql/20261207_limite_solicitudes.sql.
++// Falla ABIERTO: sin la migración o si la base no responde, el formulario sigue funcionando.
++async function rateLimited(req: Request, bucket: string, windowSeconds: number, max: number): Promise<number> {
++  const url = Deno.env.get('SUPABASE_URL'), key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
++  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '';
++  if (!url || !key || !ip) return 0;
++  try {
++    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bucket + '|' + ip));
++    const hash = Array.from(new Uint8Array(digest)).map((n) => n.toString(16).padStart(2, '0')).join('');
++    const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/sm_rate_limit_hit', {
++      method: 'POST', signal: AbortSignal.timeout(2500),
++      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
++      body: JSON.stringify({ p_bucket: bucket, p_key_hash: hash, p_window_seconds: windowSeconds, p_max: max }),
++    });
++    if (!r.ok) { console.warn('Límite de solicitudes no disponible: HTTP', r.status); return 0; }
++    const data = await r.json();
++    return data && data.ok === false ? Math.max(1, Number(data.retry_after) || 60) : 0;
++  } catch { return 0; }
++}
+ Deno.serve(async (req) => {
+   const origin = req.headers.get('origin') || '';
+   if (!ALLOWED.has(origin)) return new Response('Forbidden', { status: 403 });
+@@ -78,6 +99,9 @@ Deno.serve(async (req) => {
+   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'desconocida';
+   if (limited(ip)) return respond({ ok: false, error: 'Demasiadas consultas seguidas. Espera un momento.' }, 429, origin, { 'Retry-After': '60' });
+ 
++  // FASE1: límite persistente (sobrevive a reinicios y a varias instancias de la función).
++  const wait = (await rateLimited(req, 'patente-min', 60, 10)) || (await rateLimited(req, 'patente-hora', 3600, 60));
++  if (wait) return respond({ ok: false, error: 'Demasiadas consultas seguidas. Espera un momento o envía tu solicitud igual: con la patente basta.' }, 429, origin, { 'Retry-After': String(wait) });
+   let plate = '';
+   try { plate = String((await req.json())?.patente || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch { /* inválido */ }
+   if (!/^[A-Z0-9]{6}$/.test(plate)) return respond({ ok: false, error: 'Patente inválida.' }, 400, origin);

@@ -1,0 +1,10 @@
+SOLUCAR MÁS | CATÁLOGO PROPIO AMPLIADO
+
+358 referencias genéricas en 17 categorías. No son inventario, SKU ni precios verificados.
+1. Respaldar archivos y base de datos.
+2. Ejecutar 01_catalogo_propio.sql en Supabase SQL Editor. Requiere store_products y las políticas instaladas previamente.
+3. Reemplazar app.js, tienda.html e index.html en el repositorio. Commit y Push; actualizar cPanel si corresponde.
+4. Ctrl+F5 en tienda.html. Comprobar filtros, paginación, cotización y productos comprables existentes.
+5. Las nuevas referencias están en sm_quote_catalog; se pueden ocultar poniendo active=false desde Table Editor. Para vender un artículo, crear un producto real en administración con precio, foto autorizada y stock; ocultar la referencia genérica si corresponde.
+No se cambia Webpay, Resend, historial, ni administración. No importar los archivos antiguos del proveedor. Si se importaron referencias del proveedor, revisar y ocultar manualmente antes de publicar; no se borran registros existentes.
+Los iconos son ilustrativos, no fotografías de los artículos. No se utilizaron imágenes ni datos comerciales de terceros.

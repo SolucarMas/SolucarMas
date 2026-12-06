@@ -121,7 +121,8 @@ function normalizePhoneForQuote(raw,countryCode){
  let digits=value.replace(/\D/g,'');
  if(digitsCode&&digits.startsWith(digitsCode)&&digits.length>digitsCode.length+6)digits=digits.slice(digitsCode.length);
  if(code==='+56'&&digits.startsWith('09'))digits=digits.slice(1);
- const readable=digits?digits.replace(/(\d{1,4})(?=\d)/g,'$1 ').trim():value.replace(/\s+/g,' ').trim();
+ // Celular chileno (9 dígitos): «+56 9 1234 5678», legible en el correo interno. Resto: grupos de 4.
+ const readable=code==='+56'&&/^9\d{8}$/.test(digits)?digits.replace(/^(\d)(\d{4})(\d{4})$/,'$1 $2 $3'):digits?digits.replace(/(\d{1,4})(?=\d)/g,'$1 ').trim():value.replace(/\s+/g,' ').trim();
  return (code+' '+readable).replace(/\s+/g,' ').trim();
 }
 /* Cotización por patente: formato chileno, consulta opcional de datos técnicos,
@@ -236,8 +237,11 @@ function quoteVehicleText(forPlate){
  const parts=[['Marca',d.marca],['Modelo',d.modelo],['Año',d.anio],['Versión',d.version],['Motor',d.motor]].filter(([,v])=>v).map(([k,v])=>k+': '+String(v).slice(0,60));
  return parts.length?'\n\n[Vehículo '+d.origen+'] '+parts.join(' · '):'';
 }
-// Cambiar a true SOLO después de confirmar que la función enviar-cotizacion desplegada acepta el campo
-// «vehiculo» (ver docs/GUIA_DESPLIEGUE_20261206.md). Con false, la ficha viaja al final de «necesidad».
+// MANTENER EN false. Revisado contra el código desplegado de enviar-cotizacion (recuperado el
+// 06-12-2026, supabase/functions/enviar-cotizacion/index.ts): la función solo lee nombre, correo,
+// telefono, patente, comuna y necesidad; un campo «vehiculo» no da error pero se IGNORA y no llega
+// al correo. Por eso la ficha viaja al final de «necesidad» (con espacio reservado). Además, la
+// función consulta AutoRiesgo por su cuenta y agrega Marca/Modelo/Año/Tipo/VIN al correo interno.
 const QUOTE_VEHICLE_FIELD=false;
 function quoteFingerprint(payload){
  // Síncrono a propósito: abrir la pestaña de confirmación debe ocurrir dentro del gesto del usuario.

@@ -1,0 +1,62 @@
+PASS: 2a año válido viaja a la consulta — p_year=2020
+PASS: 2a etiqueta incluye el año verificado
+PASS: 2b año fuera de rango NO viaja (p_year null) — p_year=null
+PASS: 2b etiqueta no muestra 1800 como compatible
+PASS: 2b aviso de año fuera de rango en el campo y en el filtro activo — Año fuera de rango: no se usará para verificar compatibilidad.|Vehículo: Toyota Yaris (año no verificado) ×|true
+PASS: 2b la tarjeta dice «año sin verificar» — Compatible según ficha: Toyota Yaris (año sin verificar)
+PASS: 2c «Mi vehículo» conserva el motor — p_engine=1.6
+PASS: 2c etiqueta con motor consultado
+PASS: 3 muestra «cargando» mientras llega la cuenta
+PASS: 3 al cerrar sesión no queda nada de A — ||
+PASS: 3 B nunca ve pedidos/vehículos/perfil de A
+PASS: 3 B ve sus propios datos
+PASS: 4 sin JavaScript: #quoteForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 sin JavaScript: #contactForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 sin JavaScript: #paymentForm no envía datos personales (URL: /pago.html) — GET http://127.0.0.1:8765/pago.html 
+PASS: 4 sin JavaScript: #heroPlateForm no envía datos personales (URL: /index.html?#cotizar) — GET http://127.0.0.1:8765/index.html  ; GET http://127.0.0.1:8765/index.html? 
+PASS: 4 JS falla antes del manejador: #quoteForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 JS falla antes del manejador: #contactForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 JS falla antes del manejador: #paymentForm no envía datos personales (URL: /pago.html) — GET http://127.0.0.1:8765/pago.html 
+PASS: 4 JS falla antes del manejador: #heroPlateForm no envía datos personales (URL: /index.html#cotizar) — GET http://127.0.0.1:8765/index.html 
+PASS: 6 con 503 se ve un error claro (no pantalla en blanco) — No pudimos cargar el catálogo
+
+No pudimos verificar los precios vigentes, así qu
+PASS: 6 no se confunde con carrito vacío y bloquea el pago
+PASS: 6 el carrito se conserva
+PASS: 6 botón Reintentar visible
+PASS: 6 al volver el servicio se recupera el pedido — Filtro de aceite × 2
+$17.800
+PASS: 6 carrito vacío se muestra como vacío (no como error)
+PASS: 6 estado «cargando» distinto — loading|Verificando tu pedido…
+
+Estamos consultando los prec
+PASS: 9a el prefijo +54 persiste al recargar
+PASS: 7a con solo escribir la patente se identifica el vehículo — ✓ Vehículo identificado con tu patente
+
+MARCA
+Nissan
+MODELO
+Tiida
+AÑO
+2012
+¿No e
+PASS: 7a no hay botón ni campos obligatorios de marca/modelo
+PASS: 7a la ficha identificada llega completa aun con 2.000 caracteres — largo=2000
+PASS: 7a no se envía campo «vehiculo» mientras el servicio no lo confirme
+PASS: 7b sin datos automáticos se ofrece completar (opcional)
+PASS: 7b al cambiar la patente se borran los datos manuales
+PASS: 7b la cotización de CCCC34 no lleva el Toyota de BBBB12
+PASS: 7c la respuesta tardía de DDDD56 se descarta
+PASS: 7c enviar-cotizacion no recibe el Nissan
+PASS: 7d sin la función opcional se informa que basta la patente
+PASS: 7d la solicitud se envía solo con la patente
+PASS: 8 se creó el producto que se estaba guardando (insert, no update de Producto Uno) — {"table":"store_products","filters":{},"op":"insert","row":{"id":"producto-nuevo-886eeb","name":"Producto Nuevo","category":"Accesorios","details":"","price_clp
+PASS: 8 la foto quedó en el producto nuevo — producto-nuevo-886eeb/9b3cd5d8-e886-4f96-9df3-ed340ed49068.png
+PASS: 8 el editor sigue mostrando Producto Uno sin mezclar campos
+PASS: 8 el aviso del guardado aparece en la lista, no en el editor ajeno — «Producto Nuevo» creado con su nueva fotografía. El catálogo público se actualizará cuando los clientes recarguen la tienda.
+PASS: 8 con 0 filas no dice «Producto guardado» y muestra error — No se guardó ningún cambio en «Producto Dos» (0 filas modificadas). El producto pudo haber sido eliminado o la cuenta no tiene permiso de edición.
+PASS: 9b se muestran los 60 favoritos — filas=60
+PASS: 9b el favorito #60 aparece activo (con precio y «Agregar»)
+PASS: 9b se consultó en lotes (3 × 25 máx.) — consultas=3
+Errores JS de página: ninguno
+TOTAL FALLOS: 0

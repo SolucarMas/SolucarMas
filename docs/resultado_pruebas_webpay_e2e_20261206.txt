@@ -1,0 +1,28 @@
+--- 1. Dos clientes inician el pago de la última unidad a la vez
+PASS: uno obtiene Transbank y el otro 409 (sin cobro) — 200,409 ["Stock insuficiente: Filtro última unidad. Actualiza tu carrito. No se realizó ningún cobro.",null]
+PASS: stock de la última unidad queda en 0 (reservada)
+PASS: el pedido ganador quedó pending con reserva held
+PASS: se llamó a sm_reserve_order_stock antes de Transbank
+--- 2. Pago autorizado y retorno repetido
+PASS: retorno redirige al resultado
+PASS: pedido autorizado, inventario ok, reserva consumida — {"status":"authorized","stock_reservation":"consumed","inventory_status":"ok","finalized_at":"2026-12-06T21:55:16.777Z","token_ws":"tokSMMXCDR0KC707EB3F1xxxxxxxxxxxxxxxxxxxx","buy_order":"SMMXCDR0KC707EB3F1","session_id":"0c5270ea-1397-496d-b60d-932003c745a7"}
+PASS: stock sigue en 0 (un solo descuento)
+PASS: se enviaron los 2 correos de venta (outbox) — correos=2
+PASS: retorno repetido no cambia stock ni reenvía
+PASS: acción estado sigue funcionando
+--- 3. Carrito con varias líneas y una sin stock suficiente
+PASS: rechazado con 409 — Stock insuficiente: Pastillas. Actualiza tu carrito.
+PASS: ninguna línea descontada
+--- 4. Pago anulado por el cliente (TBK_TOKEN)
+PASS: reserva descuenta 2
+PASS: anulado libera la reserva — {"status":"aborted","stock_reservation":"released","inventory_status":"pending","finalized_at":null,"token_ws":"tokSMMXCDR0LFAD8EB525xxxxxxxxxxxxxxxxxxxx","buy_order":"SMMXCDR0LFAD8EB525","session_id":"53977884-ffbd-42d4-9839-e2168d1c85db"}
+PASS: anulación repetida no suma de nuevo
+--- 5. Pago rechazado por el banco
+PASS: rechazado libera todas las líneas — {"status":"rejected","stock_reservation":"released","inventory_status":"pending","finalized_at":null,"token_ws":"tokSMMXCDR0LPA42A8AA2xxxxxxxxxxxxxxxxxxxx","buy_order":"SMMXCDR0LPA42A8AA2","session_id":"8c77376e-105a-4842-b8da-ccb5e882d50e"}
+--- 6. Transbank falla al crear la transacción
+webpay iniciar: Error: Transbank HTTP 500
+PASS: 502 sin cobro y reserva liberada — {"id":"2a3ae5f3-df10-4347-895f-8cb380f05754","status":"failed","stock_reservation":"released"}
+--- 7. Acciones intactas
+PASS: seguimiento-publico responde (400 con clave inválida)
+PASS: ruta desconocida 404
+TOTAL FALLOS: 0

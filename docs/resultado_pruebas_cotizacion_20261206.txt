@@ -1,0 +1,20 @@
+PASS: A respuesta 200 ok:true — {"status":200,"body":{"ok":true,"reference":"COT-20261206221855-32D035","cus
+PASS: A pantalla muestra Toyota Yaris 2018 — ✓ Vehículo identificado con tu patente
+PASS: A correo interno con filas del servidor (Marca/Modelo/Año)
+PASS: A la ficha de pantalla llega en la descripción — Pastillas de freno delanteras
+PASS: A confirmación al cliente enviada
+PASS: A comuna llega normalizada
+PASS: A ningún dato del propietario en los correos
+PASS: A una sola consulta a AutoRiesgo por parte de enviar-cotizacion + una de la pantalla — BBBB12,BBBB12
+PASS: B pantalla y correo coinciden (Kia Rio 2015)
+PASS: B ningún dato del propietario
+PASS: C sin datos: se recibe igual y el correo lo indica
+PASS: D 422: se recibe igual
+PASS: E 2.000 caracteres + ficha: aceptada (no 400) — {"ok":true,"reference":"COT-20261206221920-DFD2F7","cu
+PASS: E la ficha no se perdió
+PASS: F teléfono «+56 +56 9 1234 5678» aceptado — {"ok":true,"reference":"COT-20261206221926-6B656A","cus
+PASS: F teléfono «+56 09 1234 5678» aceptado — {"ok":true,"reference":"COT-20261206221932-3FCCC6","custom
+PASS: F teléfono «+54 1123456789» aceptado — {"ok":true,"reference":"COT-20261206221938-3C6A59","customer
+PASS: F patente ABC12 llega como ABC012 — Patente: ABC012
+Errores JS de página: ninguno
+TOTAL FALLOS: 0

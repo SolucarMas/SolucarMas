@@ -1,0 +1,106 @@
+diff --git a/supabase/functions/webpay/index.ts b/supabase/functions/webpay/index.ts
+index 47088f4..c046e94 100644
+--- a/supabase/functions/webpay/index.ts
++++ b/supabase/functions/webpay/index.ts
+@@ -5,6 +5,9 @@
+ //   iniciar → sm_reserve_order_stock (todo o nada) antes de crear la transacción en Transbank.
+ //   rechazo / anulación / error al crear → sm_release_order_stock (idempotente).
+ //   pago autorizado → sm_finalize_reserved_sale (consume la reserva y llama a finalize_webpay_sale sin doble descuento).
++// PAGOS-PENDIENTES (07-12-2026, V3.0 fase 1): requiere supabase/sql/20261207_reserva_pagos_pendientes.sql.
++//   Una reserva vencida de un pedido que YA fue a Transbank solo se libera si el banco confirma que no hubo pago.
++// LIMITE-SOLICITUDES (07-12-2026): requiere supabase/sql/20261207_limite_solicitudes.sql (si falta, no limita).
+ import { createClient } from 'npm:@supabase/supabase-js@2';
+ 
+ type Item = { id: string; nombre: string; cantidad: number; precio: number; subtotal: number };
+@@ -83,6 +86,63 @@ async function releaseStock(id: string, reason: string) {
+   const { error } = await admin.rpc('sm_release_order_stock', { p_order: id, p_reason: reason });
+   if (error) console.error('Reserva de stock: liberación pendiente', id, error.message);
+ }
++// LIMITE-SOLICITUDES: contador persistente por hash de IP (nunca se guarda la IP).
++// Falla ABIERTO: si la migración no está aplicada o la base no responde, no bloquea la compra.
++async function rateLimited(req: Request, bucket: string, windowSeconds: number, max: number): Promise<number> {
++  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '';
++  if (!ip) return 0;
++  try {
++    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bucket + '|' + ip));
++    const hash = Array.from(new Uint8Array(digest)).map((n) => n.toString(16).padStart(2, '0')).join('');
++    const { data, error } = await admin.rpc('sm_rate_limit_hit', { p_bucket: bucket, p_key_hash: hash, p_window_seconds: windowSeconds, p_max: max });
++    if (error) { console.warn('Límite de solicitudes no disponible:', error.code || 'error'); return 0; }
++    return data && data.ok === false ? Math.max(1, Number(data.retry_after) || 60) : 0;
++  } catch { return 0; }
++}
++// PAGOS-PENDIENTES: pedidos 'pending' (ya enviados a Transbank) con la reserva vencida.
++// Se consulta el estado real al banco y SOLO se libera el stock si el banco confirma que no hubo pago.
++//   AUTHORIZED → 'review' (se conserva la reserva; conciliar desde el panel).
++//   404/422 o cualquier otro estado → 'aborted' + liberación (sin commit, Transbank no completa el cobro).
++//   Error de red/credenciales → no se toca nada; se reintentará en la próxima pasada.
++async function sweepExpiredPayments(limit = 3): Promise<{ revisados: number; liberados: number; revision: number }> {
++  const out = { revisados: 0, liberados: 0, revision: 0 };
++  const { data, error } = await admin.rpc('sm_expired_payment_candidates', { p_limit: limit });
++  if (error) { console.warn('Pagos pendientes: verificación no disponible', error.code || ''); return out; }
++  for (const c of (data || []) as { id: string; token_ws: string; environment: string }[]) {
++    if (c.environment !== environment || !tokenOk(String(c.token_ws || ''))) continue;
++    out.revisados++;
++    let result: Record<string, unknown> | null = null; let httpStatus = 0;
++    try { result = await tbk('GET', `${transactionUrl}/${encodeURIComponent(c.token_ws)}`); }
++    catch (e) { httpStatus = Number(String(e).match(/HTTP (\d+)/)?.[1] || 0); }
++    if (!result && httpStatus !== 404 && httpStatus !== 422) continue; // sin respuesta clara: no tocar
++    if (result && result.status === 'AUTHORIZED') {
++      const { data: moved } = await admin.from('webpay_orders').update({ status: 'review', tbk_response: responseSubset(result), updated_at: new Date().toISOString() })
++        .eq('id', c.id).eq('status', 'pending').select('id');
++      if (moved?.length) out.revision++;
++      continue;
++    }
++    const { data: aborted } = await admin.from('webpay_orders').update({ status: 'aborted', finished_at: new Date().toISOString(), updated_at: new Date().toISOString() })
++      .eq('id', c.id).eq('status', 'pending').select('id');
++    if (aborted?.length) { await releaseStock(c.id, 'vencida sin pago (verificado con Transbank)'); out.liberados++; }
++  }
++  return out;
++}
++// Ejecuta trabajo de mantenimiento sin demorar la respuesta al cliente.
++function inBackground(task: Promise<unknown>) {
++  const runtime = (globalThis as unknown as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
++  const guarded = task.catch((e) => console.error('Mantenimiento:', String(e).slice(0, 200)));
++  if (runtime?.waitUntil) runtime.waitUntil(guarded);
++}
++async function maintenance(req: Request): Promise<Response> {
++  // Pensado para pg_cron + pg_net (ver guía). Sin secreto configurado, la ruta no existe.
++  const secret = env('WEBPAY_MAINTENANCE_SECRET');
++  if (!secret || secret.length < 24) return json({ ok: false, error: 'Ruta no encontrada.' }, 404);
++  const given = req.headers.get('x-sm-mantenimiento') || '';
++  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(secret);
++  let diff = a.length ^ b.length; for (let i = 0; i < Math.min(a.length, b.length); i++) diff |= a[i] ^ b[i];
++  if (diff !== 0) return json({ ok: false }, 401);
++  return json({ ok: true, ...(await sweepExpiredPayments(10)) });
++}
+ async function updateOrder(id: string, values: Record<string, unknown>) {
+   const { error } = await admin.from('webpay_orders').update({ ...values, updated_at: new Date().toISOString() }).eq('id', id);
+   if (error) throw error;
+@@ -100,6 +160,11 @@ async function start(req: Request): Promise<Response> {
+   // Protección intencional: jamás activar cobros de producción hasta confirmar stock y condiciones comerciales.
+   if (environment === 'production' && env('WEBPAY_CATALOG_READY') !== 'true')
+     return json({ ok: false, error: 'La tienda aún debe confirmar precios, stock y condiciones de despacho antes de activar cobros reales.' }, 503, responseHeaders);
++  // LIMITE-SOLICITUDES: máximo 12 intentos de pago cada 10 minutos por conexión.
++  const wait = await rateLimited(req, 'webpay-iniciar', 600, 12);
++  if (wait) return json({ ok: false, error: 'Demasiados intentos de pago seguidos. Espera unos minutos e inténtalo de nuevo. No se realizó ningún cobro.' }, 429, { ...responseHeaders, 'Retry-After': String(wait) });
++  // PAGOS-PENDIENTES: revisión en segundo plano de reservas vencidas con pago en curso.
++  inBackground(sweepExpiredPayments(3));
+   let payload: Record<string, unknown>;
+   try { payload = await req.json(); } catch { return json({ ok: false, error: 'Solicitud inválida.' }, 400, responseHeaders); }
+   let userId: string | null = null;
+@@ -425,6 +490,7 @@ async function adminRetry(req:Request):Promise<Response> {
+   if(!row) return json({ok:false},404,h);
+   if(['review','processing'].includes(row.status)) await reconcile(row);
+   else await sendSaleMail(id);
++  inBackground(sweepExpiredPayments(5)); // PAGOS-PENDIENTES
+   return json({ok:true},200,h);
+ }
+ // Seguimiento: cada correo es una instantánea de un cambio guardado, no un nuevo pago.
+@@ -625,6 +691,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
+     if (action === 'retorno' && ['GET', 'POST'].includes(request.method)) return await callback(request);
+     if (action === 'postventa-admin' && request.method === 'POST') return await adminRetry(request);
+     if (action === 'estado' && request.method === 'GET') return await status(request);
++    if (action === 'mantenimiento' && request.method === 'POST') return await maintenance(request); // PAGOS-PENDIENTES
+     return json({ ok: false, error: 'Ruta no encontrada.' }, 404, cors(request));
+   } catch (e) {
+     console.error('Error Webpay:', e);
