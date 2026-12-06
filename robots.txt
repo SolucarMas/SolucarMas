@@ -1,5 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /administracion.html
+Disallow: /administracion%20(1).html
+Disallow: /gestion.html
+Disallow: /02_importador_catalogo.html
+Disallow: /diagnostico.html
+Disallow: /diagnostico-cotizaciones.html
+Disallow: /pago.html
+Disallow: /pago-resultado.html
+Disallow: /seguimiento.html
+Disallow: /cotizacion-recibida.html
 Disallow: /correo-confirmacion.html
 Disallow: /correo-recuperacion.html
 Sitemap: https://solucarmas.cl/sitemap.xml
