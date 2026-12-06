@@ -70,6 +70,44 @@ ok('seguimiento-publico responde (400 con clave inválida)', sp.status === 400);
 const nf = await handler(new Request(FN + '?accion=otra', { headers: { origin: 'https://solucarmas.cl' } }));
 ok('ruta desconocida 404', nf.status === 404);
 
+console.log('--- 8. FASE 1: reservas vencidas con pago en curso (se verifica con Transbank)');
+await q(`update public.store_products set stock=5 where id='aceite'`);
+const mkPending = async () => await (await start([{ id: 'aceite', qty: 1, expectedPrice: 2000 }])).json();
+const p1 = await mkPending(), p2 = await mkPending(), p3 = await mkPending(), p4 = await mkPending();
+ok('4 pagos pendientes reservan 4 unidades', (await stock('aceite')) === 1);
+await q(`update public.store_stock_reservations set expires_at=now()-interval '1 minute' where order_id = any($1)`, [[p1.pedido, p2.pedido, p3.pedido, p4.pedido]]);
+ok('la base ya NO libera por vencimiento un pago enviado a Transbank', (await q('select public.sm_release_expired_stock() as n'))[0].n === 0 && (await stock('aceite')) === 1);
+tbkState.commit[p1.token] = 'INITIALIZED';   // el cliente nunca pagó
+tbkState.getHttp[p2.token] = 422;            // token vencido en Transbank
+tbkState.commit[p3.token] = 'AUTHORIZED';    // el banco autorizó y el retorno nunca llegó
+tbkState.getHttp[p4.token] = 503;            // Transbank no responde
+const sw = await handler(new Request(FN + '?accion=mantenimiento', { method: 'POST', headers: { 'x-sm-mantenimiento': 'x' } }));
+ok('ruta de mantenimiento oculta sin secreto configurado', sw.status === 404);
+Deno.env.set('WEBPAY_MAINTENANCE_SECRET', 'secreto-de-prueba-con-24-caracteres-o-mas');
+ok('secreto incorrecto rechazado', (await handler(new Request(FN + '?accion=mantenimiento', { method: 'POST', headers: { 'x-sm-mantenimiento': 'malo' } }))).status === 401);
+const mres = await (await handler(new Request(FN + '?accion=mantenimiento', { method: 'POST', headers: { 'x-sm-mantenimiento': 'secreto-de-prueba-con-24-caracteres-o-mas' } }))).json();
+ok('mantenimiento revisa 4, libera 2 y deja 1 en revisión', mres.revisados === 4 && mres.liberados === 2 && mres.revision === 1, JSON.stringify(mres));
+const s1 = await order(p1.pedido), s2 = await order(p2.pedido), s3 = await order(p3.pedido), s4 = await order(p4.pedido);
+ok('sin pago (INITIALIZED) → aborted + liberado', s1.status === 'aborted' && s1.stock_reservation === 'released', JSON.stringify(s1));
+ok('token vencido (422) → aborted + liberado', s2.status === 'aborted' && s2.stock_reservation === 'released');
+ok('AUTHORIZED → review con la reserva intacta', s3.status === 'review' && s3.stock_reservation === 'held', JSON.stringify(s3));
+ok('Transbank caído → no se toca nada', s4.status === 'pending' && s4.stock_reservation === 'held');
+ok('stock: solo vuelven las 2 unidades sin pago', (await stock('aceite')) === 3);
+const late = await ret('token_ws=' + p1.token);
+ok('retorno tardío de un pedido abortado no confirma ni cobra', late.status === 303 && (await order(p1.pedido)).status === 'aborted' && (await stock('aceite')) === 3);
+const mails0 = tbkState.mails;
+delete tbkState.getHttp[p4.token]; tbkState.commit[p4.token] = 'INITIALIZED';
+await handler(new Request(FN + '?accion=mantenimiento', { method: 'POST', headers: { 'x-sm-mantenimiento': 'secreto-de-prueba-con-24-caracteres-o-mas' } }));
+ok('en la siguiente pasada, con Transbank de vuelta, se libera el restante', (await order(p4.pedido)).stock_reservation === 'released' && (await stock('aceite')) === 4 && tbkState.mails === mails0);
+
+console.log('--- 9. FASE 1: límite de intentos de pago por conexión');
+const ipStart = () => handler(new Request(FN + '?accion=iniciar', { method: 'POST', headers: { origin: 'https://solucarmas.cl', 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7' }, body: JSON.stringify({ customer, deliveryConsent: true, coupon: '', expectedDiscount: 0, items: [{ id: 'nadie', qty: 1, expectedPrice: 1 }] }) }));
+const statuses: number[] = []; for (let i = 0; i < 13; i++) statuses.push((await ipStart()).status);
+ok('12 intentos pasan al validador y el 13.º recibe 429', statuses.slice(0, 12).every(s => s !== 429) && statuses[12] === 429, statuses.join(','));
+const other = await handler(new Request(FN + '?accion=iniciar', { method: 'POST', headers: { origin: 'https://solucarmas.cl', 'content-type': 'application/json', 'x-forwarded-for': '198.51.100.9' }, body: '{}' }));
+ok('otra conexión no queda bloqueada', other.status !== 429);
+ok('la base guardó el hash SHA-256 de la conexión, no la IP', (await q(`select count(*)::int as n from public.sm_rate_limits where bucket='webpay-iniciar' and key_hash=encode(sha256(convert_to('webpay-iniciar|203.0.113.7','UTF8')),'hex')`))[0].n === 1 && (await q(`select count(*)::int as n from public.sm_rate_limits where key_hash ~ '[.]'`))[0].n === 0);
+
 console.log('TOTAL FALLOS: ' + fails);
 await pool.end();
 Deno.exit(fails ? 1 : 0);
