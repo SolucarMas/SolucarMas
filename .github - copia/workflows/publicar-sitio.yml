@@ -1,0 +1,62 @@
+# SOLUCAR MÁS · Pruebas y publicación del sitio en GitHub Pages (V3.0 fases 1 y 6)
+# Publica SOLO la carpeta pública que arma scripts/construir-sitio.mjs (sin docs, SQL, Edge Functions,
+# pruebas ni herramientas). Para activarlo: GitHub → Settings → Pages → Build and deployment →
+# Source: «GitHub Actions» y crea la variable del repositorio PUBLICAR_CON_ACTIONS = true
+# (Settings → Secrets and variables → Actions → Variables). Sin esa variable, este flujo solo valida.
+name: Publicar sitio
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxis de JavaScript del sitio
+        run: for f in *.js; do node --check "$f" || exit 1; done
+      - name: Archivos generados al día (CSS unido y páginas por sistema)
+        run: node scripts/unir-css.mjs --comprobar && node scripts/generar-paginas-seo.mjs --comprobar
+      - name: Pruebas unitarias del asistente
+        run: node tests/unidad/asistente_reglas.test.js
+      - name: Construir y revisar la carpeta pública
+        run: node scripts/construir-sitio.mjs _site
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request' && vars.PUBLICAR_CON_ACTIONS == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && vars.PUBLICAR_CON_ACTIONS == 'true'
+        with:
+          path: _site
+  pruebas-navegador:
+    # Pruebas de regresión en Chrome con Supabase, AutoRiesgo y Transbank SIMULADOS (no usan red ni credenciales).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar herramientas de prueba
+        run: cd tests/navegador && npm init -y >/dev/null && npm i --no-save playwright-core@1 axe-core@4
+      - name: Ejecutar pruebas
+        run: bash tests/ejecutar_pruebas.sh
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PUBLICAR_CON_ACTIONS == 'true'
+    needs: [validar, pruebas-navegador]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
