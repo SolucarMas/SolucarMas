@@ -32,6 +32,7 @@
     $('#paymentContent').hidden=!(ready&&lines.length>0);
     paintLoadState();
     const badge=$('#cartBadge');if(badge)badge.textContent=ready?lines.reduce((sum,p)=>sum+p.qty,0):Object.values(cart).filter(q=>Number.isInteger(q)&&q>0&&q<=20).reduce((a,b)=>a+b,0); // sin catálogo se muestra lo guardado
+    if(badge){const opener=$('#cartOpen');if(opener)opener.setAttribute('aria-label','Abrir carrito de compras, '+badge.textContent+(badge.textContent==='1'?' producto':' productos'))}
     const root=$('#paymentItems');root.replaceChildren();
     for(const p of lines){
       const row=document.createElement('div');row.className='pay-item';

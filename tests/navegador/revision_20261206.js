@@ -55,15 +55,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await setFit({ '#fitBrand': 'Toyota', '#fitModel': 'Yaris', '#fitYear': '2020' });
     let last = bodies.at(-1); let txt = await p.locator('#productGrid, .sm2-card').first().evaluate(() => document.body.innerText);
     check('2a año válido viaja a la consulta', last.p_year === 2020, 'p_year=' + last.p_year);
-    check('2a etiqueta incluye el año verificado', /Compatible según ficha: Toyota Yaris 2020/.test(txt));
+    // V3.0 fase 2: sin motor indicado ya no se presenta como «compatible», sino como coincidencia parcial.
+    check('2a etiqueta incluye el año verificado (parcial: falta motor)', /Coincidencia parcial: Toyota Yaris 2020/.test(txt) && !/Compatible según ficha: Toyota Yaris 2020/.test(txt));
     await setFit({ '#fitYear': '1800' });
     last = bodies.at(-1); txt = await p.evaluate(() => document.body.innerText);
     check('2b año fuera de rango NO viaja (p_year null)', last.p_year === null, 'p_year=' + last.p_year);
-    check('2b etiqueta no muestra 1800 como compatible', !/Compatible según ficha:[^\n]*1800/.test(txt) && /Compatible según ficha: Toyota Yaris(?! 1800)/.test(txt));
+    check('2b etiqueta no muestra 1800 como compatible', !/(Compatible según ficha|Coincidencia parcial):[^\n]*1800/.test(txt) && /Coincidencia parcial: Toyota Yaris(?! 1800)/.test(txt));
     const warn = await p.evaluate(() => [document.querySelector('#fitYearError')?.textContent || '', document.querySelector('#activeFilters').textContent, document.querySelector('#fitYear').getAttribute('aria-invalid')].join('|'));
     check('2b aviso de año fuera de rango en el campo y en el filtro activo', /fuera de rango/.test(warn) && /\(año no verificado\)/.test(warn) && /\|true$/.test(warn), warn);
-    const badge = await p.locator('.sm2-badge-ok').first().textContent();
-    check('2b la tarjeta dice «año sin verificar»', /Compatible según ficha: Toyota Yaris \(año sin verificar\)/.test(badge), badge);
+    const badge = await p.locator('.sm2-badge-warn').filter({ hasText: 'Coincidencia' }).first().textContent();
+    check('2b la tarjeta dice «año sin verificar»', /Coincidencia parcial: Toyota Yaris \(año sin verificar\)/.test(badge), badge);
     // Vehículo guardado con motor
     await p.evaluate(() => { localStorage.setItem('solucar-vehiculo-v1', JSON.stringify({ plate: 'BBBB12', brand: 'Nissan', model: 'Versa', year: 2018, engine: '1.6', savedAt: Date.now() })); });
     await p.reload(); await p.waitForTimeout(1200);

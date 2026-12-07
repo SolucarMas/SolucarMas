@@ -1,0 +1,33 @@
+{
+  "estilos-portada.css": [
+    "styles.css",
+    "css-extraido/marca-v9.css",
+    "css-extraido/tema-sistema-v11.css",
+    "tema-v15.css",
+    "cotizaciones-v19.css",
+    "contacto-v21.css",
+    "css-extraido/nota-webpay.css",
+    "solucar-consistente.css",
+    "mejoras-20261105.css",
+    "mobile-compacto.css",
+    "whatsapp-flotante.css",
+    "solucar-ui.css",
+    "solucar-v2.css",
+    "solucar-v3.css"
+  ],
+  "estilos-tienda.css": [
+    "styles.css",
+    "css-extraido/marca-v9.css",
+    "css-extraido/tema-sistema-v11.css",
+    "tema-v15.css",
+    "contacto-v21.css",
+    "mejoras-20261105.css",
+    "whatsapp-flotante.css",
+    "css-extraido/tienda-bloque-1.css",
+    "css-extraido/tienda-bloque-2.css",
+    "solucar-ui.css",
+    "solucar-v2.css",
+    "solucar-v3.css",
+    "tienda-catalogo.css"
+  ]
+}

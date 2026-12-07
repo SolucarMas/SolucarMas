@@ -1,0 +1,29 @@
+/* SOLUCAR MÁS · Páginas estáticas por sistema (V3.0 fase 6). Usa las variables de color de la marca. */
+.sm-seo-skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:8px;z-index:10}
+.sm-seo-skip:focus{left:8px}
+.sm-seo-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:10px min(4vw,35px);border-bottom:2px solid var(--blue,#c8102e);background:var(--surface)}
+.sm-seo-head nav{display:flex;gap:18px}
+.sm-seo-head nav a{color:var(--ink);text-decoration:none;font-weight:800;font-size:.92rem;padding:10px 4px}
+.sm-seo-logo{display:block;object-fit:contain;width:132px;height:64px}
+.sm-seo-logo.dark{display:none}
+html[data-theme=dark] .sm-seo-logo.light{display:none}
+html[data-theme=dark] .sm-seo-logo.dark{display:block}
+.sm-seo-shell{width:min(880px,calc(100% - 32px));margin:0 auto;padding:30px 0 80px}
+.sm-seo-crumbs{font-size:.86rem;color:var(--muted);margin-bottom:18px}
+.sm-seo-crumbs a{color:var(--ink);font-weight:700}
+.sm-seo-shell h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.04em;margin:0 0 14px}
+.sm-seo-shell h2{font-size:1.25rem;margin:0 0 12px;color:var(--ink)}
+.sm-seo-shell p,.sm-seo-shell li{color:var(--muted);line-height:1.7;font-size:.98rem}
+.sm-seo-shell .sm-seo-lead{font-size:1.08rem;color:var(--ink)}
+.sm-seo-card a,.sm-seo-index a{color:var(--blue,#c8102e);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] .sm-seo-card a,html[data-theme=dark] .sm-seo-index a{color:#ff7a84}
+.sm-seo-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.sm-seo-actions .button{min-height:48px}
+.sm-seo-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:24px 26px;margin-top:18px;list-style:none}
+.sm-seo-note{padding:13px 17px;background:var(--surface2);border-left:4px solid var(--blue,#c8102e);border-radius:6px;font-size:.92rem}
+.sm-seo-index{padding:0;margin:0}
+.sm-seo-links{display:flex;flex-wrap:wrap;gap:10px 18px;padding:0}
+.sm-seo-links li{list-style:none}
+.sm-seo-footer{padding:25px 18px;text-align:center;background:var(--surface);border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.sm-seo-footer a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.sm-seo-card{padding:18px}.sm-seo-actions .button{width:100%}.sm-seo-head nav{gap:10px}}

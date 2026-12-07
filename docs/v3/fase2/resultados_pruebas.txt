@@ -1,0 +1,8 @@
+V3.0 fase 2 · 07-12-2026 · Chrome headless + Playwright · Supabase/AutoRiesgo simulados
+fase2_portada.js ........ 58/58 OK
+fase2_accesibilidad.js .. 0 violaciones WCAG 2.2 A/AA (claro/oscuro, 390/1440)
+revision_20261206.js .... 47/47 OK
+cotizacion_compat.js .... TOTAL FALLOS: 0
+fase1_sesion.js ......... TOTAL FALLOS: 0
+flujos generales ........ ERRORES: ninguno
+construir-sitio.mjs ..... OK (78 archivos públicos, sin secretos ni enlaces rotos)

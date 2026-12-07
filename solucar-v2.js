@@ -128,6 +128,35 @@
     ['radiador', ['radiadores']],
     ['optico', ['optica', 'opticos', 'foco delantero', 'farol', 'faro']]
   ];
+  const VOCAB_GROUP = new Map();
+  SYN.forEach(([c, v], i) => [c, ...v].forEach(t => deaccent(t).toLowerCase().split(' ').filter(w => w.length >= 4).forEach(w => { if (!VOCAB_GROUP.has(w)) VOCAB_GROUP.set(w, i); })));
+  const VOCAB = [...VOCAB_GROUP.keys()];
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        let d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1); // transposición
+        cur[j] = d; if (d < best) best = d;
+      }
+      if (best > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function closestWord(w) {
+    if (VOCAB.includes(w)) return null;
+    const max = w.length >= 7 ? 2 : 1;
+    let hit = null, bestD = max + 1, tie = false;
+    for (const v of VOCAB) {
+      const d = editDistance(w, v, max);
+      if (d < bestD) { bestD = d; hit = v; tie = false; }
+      else if (d === bestD && VOCAB_GROUP.get(v) !== VOCAB_GROUP.get(hit)) tie = true; // empate entre piezas distintas
+    }
+    return hit && !tie ? hit : null; // si hay empate no adivinamos
+  }
   function searchCandidates(raw) {
     const q = clean(raw, 100);
     if (!q) return [];
@@ -138,12 +167,19 @@
     for (const [canon, vars] of SYN) {
       if (base === canon || vars.some(v => base === deaccent(v) || base.includes(deaccent(v)))) push(canon);
     }
+    // V3.0: tolerancia a errores de tipeo (distancia de edición contra el vocabulario conocido).
+    // Solo corrige palabras de 4+ letras y nunca códigos con números (OEM, SKU).
+    const fixed = base.split(' ').map(w => (w.length < 4 || /\d/.test(w)) ? w : (closestWord(w) || w)).join(' ');
+    if (fixed !== base) {
+      push(fixed);
+      for (const [canon, vars] of SYN) if (fixed === canon || vars.some(v => fixed === deaccent(v))) push(canon);
+    }
     // Singular simple: "pastillas" -> "pastilla", "frenos" -> "freno"
     push(base.split(' ').map(w => w.length > 4 && w.endsWith('es') && !w.endsWith('ces') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w).join(' '));
     // Palabra más significativa (descarta conectores)
     const words = base.split(' ').filter(w => w.length > 2 && !['de', 'del', 'para', 'con', 'los', 'las', 'una', 'uno'].includes(w));
     if (words.length > 1) push(words.sort((a, b) => b.length - a.length)[0]);
-    return out.slice(0, 5);
+    return out.slice(0, 6);
   }
   const history = {
     list() { const h = read(KEYS.history, []); return Array.isArray(h) ? h.filter(x => typeof x === 'string').slice(0, 8) : []; },

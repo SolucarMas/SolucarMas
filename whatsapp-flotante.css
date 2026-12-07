@@ -12,7 +12,7 @@
 #sm-wa-widget .sm-wa-copy span{font-size:12px;line-height:1.35;display:block;color:#516576;margin-top:3px}
 #sm-wa-widget .sm-wa-copy a{color:#087f59;font-size:12px;font-weight:900;display:inline-block;margin-top:5px;text-decoration:underline;text-underline-offset:2px}
 #sm-wa-widget .sm-wa-close{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;border-radius:50%;background:#eef3f4;color:#415362;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
-#sm-wa-widget .sm-wa-hint{font-size:10px;color:#72828b;margin-top:4px}
+#sm-wa-widget .sm-wa-hint{font-size:10px;color:#56656e;margin-top:4px}
 
 /* Logo de WhatsApp aislado de los estilos SVG globales. */
 #sm-wa-widget .sm-wa-icon .sm-wa-mark{
@@ -80,3 +80,4 @@ html[data-theme="dark"] #sm-wa-widget .sm-wa-close{background:#304652;color:#fff
   filter:none!important;
   opacity:1!important;
 }
+html[data-theme=dark] #sm-wa-widget .sm-wa-hint{color:#a9b6bf}

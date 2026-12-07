@@ -1,0 +1,12 @@
+V3.0 fases 5 y 6 · 07-12-2026 · Chrome headless + Playwright + axe-core · servicios simulados
+bash tests/ejecutar_pruebas.sh:
+  asistente_reglas.test.js .. 11/11
+  revision_20261206.js ...... TOTAL FALLOS: 0
+  fase1_sesion.js ........... TOTAL FALLOS: 0
+  fase2_portada.js .......... 58/58
+  fase5_asistente.js ........ 12/12
+  fase6_seo_analitica.js .... 61/61
+cotizacion_compat.js (arnés Deno reiniciado) .. TOTAL FALLOS: 0
+flujos generales .............................. ERRORES: ninguno
+Capturas antes/después de unir CSS (index y tienda, 390/1440, claro/oscuro): 8/8 idénticas píxel a píxel
+construir-sitio.mjs ............................ OK (92 archivos públicos)

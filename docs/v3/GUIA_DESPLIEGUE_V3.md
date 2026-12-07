@@ -1,6 +1,7 @@
 # Solucar Más V3.0 · Guía de despliegue (vigente)
 
-Actualizada: 07-12-2026, al cierre de la **fase 1** (estabilidad y seguridad).
+Actualizada: 07-12-2026, al cierre de las **fases 5 y 6** (asistente, SEO, rendimiento, accesibilidad, analítica, pruebas).
+Hechas: 1, 2, 5 y 6. Pendientes: 3 y 4 (esperan el resultado del SQL de esquema de solo lectura).
 Reemplaza a `docs/GUIA_DESPLIEGUE_20261206.md`, que se conserva como historial.
 Se irá ampliando al cierre de cada fase.
 
@@ -58,7 +59,12 @@ Consultas de **solo lectura** (no cambian nada, ejecútalas cuando quieras y env
      ) $$);
    ```
    Sin esto igual funciona: la revisión también corre al iniciar cada pago y al abrir el panel de postventa.
-6. **Sitio web (GitHub Desktop):** copia el contenido de `SolucarMas-V3-fase1/` sobre tu repositorio.
+6. **Sitio web (GitHub Desktop):** copia el contenido de la carpeta de la última fase (`SolucarMas-V3-fase2/`) sobre tu repositorio.
+   La fase 2 solo cambia archivos públicos (`index.html`, `tienda.html`, `informacion-comercial.html`, `app.js`, `inicio-v2.js`,
+   `solucar-v2.js` y el nuevo `solucar-v3.css`): no requiere SQL, funciones ni secretos nuevos.
+   Las fases 5 y 6 tampoco requieren SQL, funciones ni secretos. Agregan archivos nuevos en la raíz (`estilos-portada.css`,
+   `estilos-tienda.css`, `repuestos*.html`, `asistente-reglas.js`, `analitica*.js`, `paginas-seo.css`, carpeta `css-extraido/`).
+   Si más adelante editas un CSS original, ejecuta `node scripts/unir-css.mjs` antes de publicar (Actions lo verifica).
    **Importante:** como varios archivos se movieron de carpeta, en GitHub Desktop verás archivos «borrados» en la raíz
    (los LEEME, INSTRUCCIONES, SQL antiguos, `index.ts`, `index (1).ts`, `administracion (1).html`, `config.toml`,
    `correo-*.html`, `02_importador_catalogo.html`, `diagnostico-cotizaciones.html`, `plantilla_catalogo_refax.csv`).
@@ -91,9 +97,20 @@ La clave de `supabase-config.js` es la **publicable** (diseñada para el navegad
 4. 13 intentos de pago seguidos desde la misma conexión → el 13.º responde «Demasiados intentos».
 5. 6 cotizaciones seguidas desde la misma conexión → la 6.ª pide esperar. Revisa que el logo se vea en ambos correos.
 6. Iniciar sesión, agregar productos, cerrar sesión → carrito, vehículo, favoritos y datos de pago se borran.
+7. (Fase 2) En la portada, escribir una patente real tuya → si `vehiculo-patente` está desplegada aparece marca y modelo
+   y «Ver repuestos para mi vehículo» abre la tienda filtrada. Sin esa función, la portada guarda la patente y ofrece cotizar.
+8. (Fase 2) Buscar «batreia» o «amortiguadr» en la tienda → muestra resultados de «bateria» / «amortiguador» con aviso.
+9. (Fase 5) En el asistente de la portada, escribir «ruido al frenar» → sugiere Frenos con aviso de seguridad.
+10. (Fase 6) Abrir https://solucarmas.cl/repuestos.html y una página por sistema; en Google Search Console → Sitemaps,
+    enviar `https://solucarmas.cl/sitemap.xml`. Medir con https://pagespeed.web.dev/ la portada y la tienda.
+11. (Fase 6, opcional) Analítica: crear el sitio en Umami, poner `activa: true` y el Website ID en `analitica-config.js`,
+    y antes mencionarla en la sección de privacidad de `informacion-comercial.html`.
 
 ## 6. Reversión
 
 - SQL: ejecutar las reversiones en orden inverso (3 → 2 → 1). No borran pedidos ni productos.
 - Funciones: volver a desplegar los respaldos de `docs/respaldos/` (webpay y enviar-cotizacion).
 - Sitio: en GitHub Desktop, «Revert» del commit; o volver Pages a «Deploy from a branch».
+- Fases 5 y 6: restaura `index.html`, `tienda.html`, `informacion-comercial.html`, `pago.html`, `app.js`, `pago.js`,
+  `inicio-v2.js`, `whatsapp-flotante.css` y `sitemap.xml` desde el ZIP de la fase 2; los archivos nuevos pueden quedarse (nadie los carga).
+- Solo la fase 2: restaura los 7 archivos públicos listados en el paso 6 desde el ZIP de la fase 1 y borra `solucar-v3.css`.
