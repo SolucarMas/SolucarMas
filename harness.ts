@@ -1,75 +1,63 @@
-// Prueba de punta a punta de la función webpay (fusionada) con PostgreSQL local.
-// Simula PostgREST (subconjunto), Transbank y Resend interceptando fetch. Sin red real.
-import pg from 'npm:pg@8';
-pg.types.setTypeParser(20, (v: string) => Number(v)); // PostgREST entrega bigint como número
-export const pool = new pg.Pool({ host: '/tmp/pgtest', port: 55432, user: 'postgres', database: 'sm', max: 10 });
-const SUPA = 'https://test.supabase.co';
-Deno.env.set('SUPABASE_URL', SUPA); Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service'); Deno.env.set('SUPABASE_ANON_KEY', 'anon');
-Deno.env.set('WEBPAY_ENV', 'production'); Deno.env.set('WEBPAY_CATALOG_READY', 'true');
-Deno.env.set('WEBPAY_COMMERCE_CODE', '597000000000'); Deno.env.set('WEBPAY_API_KEY', 'x'); Deno.env.set('RESEND_API_KEY', 're_x'); Deno.env.set('SALES_FROM_EMAIL', 'ventas@solucarmas.cl');
-const TBK = 'https://webpay3g.transbank.cl';
-export const tbkState: { failCreate: boolean; commit: Record<string, 'AUTHORIZED' | 'FAILED'>; mails: number; rpcs: string[] } = { failCreate: false, commit: {}, mails: 0, rpcs: [] };
-const asParam = (v: unknown) => (typeof v === 'object' && v !== null ? JSON.stringify(v) : v);
-function parseFilters(u: URL, offset = 0) {
-  const where: string[] = []; const vals: unknown[] = [];
-  for (const [k, v] of u.searchParams) {
-    if (['select', 'order', 'limit', 'columns', 'on_conflict'].includes(k)) continue;
-    let m;
-    if ((m = v.match(/^eq\.(.*)$/))) { vals.push(m[1]); where.push(`${k}::text = $${vals.length + offset}`); }
-    else if ((m = v.match(/^gt\.(.*)$/))) { vals.push(m[1]); where.push(`${k} > $${vals.length + offset}`); }
-    else if ((m = v.match(/^in\.\((.*)\)$/))) { vals.push(m[1].split(',').map(x => x.replace(/^"|"$/g, ''))); where.push(`${k}::text = any($${vals.length + offset})`); }
-    else if (v === 'is.null') where.push(`${k} is null`);
-    else if (v === 'not.is.null') where.push(`${k} is not null`);
-    else throw new Error('filtro no soportado ' + k + '=' + v);
-  }
-  return { where: where.length ? ' where ' + where.join(' and ') : '', vals };
-}
-const cols = (u: URL) => (u.searchParams.get('select') || '*').split(',').map(c => c.trim()).filter(Boolean).join(',');
-const jres = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
-const respond = (rows: unknown[], req: Request, status = 200) => {
-  if ((req.headers.get('accept') || '').includes('vnd.pgrst.object')) return rows.length === 1 ? jres(rows[0], status) : jres({ code: 'PGRST116', message: 'filas ' + rows.length }, 406);
-  return jres(rows, status);
+// Arnés local: ejecuta el código REAL de enviar-cotizacion (recuperado) y vehiculo-patente
+// con AutoRiesgo y Resend SIMULADOS (sin red, sin correos reales). Puerto 8790.
+// GET /__emails devuelve los correos que «se habrían enviado».
+// Uso: deno run --allow-env --allow-read --allow-net=127.0.0.1 harness.ts
+const emails: unknown[] = [];
+const lookups: string[] = [];
+// Respuestas simuladas con la forma que documenta la función desplegada:
+// { patente, vehicle_data:{ make, model, year, type, ... }, purchase_full_report:{...} }.
+// Incluyen datos de propietario para comprobar que NUNCA se copian.
+const AUTORIESGO: Record<string, { status: number; body?: unknown }> = {
+  BBBB12: { status: 200, body: { patente: 'BBBB12', vehicle_data: { make: 'Toyota', model: 'Yaris', year: 2018, type: 'Automóvil', vin: 'JTDBT923X81234567', owner: { nombre: 'Persona Privada', rut: '11.111.111-1' } }, purchase_full_report: { url: 'https://x' } } },
+  CCCC34: { status: 200, body: { patente: 'CCCC34', vehicle_data: { data: { marca: 'Kia', modelo: 'Rio', anio: '2015', tipo: 'Automóvil' } }, propietario: { nombre: 'Otra Persona' } } },
+  DDDD56: { status: 404 },
+  EEEE78: { status: 422 },
 };
-async function rest(req: Request): Promise<Response> {
-  const u = new URL(req.url); const path = u.pathname.replace('/rest/v1/', '');
-  try {
-    if (path.startsWith('rpc/')) {
-      const fn = path.slice(4); tbkState.rpcs.push(fn);
-      const args = await req.json().catch(() => ({})); const keys = Object.keys(args);
-      const r = await pool.query(`select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(',')}) as r`, keys.map(k => asParam(args[k])));
-      return jres(r.rows[0].r ?? null);
-    }
-    const table = 'public.' + path;
-    if (req.method === 'GET') { const f = parseFilters(u); const r = await pool.query(`select ${cols(u)} from ${table}${f.where}`, f.vals); return respond(r.rows, req); }
-    if (req.method === 'POST') {
-      const body = await req.json(); const out: unknown[] = [];
-      for (const row of Array.isArray(body) ? body : [body]) { const ks = Object.keys(row); const r = await pool.query(`insert into ${table}(${ks.join(',')}) values (${ks.map((_, i) => '$' + (i + 1)).join(',')}) returning ${cols(u)}`, ks.map(k => asParam(row[k]))); out.push(...r.rows); }
-      return respond(out, req, 201);
-    }
-    if (req.method === 'PATCH') {
-      const body = await req.json(); const ks = Object.keys(body); const f = parseFilters(u, ks.length);
-      const r = await pool.query(`update ${table} set ${ks.map((k, i) => `${k} = $${i + 1}`).join(',')}${f.where} returning ${u.searchParams.get('select') ? cols(u) : '1 as ok'}`, [...ks.map(k => asParam(body[k])), ...f.vals]);
-      return respond(u.searchParams.get('select') ? r.rows : [], req);
-    }
-    throw new Error('método no soportado');
-  } catch (e) { return jres({ message: String((e as Error).message), code: 'P0001' }, 400); }
-}
-async function transbank(req: Request): Promise<Response> { try { return await transbankInner(req); } catch (e) { console.log("TBK-ERR", e); throw e; } }
-async function transbankInner(req: Request): Promise<Response> {
-  const u = new URL(req.url);
-  if (req.method === 'POST') { if (tbkState.failCreate) return jres({ error_message: 'fallo' }, 500); const b = await req.json(); return jres({ token: 'tok' + b.buy_order + 'xxxxxxxxxxxxxxxxxxxx', url: TBK + '/webpayserver/initTransaction' }); }
-  const token = decodeURIComponent(u.pathname.split('/').pop() || '');
-  const r = await pool.query('select buy_order,session_id,amount_clp from public.webpay_orders where token_ws=$1', [token]);
-  const o = r.rows[0]; const st = tbkState.commit[token] || 'AUTHORIZED';
-  return jres({ status: st, response_code: st === 'AUTHORIZED' ? 0 : -1, buy_order: o.buy_order, session_id: o.session_id, amount: Number(o.amount_clp), authorization_code: '1213', card_detail: { card_number: '6623' } });
-}
+Deno.env.set('RESEND_API_KEY', 're_simulada_no_real');
+Deno.env.set('QUOTE_FROM_EMAIL', 'SOLUCAR MÁS <cotizaciones@ejemplo.invalid>');
+// Límite de solicitudes (fase 1): PostgREST simulado con la misma regla que la función SQL.
+Deno.env.set('SUPABASE_URL', 'https://sim.supabase.co'); Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service-simulada');
+const counters = new Map<string, number>();
+const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-  const req = input instanceof Request ? input : new Request(String(input), init);
-  if (req.url.startsWith(SUPA + '/rest/v1/')) return rest(req);
-  if (req.url.startsWith(TBK)) return transbank(req).catch(e => { console.log('TBK-ERR', req.method, e); throw e; });
-  if (req.url.startsWith('https://api.resend.com')) { tbkState.mails++; return jres({ id: 'mail_' + tbkState.mails }); }
-  throw new Error('red bloqueada en prueba: ' + req.url);
+  const url = String(input instanceof Request ? input.url : input);
+  if (url.startsWith('https://api.autoriesgo.cl/')) {
+    const plate = new URL(url).searchParams.get('patente') || '';
+    lookups.push(plate);
+    const r = AUTORIESGO[plate] || { status: 404 };
+    return new Response(r.body ? JSON.stringify(r.body) : '', { status: r.status, headers: { 'content-type': 'application/json' } });
+  }
+  if (url === 'https://sim.supabase.co/rest/v1/rpc/sm_rate_limit_hit') {
+    const b = JSON.parse(String(init?.body));
+    if (!/^[0-9a-f]{64}$/.test(b.p_key_hash)) return new Response('{"message":"Clave inválida"}', { status: 400 });
+    // Ventana fija en SQL; aquí sin ventana para que la prueba no dependa de cruzar un límite de reloj.
+    const k = b.p_bucket + '|' + b.p_key_hash;
+    const n = (counters.get(k) || 0) + 1; counters.set(k, n);
+    return Response.json({ ok: n <= b.p_max, hits: n, retry_after: 60 });
+  }
+  if (url === 'https://api.resend.com/emails') {
+    emails.push(JSON.parse(String(init?.body)));
+    return new Response(JSON.stringify({ id: 'sim-' + emails.length }), { status: 200 });
+  }
+  if (url.startsWith('http://127.0.0.1')) return realFetch(input, init);
+  throw new Error('Red bloqueada en el arnés: ' + url);
 }) as typeof fetch;
-export let handler: (r: Request) => Promise<Response>;
+
+const handlers: Record<string, (r: Request) => Response | Promise<Response>> = {};
+let capture = '';
+const realServe = Deno.serve;
 // deno-lint-ignore no-explicit-any
-(Deno as any).serve = (h: (r: Request) => Promise<Response>) => { handler = h; return {}; };
+(Deno as any).serve = (h: any) => { handlers[capture] = h; return { finished: Promise.resolve() }; };
+const root = new URL('../../functions/', import.meta.url);
+capture = 'enviar-cotizacion'; await import(new URL('enviar-cotizacion/index.ts', root).href);
+capture = 'vehiculo-patente'; await import(new URL('vehiculo-patente/index.ts', root).href);
+// deno-lint-ignore no-explicit-any
+(Deno as any).serve = realServe;
+
+Deno.serve({ port: 8790, hostname: '127.0.0.1', onListen: () => console.log('arnés listo') }, (req) => {
+  const path = new URL(req.url).pathname.replace(/^\/+/, '');
+  if (path === '__emails') return Response.json({ emails, lookups });
+  if (path === '__reset') { emails.length = 0; lookups.length = 0; return Response.json({ ok: true }); }
+  const h = handlers[path];
+  return h ? h(req) : new Response('no encontrado', { status: 404 });
+});

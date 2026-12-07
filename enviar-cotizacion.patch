@@ -1,0 +1,73 @@
+--- docs/respaldos/enviar-cotizacion_index_desplegado_20261206.ts	2026-12-06 22:13:14.501797375 +0000
++++ supabase/functions/enviar-cotizacion/index.ts	2026-12-06 22:55:42.139541046 +0000
+@@ -1,3 +1,13 @@
++// ============================================================================================
++// BASE RECUPERADA + CAMBIOS V3.0 FASE 1 (07-12-2026)
++// Base: el index.ts DESPLEGADO en Supabase (función «enviar-cotizacion»), entregado por Alonso el
++// 06-12-2026. Respaldo literal sin cambios: docs/respaldos/enviar-cotizacion_index_desplegado_20261206.ts
++// Cambios (todos marcados «FASE1»; diferencias exactas en docs/v3/fase1/enviar-cotizacion.patch):
++//   1. Límite persistente de envíos por conexión (5 cada 10 min y 20 por día).
++//   2. Logos de los correos: /logo-claro.png y /logo-oscuro.png (los que existen en el sitio)
++//      en vez de /assets/..., carpeta que no está en el repositorio.
++// Correos, validaciones, AutoRiesgo y respuesta al navegador: sin otros cambios.
++// ============================================================================================
+ // SOLUCAR MÁS · Supabase Edge Function: enviar-cotizacion
+ // Secretos REQUERIDOS: RESEND_API_KEY y QUOTE_FROM_EMAIL.
+ // Consulta gratuita de datos básicos del vehículo vía AutoRiesgo (endpoint público /report/agent/lookup).
+@@ -113,6 +123,26 @@
+     return {estado:'Consulta gratuita no disponible; pendiente de verificación',datos:{}};
+   }finally{clearTimeout(timeout)}
+ }
++// LIMITE-SOLICITUDES (07-12-2026, V3.0 fase 1): contador persistente en Postgres por hash de
++// «tramo|IP» (nunca se guarda la IP). Requiere supabase/sql/20261207_limite_solicitudes.sql.
++// Falla ABIERTO: sin la migración o si la base no responde, el formulario sigue funcionando.
++async function rateLimited(req: Request, bucket: string, windowSeconds: number, max: number): Promise<number> {
++  const url = Deno.env.get('SUPABASE_URL'), key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
++  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '';
++  if (!url || !key || !ip) return 0;
++  try {
++    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bucket + '|' + ip));
++    const hash = Array.from(new Uint8Array(digest)).map((n) => n.toString(16).padStart(2, '0')).join('');
++    const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/sm_rate_limit_hit', {
++      method: 'POST', signal: AbortSignal.timeout(2500),
++      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
++      body: JSON.stringify({ p_bucket: bucket, p_key_hash: hash, p_window_seconds: windowSeconds, p_max: max }),
++    });
++    if (!r.ok) { console.warn('Límite de solicitudes no disponible: HTTP', r.status); return 0; }
++    const data = await r.json();
++    return data && data.ok === false ? Math.max(1, Number(data.retry_after) || 60) : 0;
++  } catch { return 0; }
++}
+ Deno.serve(async(req)=>{
+   const origin=req.headers.get('origin')||'';
+   if(origin&&!allowedOrigins.has(origin))return json({ok:false,error:'Origen no autorizado.'},403,'https://solucarmas.cl');
+@@ -132,6 +162,11 @@
+   data.patente=normalizePlate(data.patente);
+   if(!/^[A-Z0-9]{6}$/.test(data.patente))return json({ok:false,error:'La patente indicada no tiene un formato válido.'},400,cors);
+   for(const key of labels){if(data[key].length>(key==='necesidad'?2000:160))return json({ok:false,error:'Uno de los campos supera el límite permitido.'},400,cors)}
++  // FASE1: límite por conexión, después de validar (un error de tipeo no consume cupo) y antes de
++  // consultar AutoRiesgo o enviar correos.
++  const waitShort=await rateLimited(req,'cotizacion-10min',600,5);
++  const wait=waitShort||await rateLimited(req,'cotizacion-dia',86400,20);
++  if(wait)return new Response(JSON.stringify({ok:false,error:'Recibimos varias solicitudes seguidas desde tu conexión. Espera unos minutos o escríbenos a contacto@solucarmas.cl.'}),{status:429,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':cors,'Vary':'Origin','Retry-After':String(wait)}});
+   // Protección opcional recomendada para producción: Cloudflare Turnstile (si se configura, es obligatoria).
+   const turnstileSecret=Deno.env.get('TURNSTILE_SECRET_KEY');
+   if(turnstileSecret){
+@@ -156,7 +191,7 @@
+   const mail={
+     from, to:['contacto@solucarmas.cl'],reply_to:data.correo,
+     subject:`Nueva cotización SOLUCAR MÁS · ${reference}`,
+-    html:`<div style="font-family:Arial,sans-serif;color:#10223a"><div style="padding:4px 0 18px"><img src="https://solucarmas.cl/assets/logo-claro.png" alt="SOLUCAR MÁS" style="display:block;max-width:220px;height:auto"><div style="font-size:12px;letter-spacing:1px;color:#51657c;padding-top:8px">SOLUCIONES AUTOMOTRICES</div></div><h2 style="margin:0 0 12px;color:#153c70">Nueva solicitud de cotización</h2><p>Un cliente solicitó una cotización indicando su patente. Se adjunta la planilla CSV para abrir en Excel. Los datos técnicos del vehículo, cuando estén disponibles, proceden de AutoRiesgo y son referenciales. Verifica compatibilidad antes de vender repuestos. Si faltan datos, confírmalos con el cliente o consúltalos manualmente en https://autoriesgo.cl/.</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:750px">${tr}</table><p>Responde a este correo para contactar al cliente.</p></div>`,
++    html:`<div style="font-family:Arial,sans-serif;color:#10223a"><div style="padding:4px 0 18px"><img src="https://solucarmas.cl/logo-claro.png" alt="SOLUCAR MÁS" style="display:block;max-width:220px;height:auto"><div style="font-size:12px;letter-spacing:1px;color:#51657c;padding-top:8px">SOLUCIONES AUTOMOTRICES</div></div><h2 style="margin:0 0 12px;color:#153c70">Nueva solicitud de cotización</h2><p>Un cliente solicitó una cotización indicando su patente. Se adjunta la planilla CSV para abrir en Excel. Los datos técnicos del vehículo, cuando estén disponibles, proceden de AutoRiesgo y son referenciales. Verifica compatibilidad antes de vender repuestos. Si faltan datos, confírmalos con el cliente o consúltalos manualmente en https://autoriesgo.cl/.</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:750px">${tr}</table><p>Responde a este correo para contactar al cliente.</p></div>`,
+     text:rows.map(([k,v])=>k+': '+v).join('\n')+'\n\nConsulta manual referencial: https://autoriesgo.cl/',
+     attachments:[{filename:`cotizacion-${reference}.csv`,content:attachment}]
+   };
+@@ -174,7 +209,7 @@
+         to:[data.correo],
+         reply_to:'contacto@solucarmas.cl',
+         subject:`SOLUCAR MÁS | Tu solicitud ha sido confirmada · ${reference}`,
+-        html:`<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;background:#edf3fa;font-family:Arial,Helvetica,sans-serif;color:#0d2036"><table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#edf3fa;padding:30px 12px"><tr><td align="center"><table width="580" role="presentation" cellpadding="0" cellspacing="0" style="max-width:580px;width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#091b30;padding:24px 30px;color:#fff"><img src="https://solucarmas.cl/assets/logo-oscuro.png" alt="SOLUCAR MÁS" style="display:block;max-width:215px;height:auto"><div style="font-size:11px;letter-spacing:1.4px;color:#c9d6e5;padding-top:8px">SOLUCIONES AUTOMOTRICES</div></td></tr><tr><td style="padding:34px 30px"><div style="color:#1671d1;font-size:12px;font-weight:800;letter-spacing:1px">SOLICITUD RECIBIDA</div><h1 style="font-size:28px;line-height:1.2;color:#10233c;margin:14px 0 16px">Tu solicitud ha sido confirmada.</h1><p style="font-size:16px;line-height:1.7">Hola ${firstName},</p><p style="line-height:1.7;color:#4b5c70">Recibimos correctamente tu solicitud de cotización. Nuestro equipo revisará la información de tu vehículo y los repuestos o insumos que necesitas para responderte a la brevedad.</p><table width="100%" cellpadding="12" cellspacing="0" role="presentation" style="background:#f3f6fa;border-radius:10px;margin:24px 0"><tr><td style="font-size:13px;color:#52657a">Número de solicitud</td><td style="font-size:14px;font-weight:bold;text-align:right;color:#142b48">${htmlEscape(reference)}</td></tr><tr><td style="font-size:13px;color:#52657a">Patente</td><td style="font-size:14px;font-weight:bold;text-align:right;color:#142b48">${htmlEscape(data.patente)}</td></tr>${vinRow}</table><p style="line-height:1.7;color:#4b5c70">Esta confirmación acredita la recepción de la solicitud, <strong>no la disponibilidad ni el precio final</strong> de los productos.</p><p style="line-height:1.7;color:#4b5c70">¿Necesitas complementar tu solicitud? Escríbenos a <a href="mailto:contacto@solucarmas.cl" style="color:#145fb5">contacto@solucarmas.cl</a> e indica tu número de solicitud.</p></td></tr><tr><td style="background:#091b30;color:#d6e2ef;text-align:center;font-size:12px;padding:20px">SOLUCAR MÁS · Soluciones automotrices · <a href="https://solucarmas.cl" style="color:#fff">solucarmas.cl</a></td></tr></table></td></tr></table></body></html>`,
++        html:`<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;background:#edf3fa;font-family:Arial,Helvetica,sans-serif;color:#0d2036"><table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#edf3fa;padding:30px 12px"><tr><td align="center"><table width="580" role="presentation" cellpadding="0" cellspacing="0" style="max-width:580px;width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#091b30;padding:24px 30px;color:#fff"><img src="https://solucarmas.cl/logo-oscuro.png" alt="SOLUCAR MÁS" style="display:block;max-width:215px;height:auto"><div style="font-size:11px;letter-spacing:1.4px;color:#c9d6e5;padding-top:8px">SOLUCIONES AUTOMOTRICES</div></td></tr><tr><td style="padding:34px 30px"><div style="color:#1671d1;font-size:12px;font-weight:800;letter-spacing:1px">SOLICITUD RECIBIDA</div><h1 style="font-size:28px;line-height:1.2;color:#10233c;margin:14px 0 16px">Tu solicitud ha sido confirmada.</h1><p style="font-size:16px;line-height:1.7">Hola ${firstName},</p><p style="line-height:1.7;color:#4b5c70">Recibimos correctamente tu solicitud de cotización. Nuestro equipo revisará la información de tu vehículo y los repuestos o insumos que necesitas para responderte a la brevedad.</p><table width="100%" cellpadding="12" cellspacing="0" role="presentation" style="background:#f3f6fa;border-radius:10px;margin:24px 0"><tr><td style="font-size:13px;color:#52657a">Número de solicitud</td><td style="font-size:14px;font-weight:bold;text-align:right;color:#142b48">${htmlEscape(reference)}</td></tr><tr><td style="font-size:13px;color:#52657a">Patente</td><td style="font-size:14px;font-weight:bold;text-align:right;color:#142b48">${htmlEscape(data.patente)}</td></tr>${vinRow}</table><p style="line-height:1.7;color:#4b5c70">Esta confirmación acredita la recepción de la solicitud, <strong>no la disponibilidad ni el precio final</strong> de los productos.</p><p style="line-height:1.7;color:#4b5c70">¿Necesitas complementar tu solicitud? Escríbenos a <a href="mailto:contacto@solucarmas.cl" style="color:#145fb5">contacto@solucarmas.cl</a> e indica tu número de solicitud.</p></td></tr><tr><td style="background:#091b30;color:#d6e2ef;text-align:center;font-size:12px;padding:20px">SOLUCAR MÁS · Soluciones automotrices · <a href="https://solucarmas.cl" style="color:#fff">solucarmas.cl</a></td></tr></table></td></tr></table></body></html>`,
+         text:`Tu solicitud ha sido confirmada.\n\nHola ${data.nombre},\nRecibimos correctamente tu solicitud de cotización. Nuestro equipo revisará los datos y te responderá a la brevedad.\n\nN° de solicitud: ${reference}\nPatente: ${data.patente}${vehicle.datos['Chasis (VIN)']?`\nVIN / chasis: ${vehicle.datos['Chasis (VIN)']}`:''}\n\nLa recepción no implica confirmación de precios o disponibilidad.\nContacto: contacto@solucarmas.cl`
+       };
+       const clientResponse=await fetch('https://api.resend.com/emails',{

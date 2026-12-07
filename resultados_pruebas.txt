@@ -1,0 +1,207 @@
+RESULTADOS DE PRUEBAS · V3.0 FASE 1 · 2026-12-06 22:57 (entorno aislado, sin servicios reales)
+
+== supabase/tests/reserva_stock/test_stock.sh
+PASS: T1 reservó
+PASS: T2 rechazado sin descontar
+PASS: stock final 0 (nunca negativo)
+PASS: A autorizado, inventario ok, reserva consumida
+PASS: stock sigue en 0 tras confirmación repetida
+PASS: reserva consumida una vez
+PASS: reserva rechazada con detalle
+PASS: ninguna línea descontada
+PASS: pedido C failed/insufficient
+PASS: sin reservas para C
+PASS: reserva todo-o-nada OK
+PASS: liberación devuelve 2 líneas
+PASS: liberación repetida no devuelve nada
+PASS: stock restaurado exacto
+PASS: pendiente no vencida no se libera
+PASS: vencida se libera
+PASS: stock aceite vuelve a 5
+PASS: no libera processing
+PASS: aceite sigue 4
+PASS: F consumido, aceite 4
+PASS: G en revisión, sin descuento parcial (finalize desplegado descontó aceite y se devolvió)
+PASS: G queda autorizado (el cliente pagó)
+PASS: H descuenta aceite 2; manual queda en revisión
+PASS: finalize rechaza respuesta inválida
+PASS: reserva sigue held y stock sin cambios
+PASS: un solo descuento con confirmación concurrente
+PASS: integración omitida
+PASS: aceite sigue 1
+PASS: anon no puede confirmar
+PASS: anon sin permiso
+PASS: authenticated no puede confirmar
+PASS: authenticated sin permiso
+PASS: anon no lee reservas
+TOTAL FALLOS: 0
+
+== supabase/tests/fase1/test_fase1.sh
+PASS: solo se libera el pendiente SIN token
+PASS: A (con token) mantiene su reserva
+PASS: B (sin token) liberado
+PASS: candidatos a verificar con Transbank: solo A (C no venció)
+PASS: stock: 5 - A - C = 3
+PASS: tras confirmar «sin pago» y abortar, la liberación procede
+PASS: A ya no es candidato
+PASS: un pago en revisión (banco dijo AUTHORIZED) nunca se libera por vencimiento
+PASS: 4.º intento bloqueado
+PASS: otra conexión no se ve afectada
+PASS: otro tramo no se ve afectado
+PASS: retry_after dentro de la ventana
+PASS: rechaza IP sin hash (no se guardan IP)
+PASS: la tabla solo guarda hashes
+PASS: limpieza automática de ventanas antiguas
+PASS: anon no puede usar el límite
+PASS: anon no lee contadores
+PASS: anon no lista pagos pendientes
+PASS: anon no libera reservas
+PASS: authenticated no puede usar el límite
+PASS: authenticated no lee contadores
+PASS: authenticated no lista pagos pendientes
+PASS: authenticated no libera reservas
+PASS: reversiones aplican
+PASS: función original restaurada (vuelve a incluir 'pending')
+PASS: datos de pedidos intactos tras revertir
+PASS: migraciones reaplicables (idempotentes)
+TOTAL FALLOS: 0
+
+== supabase/tests/webpay_e2e/test.ts (función webpay completa, PostgreSQL real, Transbank y Resend simulados)
+PASS: uno obtiene Transbank y el otro 409 (sin cobro) — 200,409 ["Stock insuficiente: Filtro última unidad. Actualiza tu carrito. No se r
+PASS: stock de la última unidad queda en 0 (reservada)
+PASS: el pedido ganador quedó pending con reserva held
+PASS: se llamó a sm_reserve_order_stock antes de Transbank
+PASS: retorno redirige al resultado
+PASS: pedido autorizado, inventario ok, reserva consumida — {"status":"authorized","stock_reservation":"consumed","inventory_status":"ok",
+PASS: stock sigue en 0 (un solo descuento)
+PASS: se enviaron los 2 correos de venta (outbox) — correos=2
+PASS: retorno repetido no cambia stock ni reenvía
+PASS: acción estado sigue funcionando
+PASS: rechazado con 409 — Stock insuficiente: Pastillas. Actualiza tu carrito.
+PASS: ninguna línea descontada
+PASS: reserva descuenta 2
+PASS: anulado libera la reserva — {"status":"aborted","stock_reservation":"released","inventory_status":"pending","finalized_at":null,"tok
+PASS: anulación repetida no suma de nuevo
+PASS: rechazado libera todas las líneas — {"status":"rejected","stock_reservation":"released","inventory_status":"pending","finalized_at"
+PASS: 502 sin cobro y reserva liberada — {"id":"42a559a2-9f83-4793-b30d-f3f62a193b06","status":"failed","stock_reservation":"released"}
+PASS: seguimiento-publico responde (400 con clave inválida)
+PASS: ruta desconocida 404
+PASS: 4 pagos pendientes reservan 4 unidades
+PASS: la base ya NO libera por vencimiento un pago enviado a Transbank
+PASS: ruta de mantenimiento oculta sin secreto configurado
+PASS: secreto incorrecto rechazado
+PASS: mantenimiento revisa 4, libera 2 y deja 1 en revisión — {"ok":true,"revisados":4,"liberados":2,"revision":1}
+PASS: sin pago (INITIALIZED) → aborted + liberado — {"status":"aborted","stock_reservation":"released","inventory_status":"pending","fin
+PASS: token vencido (422) → aborted + liberado
+PASS: AUTHORIZED → review con la reserva intacta — {"status":"review","stock_reservation":"held","inventory_status":"pending","finalized
+PASS: Transbank caído → no se toca nada
+PASS: stock: solo vuelven las 2 unidades sin pago
+PASS: retorno tardío de un pedido abortado no confirma ni cobra
+PASS: en la siguiente pasada, con Transbank de vuelta, se libera el restante
+PASS: 12 intentos pasan al validador y el 13.º recibe 429 — 409,409,409,409,409,409,409,409,409,409,409,409,429
+PASS: otra conexión no queda bloqueada
+PASS: la base guardó el hash SHA-256 de la conexión, no la IP
+TOTAL FALLOS: 0
+
+== tests/navegador/cotizacion_compat.js (Chrome real + código real de enviar-cotizacion; AutoRiesgo, Resend y PostgREST simulados)
+PASS: A respuesta 200 ok:true — {"status":200,"body":{"ok":true,"reference":"COT-20261206225059-178103","cus
+PASS: A pantalla muestra Toyota Yaris 2018 — ✓ Vehículo identificado con tu patente
+PASS: A correo interno con filas del servidor (Marca/Modelo/Año)
+PASS: A la ficha de pantalla llega en la descripción — Pastillas de freno delanteras
+PASS: A confirmación al cliente enviada
+PASS: A comuna llega normalizada
+PASS: A ningún dato del propietario en los correos
+PASS: A una sola consulta a AutoRiesgo por parte de enviar-cotizacion + una de la pantalla — BBBB12,BBBB12
+PASS: B pantalla y correo coinciden (Kia Rio 2015)
+PASS: B ningún dato del propietario
+PASS: C sin datos: se recibe igual y el correo lo indica
+PASS: D 422: se recibe igual
+PASS: E 2.000 caracteres + ficha: aceptada (no 400) — {"ok":true,"reference":"COT-20261206225124-D32944","cu
+PASS: E la ficha no se perdió
+PASS: F teléfono «+56 +56 9 1234 5678» aceptado — {"ok":true,"reference":"COT-20261206225130-A3DA93","cus
+PASS: F teléfono «+56 09 1234 5678» aceptado — {"ok":true,"reference":"COT-20261206225136-82D792","custom
+PASS: F teléfono «+54 1123456789» aceptado — {"ok":true,"reference":"COT-20261206225141-01BDC1","customer
+PASS: F patente ABC12 llega como ABC012 — Patente: ABC012
+PASS: G 5 cotizaciones pasan y la 6.ª recibe 429 sin enviar correos — 200,200,200,200,200,429
+PASS: G otra conexión no queda bloqueada
+Errores JS de página: ninguno
+TOTAL FALLOS: 0
+
+== tests/navegador/fase1_sesion.js (Chrome real; Supabase simulado)
+PASS: visitante sin cuenta conserva sus datos
+PASS: al iniciar sesión, los datos del visitante se conservan
+PASS: al cerrar sesión se borran carrito, vehículo, favoritos y borrador de pago
+PASS: el tema elegido (no personal) se conserva
+PASS: cambio de cuenta A → B borra los datos de A
+PASS: el tema se mantuvo tras la limpieza
+PASS: la otra pestaña abierta se limpia y recarga al cerrar sesión
+PASS: cuenta.js no muestra a clientes rutas internas (supabase/esquema.sql, supabase-config.js)
+PASS: carga sin errores: index.html
+PASS: carga sin errores: tienda.html
+PASS: carga sin errores: pago.html
+PASS: carga sin errores: cuenta.html
+PASS: carga sin errores: seguimiento.html
+PASS: carga sin errores: pago-resultado.html
+PASS: carga sin errores: informacion-comercial.html
+PASS: carga sin errores: administracion.html
+PASS: carga sin errores: gestion.html
+PASS: carga sin errores: cotizacion-recibida.html
+PASS: carga sin errores: diagnostico.html
+Errores JS de página: ninguno
+TOTAL FALLOS: 0
+
+== tests/navegador/revision_20261206.js (regresión de la revisión anterior)
+PASS: 2a año válido viaja a la consulta — p_year=2020
+PASS: 2a etiqueta incluye el año verificado
+PASS: 2b año fuera de rango NO viaja (p_year null) — p_year=null
+PASS: 2b etiqueta no muestra 1800 como compatible
+PASS: 2b aviso de año fuera de rango en el campo y en el filtro activo — Año fuera de rango: no se usará para verificar compatibilidad.|Vehículo: Toyota Yaris (año no verificado) ×|true
+PASS: 2b la tarjeta dice «año sin verificar» — Compatible según ficha: Toyota Yaris (año sin verificar)
+PASS: 2c «Mi vehículo» conserva el motor — p_engine=1.6
+PASS: 2c etiqueta con motor consultado
+PASS: 3 muestra «cargando» mientras llega la cuenta
+PASS: 3 al cerrar sesión no queda nada de A — ||
+PASS: 3 B nunca ve pedidos/vehículos/perfil de A
+PASS: 3 B ve sus propios datos
+PASS: 4 sin JavaScript: #quoteForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 sin JavaScript: #contactForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 sin JavaScript: #paymentForm no envía datos personales (URL: /pago.html) — GET http://127.0.0.1:8765/pago.html 
+PASS: 4 sin JavaScript: #heroPlateForm no envía datos personales (URL: /index.html?#cotizar) — GET http://127.0.0.1:8765/index.html  ; GET http://127.0.0.1:8765/index.html? 
+PASS: 4 JS falla antes del manejador: #quoteForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 JS falla antes del manejador: #contactForm no envía datos personales (URL: /index.html) — GET http://127.0.0.1:8765/index.html 
+PASS: 4 JS falla antes del manejador: #paymentForm no envía datos personales (URL: /pago.html) — GET http://127.0.0.1:8765/pago.html 
+PASS: 4 JS falla antes del manejador: #heroPlateForm no envía datos personales (URL: /index.html#cotizar) — GET http://127.0.0.1:8765/index.html 
+PASS: 6 con 503 se ve un error claro (no pantalla en blanco) — No pudimos cargar el catálogo
+PASS: 6 no se confunde con carrito vacío y bloquea el pago
+PASS: 6 el carrito se conserva
+PASS: 6 botón Reintentar visible
+PASS: 6 al volver el servicio se recupera el pedido — Filtro de aceite × 2
+PASS: 6 carrito vacío se muestra como vacío (no como error)
+PASS: 6 estado «cargando» distinto — loading|Verificando tu pedido…
+PASS: 9a el prefijo +54 persiste al recargar
+PASS: 7a con solo escribir la patente se identifica el vehículo — ✓ Vehículo identificado con tu patente
+PASS: 7a no hay botón ni campos obligatorios de marca/modelo
+PASS: 7a la ficha identificada llega completa aun con 2.000 caracteres — largo=2000
+PASS: 7a no se envía campo «vehiculo» mientras el servicio no lo confirme
+PASS: 7b sin datos automáticos se ofrece completar (opcional)
+PASS: 7b al cambiar la patente se borran los datos manuales
+PASS: 7b la cotización de CCCC34 no lleva el Toyota de BBBB12
+PASS: 7c la respuesta tardía de DDDD56 se descarta
+PASS: 7c enviar-cotizacion no recibe el Nissan
+PASS: 7d sin la función opcional se informa que basta la patente
+PASS: 7d la solicitud se envía solo con la patente
+PASS: 8 se creó el producto que se estaba guardando (insert, no update de Producto Uno) — {"table":"store_products","filters":{},"op":"insert","row":{"id":"producto-nuevo-336523","name":"Producto Nuevo","category":"Accesorios","details":"","price_clp
+PASS: 8 la foto quedó en el producto nuevo — producto-nuevo-336523/2d3a22b3-1315-4b27-bbe1-3e800dc570ef.png
+PASS: 8 el editor sigue mostrando Producto Uno sin mezclar campos
+PASS: 8 el aviso del guardado aparece en la lista, no en el editor ajeno — «Producto Nuevo» creado con su nueva fotografía. El catálogo público se actualizará cuando los clientes recarguen la tienda.
+PASS: 8 con 0 filas no dice «Producto guardado» y muestra error — No se guardó ningún cambio en «Producto Dos» (0 filas modificadas). El producto pudo haber sido eliminado o la cuenta no tiene permiso de edición.
+PASS: 9b se muestran los 60 favoritos — filas=60
+PASS: 9b el favorito #60 aparece activo (con precio y «Agregar»)
+PASS: 9b se consultó en lotes (3 × 25 máx.) — consultas=3
+Errores JS de página: ninguno
+TOTAL FALLOS: 0
+
+== Otras comprobaciones
+deno check (tipos) de las 4 Edge Functions: sin errores
+node --check de todos los .js públicos: sin errores
+node scripts/construir-sitio.mjs: carpeta pública sin archivos internos ni enlaces rotos; prueba negativa con una service_role falsa y un enlace roto: detectados

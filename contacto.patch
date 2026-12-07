@@ -1,0 +1,50 @@
+diff --git a/supabase/functions/contacto/index.ts b/supabase/functions/contacto/index.ts
+index a4579a3..acb8a01 100644
+--- a/supabase/functions/contacto/index.ts
++++ b/supabase/functions/contacto/index.ts
+@@ -2,6 +2,8 @@
+ // Destino: contacto@solucarmas.cl
+ // Asunto identificador para filtro Gmail: tuntuncatapumbalachi
+ // Secrets: RESEND_API_KEY y CONTACT_FROM_EMAIL (o QUOTE_FROM_EMAIL).
++// FASE1 (07-12-2026): límite persistente de envíos por conexión (bloques «FASE1»). Base: copia del ZIP;
++// compárala con la versión publicada antes de desplegar (docs/v3/GUIA_DESPLIEGUE_V3.md).
+ const allowedOrigins = new Set(['https://solucarmas.cl', 'https://www.solucarmas.cl']);
+ const destination = 'contacto@solucarmas.cl';
+ const marker = 'tuntuncatapumbalachi';
+@@ -24,6 +26,26 @@ function escapeHtml(value: string) {
+ function field(value: unknown, max: number) {
+   return typeof value === 'string' ? value.trim().slice(0, max + 1) : '';
+ }
++// LIMITE-SOLICITUDES (07-12-2026, V3.0 fase 1): contador persistente en Postgres por hash de
++// «tramo|IP» (nunca se guarda la IP). Requiere supabase/sql/20261207_limite_solicitudes.sql.
++// Falla ABIERTO: sin la migración o si la base no responde, el formulario sigue funcionando.
++async function rateLimited(req: Request, bucket: string, windowSeconds: number, max: number): Promise<number> {
++  const url = Deno.env.get('SUPABASE_URL'), key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
++  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '';
++  if (!url || !key || !ip) return 0;
++  try {
++    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bucket + '|' + ip));
++    const hash = Array.from(new Uint8Array(digest)).map((n) => n.toString(16).padStart(2, '0')).join('');
++    const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/sm_rate_limit_hit', {
++      method: 'POST', signal: AbortSignal.timeout(2500),
++      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
++      body: JSON.stringify({ p_bucket: bucket, p_key_hash: hash, p_window_seconds: windowSeconds, p_max: max }),
++    });
++    if (!r.ok) { console.warn('Límite de solicitudes no disponible: HTTP', r.status); return 0; }
++    const data = await r.json();
++    return data && data.ok === false ? Math.max(1, Number(data.retry_after) || 60) : 0;
++  } catch { return 0; }
++}
+ Deno.serve(async (req) => {
+   const origin = req.headers.get('origin') || '';
+   if (!allowedOrigins.has(origin)) return new Response('Forbidden', { status: 403 });
+@@ -45,6 +67,9 @@ Deno.serve(async (req) => {
+     !mensaje || mensaje.length>3000 || telefono.length>30 || empresa.length>120 || motivo.length>80) {
+     return respond({ok:false,error:'Revisa los campos del formulario'},400,origin);
+   }
++  // FASE1: 5 mensajes cada 10 minutos y 20 por día por conexión.
++  const wait=(await rateLimited(req,'contacto-10min',600,5))||(await rateLimited(req,'contacto-dia',86400,20));
++  if (wait) return new Response(JSON.stringify({ok:false,error:'Recibimos varios mensajes seguidos desde tu conexión. Espera unos minutos e inténtalo de nuevo.'}),{status:429,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Retry-After':String(wait)}});
+   const apiKey=Deno.env.get('RESEND_API_KEY');
+   const from=Deno.env.get('CONTACT_FROM_EMAIL') || Deno.env.get('QUOTE_FROM_EMAIL');
+   if (!apiKey || !from) return respond({ok:false,error:'Servicio de correo no configurado'},503,origin);
