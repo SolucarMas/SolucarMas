@@ -22,8 +22,8 @@ export function build(name) {
   const parts = [`/* ARCHIVO GENERADO por scripts/unir-css.mjs — NO EDITAR. Edita los originales y vuelve a ejecutar el script.\n   Contiene, en este orden: ${BUNDLES[name].join(', ')} */`];
   for (const f of BUNDLES[name]) {
     const p = join(ROOT, f);
-    if (!existsSync(p)) throw new Error('Falta ' + f);
-    let css = readFileSync(p, 'utf8').replace(FONT_IMPORT, '');
+    if (!existsSync(p)) throw new Error('Falta el archivo ' + f + ': súbelo a la raíz del repositorio (lo exige scripts/unir-css.config.json)');
+    let css = readFileSync(p, 'utf8').replace(/\r\n?/g, '\n').replace(FONT_IMPORT, '');
     if (/@import/i.test(css)) throw new Error(f + ' contiene otro @import: revisar antes de unir');
     if (/@charset/i.test(css)) css = css.replace(/@charset[^;]*;/gi, '');
     parts.push(`/* ===== ${f} ===== */\n${css.trim()}`);
@@ -36,7 +36,7 @@ let stale = 0;
 for (const name of Object.keys(BUNDLES)) {
   const out = join(ROOT, name), css = build(name);
   if (check) {
-    if (!existsSync(out) || readFileSync(out, 'utf8') !== css) { console.error('Desactualizado: ' + name + ' (ejecuta node scripts/unir-css.mjs)'); stale++; }
+    if (!existsSync(out) || readFileSync(out, 'utf8').replace(/\r\n?/g, '\n') !== css) { console.error('Desactualizado: ' + name + ' (ejecuta node scripts/unir-css.mjs)'); stale++; }
   } else { writeFileSync(out, css); console.log('Generado ' + name + ' (' + css.length + ' bytes)'); }
 }
 if (stale) process.exit(1);

@@ -130,7 +130,7 @@ for (const p of PAGINAS) salidas[p.file] = pagina(p);
 const check = process.argv.includes('--comprobar'); let stale = 0;
 for (const [f, txt] of Object.entries(salidas)) {
   const out = join(ROOT, f);
-  if (check) { if (!existsSync(out) || readFileSync(out, 'utf8') !== txt) { console.error('Desactualizado: ' + f); stale++; } }
+  if (check) { if (!existsSync(out) || readFileSync(out, 'utf8').replace(/\r\n?/g, '\n') !== txt) { console.error('Desactualizado: ' + f); stale++; } }
   else { writeFileSync(out, txt); console.log('Generado ' + f); }
 }
 if (stale) process.exit(1);
