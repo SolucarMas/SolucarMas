@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://solucarmas.cl/';
-const FECHA = '2026-12-07';
+const FECHA = '2026-12-08';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const PAGINAS = [
@@ -68,15 +68,18 @@ function pagina(p) {
 <meta property="og:image" content="${SITE}logo-claro.png">
 <script>(function(){try{var t=localStorage.getItem('solucar-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}})();</script>
 <!-- Mismo archivo que la tienda: queda en caché y mantiene la identidad visual. -->
-<link rel="stylesheet" href="estilos-tienda.css?v=20261207">
-<link rel="stylesheet" href="paginas-seo.css?v=20261207">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="estilos-tienda.css?v=20261208">
+<link rel="stylesheet" href="paginas-seo.css?v=20261208">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body data-page="seo">
 <a class="sm-seo-skip" href="#contenido">Saltar al contenido</a>
 <header class="sm-seo-head">
 <a href="index.html" aria-label="Inicio Solucar Más"><img class="sm-seo-logo light" src="logo-claro.png" alt="Solucar Más" width="132" height="80"><img class="sm-seo-logo dark" src="logo-oscuro.png" alt="" width="132" height="80"></a>
-<nav aria-label="Principal"><a href="tienda.html">Tienda</a><a href="index.html#cotizar">Cotizar</a></nav>
+<nav aria-label="Principal"><a href="index.html">Inicio</a><a href="tienda.html">Tienda</a><a class="sm-seo-cta" href="index.html#cotizar">Cotizar</a></nav>
 </header>
 <main id="contenido" class="sm-seo-shell">
 <nav class="sm-seo-crumbs" aria-label="Ruta"><a href="index.html">Inicio</a> › <a href="repuestos.html">Repuestos por sistema</a> › <span aria-current="page">${esc(p.titulo)}</span></nav>
@@ -86,7 +89,7 @@ function pagina(p) {
 <a class="button button-primary" href="index.html#heroPlateForm">Encontrar mi repuesto con mi patente</a>
 <a class="button button-outline" href="tienda.html?q=${encodeURIComponent(p.buscar)}">Ver en el catálogo</a>
 </div>
-${p.seguridad ? '<p class="sm-seo-note" role="note">Estos repuestos afectan tu seguridad. Si notas ruidos, vibraciones o pérdida de eficacia, evita conducir y solicita una revisión mecánica profesional. La instalación debe hacerla una persona calificada.</p>' : ''}
+${p.seguridad ? '<p class="sm-seo-note" role="note"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><span>Estos repuestos afectan tu seguridad. Si notas ruidos, vibraciones o pérdida de eficacia, evita conducir y solicita una revisión mecánica profesional. La instalación debe hacerla una persona calificada.</span></p>' : ''}
 <section class="sm-seo-card"><h2>Qué puedes buscar o cotizar</h2><ul>${p.piezas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p>Lo que está publicado en la tienda muestra su precio y, cuando lo tenemos registrado, su compatibilidad. Si no lo encuentras, te lo cotizamos: confirmamos la pieza con nuestros proveedores antes de informarte disponibilidad y precio.</p></section>
 <section class="sm-seo-card"><h2>Cómo asegurarte de que sea la pieza correcta</h2><ol>
@@ -97,7 +100,7 @@ ${p.seguridad ? '<p class="sm-seo-note" role="note">Estos repuestos afectan tu s
 <section class="sm-seo-card"><h2>Atención directa</h2><p>Escríbenos por <a href="https://wa.me/56922524480" rel="noopener noreferrer" target="_blank">WhatsApp</a>, llama al <a href="tel:+56922524480">+56 9 2252 4480</a> o escribe a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>. Condiciones de compra, despachos y garantías: <a href="informacion-comercial.html">información comercial</a>.</p></section>
 <nav class="sm-seo-card" aria-label="Otros sistemas"><h2>Otros repuestos</h2><ul class="sm-seo-links">${otras}</ul></nav>
 </main>
-<footer class="sm-seo-footer">Solucar Más · Soluciones automotrices · <a href="index.html">solucarmas.cl</a></footer>
+<footer class="sm-seo-footer"><p><img src="logo-oscuro.png" alt="" width="99" height="60" loading="lazy">Solucar Más · Soluciones automotrices</p><p><a href="repuestos.html">Repuestos por sistema</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="index.html#contacto">Contacto</a></p></footer>
 </body>
 </html>
 `;

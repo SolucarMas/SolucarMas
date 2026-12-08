@@ -13,7 +13,8 @@
     "whatsapp-flotante.css",
     "solucar-ui.css",
     "solucar-v2.css",
-    "solucar-v3.css"
+    "solucar-v3.css",
+    "pulido-v3.css"
   ],
   "estilos-tienda.css": [
     "styles.css",
@@ -28,6 +29,7 @@
     "solucar-ui.css",
     "solucar-v2.css",
     "solucar-v3.css",
-    "tienda-catalogo.css"
+    "tienda-catalogo.css",
+    "pulido-v3.css"
   ]
 }

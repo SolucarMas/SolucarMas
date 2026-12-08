@@ -1,5 +1,5 @@
 /* ARCHIVO GENERADO por scripts/unir-css.mjs — NO EDITAR. Edita los originales y vuelve a ejecutar el script.
-   Contiene, en este orden: styles.css, css-extraido/marca-v9.css, css-extraido/tema-sistema-v11.css, tema-v15.css, cotizaciones-v19.css, contacto-v21.css, css-extraido/nota-webpay.css, solucar-consistente.css, mejoras-20261105.css, mobile-compacto.css, whatsapp-flotante.css, solucar-ui.css, solucar-v2.css, solucar-v3.css */
+   Contiene, en este orden: styles.css, css-extraido/marca-v9.css, css-extraido/tema-sistema-v11.css, tema-v15.css, cotizaciones-v19.css, contacto-v21.css, css-extraido/nota-webpay.css, solucar-consistente.css, mejoras-20261105.css, mobile-compacto.css, whatsapp-flotante.css, solucar-ui.css, solucar-v2.css, solucar-v3.css, pulido-v3.css */
 
 /* ===== styles.css ===== */
 :root{color-scheme:light;--page:#fffafa;--surface:#fff;--surface2:#fff0f2;--ink:#111f35;--muted:#64748b;--line:#eddce0;--blue:#cf1735;--blue2:#e52743;--nav:#fff;--shadow:0 18px 55px rgba(17,42,83,.07);--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
@@ -2179,4 +2179,77 @@ html:not([data-theme="dark"]) body .direct-contact-actions a[href^="tel"]{color:
   .sm3-reveal{opacity:1;transform:none;transition:none}
   .sm3-cta,.sm3-profile{transition:none}
   .sm3-cta:hover,.sm3-profile:hover{transform:none}
+}
+
+/* ===== pulido-v3.css ===== */
+/* SOLUCAR MÁS · Pulido visual V3 (08-12-2026).
+   Última capa de la cascada: corrige detalles que se veían inconclusos sin cambiar la identidad.
+   Se une a estilos-portada.css y estilos-tienda.css (scripts/unir-css.config.json) y se enlaza
+   directo en pago.html, cuenta.html e informacion-comercial.html. */
+
+/* 1. Títulos: el espaciado -0.055em apretaba las letras («Hablemos de tu», «Resolvamos tus»). */
+h1,h2,h3{letter-spacing:-.035em}
+
+/* 2. Acordeones (información para comprar, preguntas frecuentes, filtro por vehículo):
+      flecha propia en vez del triángulo del navegador, texto centrado y sangría correcta. */
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.legal-grid details>summary,.sm-fitment>summary{display:flex;align-items:center;gap:12px;cursor:pointer}
+.legal-grid details>summary::after,.sm-fitment>summary::after{
+  content:'';flex:none;width:9px;height:9px;margin-left:auto;margin-right:3px;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:translateY(-2px) rotate(45deg);transition:transform .2s ease;opacity:.75}
+.legal-grid details[open]>summary::after,.sm-fitment[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.legal-grid details{align-self:start;transition:border-color .2s ease}
+.legal-grid details:hover,.legal-grid details[open]{border-color:var(--sm2-accent,var(--blue))}
+.legal-grid details>summary{min-height:28px;line-height:1.35}
+.sm-fitment>summary{min-height:40px;font-weight:800}
+.sm-fitment>summary::after{margin-left:2px}
+@media (prefers-reduced-motion:reduce){.legal-grid details>summary::after,.sm-fitment>summary::after{transition:none}}
+
+/* 3. Categorías de la portada: «Lubricante/s» e «Iluminació/n» se cortaban a mitad de palabra. */
+.sm2-cat-grid{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}
+.sm2-cat span:last-child{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:640px){.sm2-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 4. Carrito vacío: sin burbuja roja con un «0». */
+.cart-badge[data-count="0"]{display:none}
+
+/* 5. Pie de página: una sola franja legal, sin líneas sueltas ni textos repetidos. */
+.footer-bottom{flex-wrap:wrap;gap:8px 24px;align-items:center}
+.footer-bottom a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.footer-bottom a:hover{color:#fff}
+.footer-bottom span{border:0!important;text-decoration:none!important}
+
+/* 6. Tienda en móvil: la foto ya no deja una columna blanca vacía; las acciones van más juntas. */
+@media (max-width:640px){
+  body .sm2-card{grid-template-columns:96px minmax(0,1fr)!important;column-gap:12px;row-gap:4px;padding:12px;align-items:start}
+  body .sm2-card .product-image{grid-column:1;grid-row:1/span 4;height:auto!important;min-height:0;aspect-ratio:1;border:1px solid var(--sm2-line)!important;border-radius:10px;overflow:hidden}
+  body .sm2-card .product-image img{max-height:none;padding:6px}
+  body .sm2-card .product-content{display:contents}
+  body .sm2-card .product-content>*{grid-column:2;min-width:0;margin-top:0}
+  body .sm2-card .product-content>.product-bottom,
+  body .sm2-card .product-content>.sm2-card-actions,
+  body .sm2-card .product-content>.sm2-compare-check,
+  body .sm2-card .product-content>.product-sub{grid-column:1/-1}
+  body .sm2-card .product-content>.product-bottom{padding-top:8px;margin-top:6px;border-top:1px solid var(--sm2-line)}
+  body .sm2-card .sm2-card-actions{gap:0 16px;margin-top:2px}
+  body .sm2-card .sm2-compare-check{margin-top:0}
+  body .sm2-card h3{margin:0}
+  .sm2-fav{width:30px;height:30px;top:4px;left:4px}
+}
+
+/* 7. Detalles del navegador con la marca: selección de texto y casilla de verificación. */
+::selection{background:rgba(207,23,53,.18)}
+html[data-theme=dark] ::selection{background:rgba(255,122,132,.32)}
+input[type=checkbox],input[type=radio]{accent-color:var(--sm2-accent,var(--blue))}
+
+/* 8. Mi cuenta: la tarjeta «Tu operación es nuestra prioridad» tenía una franja roja a un costado. */
+.brand-feature{border-left-width:1px!important;border-left-color:var(--line,#485b6d)!important}
+.auth-security{display:flex;align-items:flex-start;gap:8px}
+.auth-security svg{flex:none;margin-top:2px}
+@media (max-width:760px){
+  /* En el teléfono el formulario de acceso quedaba bajo casi una pantalla de texto de marca. */
+  .brand-feature{display:none!important}
+  .auth-points{display:none!important}
 }

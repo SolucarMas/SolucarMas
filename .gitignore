@@ -1,3 +1,4 @@
 tests/navegador/node_modules
 tests/navegador/package.json
 tests/navegador/package-lock.json
+_site/

@@ -14,7 +14,8 @@
    $('demo').hidden=!d.simulation;$('headline').textContent=titles[i];$('message').textContent=d.simulation?'Estado ficticio de un pedido de prueba.':messages[i];$('order').textContent=d.order;
    $('steps').replaceChildren();stages.forEach((s,n)=>{const li=document.createElement('li'),dot=document.createElement('span');if(n===5&&i!==5)return;if(i===5&&n===4)return;dot.textContent=n===i?'●':i!==5&&n<i?'✓':String(n+1);li.className=n===i?'current':i!==5&&n<i?'done':'';if(n===i)li.setAttribute('aria-current','step');li.append(dot,document.createTextNode(s));$('steps').append(li)});
    $('date').textContent=d.updated?'Último cambio: '+new Date(d.updated).toLocaleString('es-CL',{timeZone:'America/Santiago'}):'Estado inicial del pedido.';$('details').hidden=false;
-  }catch(e){$('headline').textContent='Seguimiento no disponible';$('message').textContent=e.message||'Intenta nuevamente.';$('details').hidden=true;$('demo').hidden=true;}
+  $('refresh').hidden=false;$('accountLink').hidden=true;
+  }catch(e){const sinEnlace=/Enlace no disponible|no existe/.test(e.message||'');$('refresh').hidden=sinEnlace;$('accountLink').hidden=!sinEnlace;$('headline').textContent='Seguimiento no disponible';$('message').textContent=e.message||'Intenta nuevamente.';$('details').hidden=true;$('demo').hidden=true;}
   finally{loading=false;$('refresh').disabled=false;}
  }
  $('refresh').addEventListener('click',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
