@@ -63,7 +63,7 @@
     const list = $('#reviewList'); if (!list) return;
     const v = id => document.getElementById(id)?.value.trim() || '';
     const address = [v('orderStreet') && v('orderStreet') + ' ' + v('orderNumber'), v('orderUnit'), v('orderTown'), v('orderRegion')].filter(Boolean).join(', ');
-    const rows = [['Comprador', v('orderName')], ['Correo', v('orderEmail')], ['Teléfono', v('orderPhone') && ($('#orderPhoneCountry')?.value || '') + ' ' + v('orderPhone')], ['Entrega en', address], ['Recibe', v('orderRecipient')], ['Total productos', $('#finalTotal')?.textContent || '']];
+    const rows = [['Comprador', v('orderName')], ['Correo', v('orderEmail')], ['Teléfono', v('orderPhone') && ($('#orderPhoneCountry')?.value || '') + ' ' + v('orderPhone')], ['Despacho', $('#shippingSummary').textContent], ['Entrega en', address], ['Recibe', v('orderRecipient')], ['Total productos', $('#finalTotal')?.textContent || '']];
     list.replaceChildren(...rows.flatMap(([k, val]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val || 'Pendiente'; if (!val) dd.className = 'sm2-missing'; return [dt, dd]; }));
   }
   form.addEventListener('input', () => { persist(); paint(); });

@@ -80,7 +80,9 @@
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error(data.error || 'No encontramos este pedido.');
         const [title, detail, kind, statusLabel] = statuses[data.estado] || statuses.review;
-        message(title, detail, kind);
+        message(title, data.estado==='authorized' && data.bluePorPagar
+          ? 'Pagaste solo los productos. El destinatario paga el envío a domicilio por separado a Blue Express.'
+          : detail, kind);
         $('#receiptDetails').hidden = false;
         $('#receiptOrder').textContent = data.orden;
         $('#receiptAmount').textContent = cash(data.total);
@@ -100,7 +102,10 @@
         $('#receiptMail').hidden=!paid||!!data.prueba;
         $('#receiptMail').textContent=data.correo_aceptado?'La confirmación fue enviada al servicio de correo. Revisa también tu carpeta de spam.':'El envío del correo aún no está confirmado. Guarda el número de orden.';
         $('#ordersLink').hidden=!paid||!data.asociado||!!data.prueba;
-        if (paid) clearPurchasedCart(data.pedido);
+        if (paid) {
+          clearPurchasedCart(data.pedido);
+          try { sessionStorage.removeItem('sm-envio-v1'); } catch {}
+        }
       } catch (error) {
         for(const id of ['receiptDetails','receiptItems','receiptProgress','receiptAccount','receiptMail','ordersLink','successIcon','testBanner'])$('#'+id).hidden=true;
         message('No se pudo verificar el resultado', 'No podemos asegurar que la transacción haya sido aprobada. ' + (error.message || '') + ' Consulta con la tienda antes de volver a pagar.', 'pending');

@@ -130,3 +130,35 @@
 @media (prefers-reduced-motion: reduce) {
   .quote-request .field :is(input, select, textarea) { transition: none; }
 }
+
+/* La placa es blanca en ambos temas. */
+html[data-theme] body #heroPlateForm input#heroPlate {
+  color:#0d1b2d!important; -webkit-text-fill-color:#0d1b2d!important;
+  caret-color:#0d1b2d; background:#fff!important; border:0!important;
+  box-shadow:none!important; outline:none!important; color-scheme:light;
+}
+html[data-theme] body #heroPlateForm input#heroPlate::placeholder {
+  color:#58687b!important; -webkit-text-fill-color:#58687b!important; opacity:1;
+}
+#heroPlateForm .sm2-plate-input:focus-within {outline:3px solid #85caff;outline-offset:3px}
+#contacto {position:relative;padding:clamp(44px,7vw,100px) 0;background:var(--page)}
+#soluciones {position:absolute;top:0;scroll-margin-top:95px}
+.direct-layout {display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:clamp(32px,6vw,96px)}
+#contactTitle {font-size:clamp(2rem,4vw,3.6rem);line-height:1.07;letter-spacing:-.045em;margin:16px 0}
+.direct-intro {color:var(--muted);line-height:1.65;max-width:46ch}
+.direct-links,.direct-topics {display:flex;flex-wrap:wrap;gap:8px}
+.direct-links {margin-top:24px;gap:12px 22px}
+.direct-links a {font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.direct-chat {min-width:0;padding:clamp(18px,3vw,36px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 14px 44px #0619340c}
+.direct-chat > label {display:block;font-size:1.2rem;font-weight:800}
+.direct-topics {margin:16px 0}
+.direct-topics button {border:1px solid var(--line);border-radius:24px;background:transparent;color:var(--ink);padding:9px 13px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.direct-topics button:is(:hover,[aria-pressed=true]) {background:#dcf8eb;border-color:#51b38d;color:#07553d}
+#contacto #waDraft {width:100%;background:var(--page)!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;resize:vertical;padding:15px;font:inherit;line-height:1.45;border:1px solid var(--line);border-radius:4px 16px 16px;min-height:112px}
+#contacto #waDirect {display:flex;align-items:center;justify-content:center;gap:10px;background:#087651;color:white!important;border-radius:12px;padding:15px;font-weight:800;margin:12px 0 8px;text-decoration:none}
+#contacto #waDirect:hover {background:#05583f}
+#waHint {display:block;color:var(--muted);text-align:center;line-height:1.45}
+.direct-email {margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.direct-email summary {cursor:pointer;font-weight:700}
+.direct-email form {margin-top:18px}
+@media(max-width:850px){.direct-layout{grid-template-columns:minmax(0,1fr)}.direct-links{margin-top:16px}}

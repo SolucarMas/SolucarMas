@@ -288,8 +288,38 @@
   }
   document.addEventListener('sm:vehicle', () => { if (app && state.step === 0) render(); });
 
-  /* Enlaces que preseleccionan el motivo del formulario de contacto */
-  document.addEventListener('click', e => { const a = e.target.closest('a[data-motivo]'); if (!a) return; const sel = q('#contactSubject'); if (sel) sel.value = a.dataset.motivo; });
+  // Mantener un borrador independiente por motivo mientras la página esté abierta.
+  function directContact() {
+    const field = q('#waDraft'), link = q('#waDirect');
+    const topics = document.querySelectorAll('.direct-topics button');
+    const drafts = {
+      general: field.defaultValue,
+      pedido: '¡Hola, Solucar Más! Quisiera consultar el estado de mi pedido.',
+      flota: '¡Hola, Solucar Más! Quiero cotizar repuestos para mi taller o flota. ¿Les puedo enviar mi lista?'
+    };
+    let topic = 'general';
+    function update() {
+      drafts[topic] = field.value;
+      link.href = SM.wa.url(field.value.trim() || '¡Hola, Solucar Más!');
+    }
+    function select(next) {
+      topic = next;
+      field.value = drafts[next];
+      topics.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.topic === next)));
+      update();
+    }
+    topics.forEach(b => b.addEventListener('click', () => select(b.dataset.topic)));
+    field.addEventListener('input', update);
+    function route() {
+      if (location.hash === '#soluciones') select('flota');
+      if (location.hash === '#contacto') select('general');
+    }
+    update();
+    route();
+    addEventListener('hashchange', route);
+    document.querySelectorAll('a[href$="#soluciones"],a[href$="#contacto"]').forEach(a =>
+      a.addEventListener('click', () => { if (a.hash === location.hash) route(); }));
+  }
 
   /* Aparición suave de secciones al desplazarse (solo las que están fuera de la pantalla al cargar). */
   function reveal() {
@@ -303,6 +333,6 @@
     addEventListener('beforeprint', () => document.querySelectorAll('.sm3-reveal').forEach(n => n.classList.add('is-visible')));
     addEventListener('hashchange', () => document.querySelectorAll('.sm3-reveal').forEach(n => n.classList.add('is-visible')));
   }
-  function init() { heroPlate(); heroSearch(); buildAssistant(); categories(); featured(); reveal(); }
+  function init() { directContact(); heroPlate(); heroSearch(); buildAssistant(); categories(); featured(); reveal(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();

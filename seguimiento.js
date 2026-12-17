@@ -12,6 +12,9 @@
    const r=await fetch(conf.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=seguimiento-publico',{method:'POST',headers:{apikey:conf.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({key}),cache:'no-store',referrerPolicy:'no-referrer'});
    const d=await r.json();const i=stages.indexOf(d.stage);if(!r.ok||!d.ok||i<0)throw Error(r.status===404?'El enlace no existe o la prueba expiró.':'No pudimos consultar el pedido. Intenta nuevamente.');
    $('demo').hidden=!d.simulation;$('headline').textContent=titles[i];$('message').textContent=d.simulation?'Estado ficticio de un pedido de prueba.':messages[i];$('order').textContent=d.order;
+   $('blueTracking').replaceChildren();
+   if(!d.simulation && d.bluePorPagar) $('blueTracking').textContent='Blue Express a domicilio · El destinatario paga el envío por separado.';
+   if(!d.simulation && d.blueExpress) SolucarBlue.show($('blueTracking'),'Blue Express: '+d.blueExpress);
    $('steps').replaceChildren();stages.forEach((s,n)=>{const li=document.createElement('li'),dot=document.createElement('span');if(n===5&&i!==5)return;if(i===5&&n===4)return;dot.textContent=n===i?'●':i!==5&&n<i?'✓':String(n+1);li.className=n===i?'current':i!==5&&n<i?'done':'';if(n===i)li.setAttribute('aria-current','step');li.append(dot,document.createTextNode(s));$('steps').append(li)});
    $('date').textContent=d.updated?'Último cambio: '+new Date(d.updated).toLocaleString('es-CL',{timeZone:'America/Santiago'}):'Estado inicial del pedido.';$('details').hidden=false;
   $('refresh').hidden=false;$('accountLink').hidden=true;

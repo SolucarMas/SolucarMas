@@ -175,7 +175,12 @@ async function start(req: Request): Promise<Response> {
     userId = user.id;
   }
   const customer = (payload.customer && typeof payload.customer === 'object') ? payload.customer as Record<string, unknown> : {};
+  const method = customer.metodo_envio === undefined ? 'propio' : customer.metodo_envio;
+  if (method !== 'propio' && method !== 'blue_por_pagar')
+    return json({ok:false,error:'Modalidad de despacho inválida.'},400,responseHeaders);
+  const blue = method === 'blue_por_pagar';
   const buyer = {
+    metodo_envio:method,
     nombre: plain(customer.nombre, 100), correo: plain(customer.correo, 160),
     telefono: plain(customer.telefono, 40), comuna: plain(customer.comuna, 110),
     notas: plain(customer.notas, 1200), region:plain(customer.region,100),calle:plain(customer.calle,160),numero:plain(customer.numero,30),unidad:plain(customer.unidad,80),receptor:plain(customer.receptor,100),
@@ -186,7 +191,7 @@ async function start(req: Request): Promise<Response> {
   const {data:delivery,error:deliveryError}=await admin.rpc('sm_ops_public_settings');
   if(deliveryError||!delivery?.enabled||!Array.isArray(delivery.communes))return json({ok:false,error:'Condiciones de despacho pendientes de aprobación.'},503,responseHeaders);
   if(payload.deliveryConsent!==true||!buyer.region||!buyer.calle||!buyer.numero||buyer.receptor.length<2||!delivery.communes.some((c:string)=>c.toLocaleLowerCase('es-CL')===buyer.comuna.toLocaleLowerCase('es-CL')))return json({ok:false,error:'Completa la dirección y selecciona una comuna con cobertura.'},400,responseHeaders);
-  Object.assign(buyer,{delivery_terms:delivery.delivery_terms,delivery_window:`${delivery.min_days} a ${delivery.max_days} días corridos`});
+  Object.assign(buyer,{delivery_terms:blue?'Blue Express a domicilio. El destinatario paga el flete al transportista.':delivery.delivery_terms,delivery_window:blue?'A confirmar con Blue Express':`${delivery.min_days} a ${delivery.max_days} días corridos`});
   if (!Array.isArray(payload.items) || !payload.items.length || payload.items.length > 8)
     return json({ ok: false, error: 'Carrito inválido.' }, 400, responseHeaders);
   // Los precios y nombres los obtiene el SERVIDOR desde Supabase, no del navegador.
@@ -283,6 +288,9 @@ function saleMailContent(
   const buyer = row.customer;
   const trackingUrl = customerMail && uuidOk(trackingKey) ? siteOrigin+'/seguimiento.html#'+trackingKey : '';
   const orderLabel = escapeHtml(row.buy_order);
+  const shippingInfo = buyer.metodo_envio==='blue_por_pagar'
+    ? 'Blue Express a domicilio · Envío por pagar. El destinatario paga el flete a Blue Express por separado.'
+    : buyer.metodo_envio==='propio' ? 'Reparto de Solucar Más. Despacho no incluido en el pago.' : 'Despacho no incluido en el pago.';
   const deliveryAddress=[buyer.calle,buyer.numero,buyer.unidad,buyer.comuna,buyer.region].filter(Boolean).join(', ');
   const productLines = row.items.map(i => `${i.nombre} × ${i.cantidad} — ${money(i.subtotal)}`);
   const itemsRows = row.items.map(item => `
@@ -316,7 +324,7 @@ function saleMailContent(
     ...(row.discount_clp?[`Descuento: ${money(row.discount_clp)} (${row.coupon_code||''})`]:[]),
     ...(buyer.calle?[`Dirección: ${deliveryAddress}`,`Receptor: ${buyer.receptor||''}`,`Plazo: ${buyer.delivery_window||''}`]:[]),
     `Total: ${money(row.amount_clp)}`,
-    'Despacho no incluido en el pago.',
+    shippingInfo,
   ];
   const customerText = [
     `Cliente: ${buyer.nombre}`,
@@ -392,7 +400,7 @@ function saleMailContent(
                 <div style="background:#0d3558;border-radius:18px;padding:18px 20px;margin-bottom:18px;">
                   <div style="font-size:12px;color:#9ec6ff;text-transform:uppercase;letter-spacing:.08em;">Total ${simulated ? 'ficticio' : customerMail ? 'pagado' : 'registrado'}</div>
                   <div style="font-size:30px;font-weight:800;color:#ffffff;margin-top:8px;">${escapeHtml(money(row.amount_clp))}</div>
-                  <div style="font-size:13px;color:#dcecff;margin-top:8px;">Despacho no incluido en el pago.</div>
+                  <div style="font-size:13px;color:#dcecff;margin-top:8px;">${escapeHtml(shippingInfo)}</div>
                 </div>
                 <div style="background:#ffffff;border:1px solid #d9e8f7;border-radius:18px;padding:18px 20px;">
                   <div style="font-size:16px;font-weight:800;color:#0b2239;margin-bottom:14px;">Resumen del pedido</div>
@@ -525,9 +533,13 @@ async function publicTracking(req:Request):Promise<Response>{
   let key='';
   try{const raw=await req.text();if(raw.length>256)throw Error();const b=JSON.parse(raw);key=typeof b.key==='string'?b.key.toLowerCase():'';}catch{return json({ok:false},400,h);}
   if(!uuidOk(key))return json({ok:false},400,h);
-  const {data:o,error}=await admin.from('webpay_orders').select('buy_order,fulfillment_status,fulfillment_updated_at').eq('tracking_key',key).eq('status','authorized').eq('environment','production').not('finalized_at','is',null).maybeSingle();
+  const {data:o,error}=await admin.from('webpay_orders').select('buy_order,fulfillment_status,fulfillment_updated_at,tracking,method:customer->>metodo_envio').eq('tracking_key',key).eq('status','authorized').eq('environment','production').not('finalized_at','is',null).maybeSingle();
   if(error)return json({ok:false},503,h);
-  if(o)return json({ok:true,order:o.buy_order,stage:o.fulfillment_status,updated:o.fulfillment_updated_at,simulation:false},200,h);
+  if(o){
+    // Solo el número de envío explícitamente marcado, nunca notas de despacho.
+    const blueExpress = /^Blue Express: ([0-9]{1,30})$/.exec(o.tracking || '')?.[1];
+    return json({ok:true,order:o.buy_order,stage:o.fulfillment_status,updated:o.fulfillment_updated_at,simulation:false,bluePorPagar:o.method==='blue_por_pagar',blueExpress},200,h);
+  }
   const {data:d,error:de}=await admin.from('sm_tracking_demo').select('id,stage,updated_at').eq('id',key).gt('expires_at',new Date().toISOString()).maybeSingle();
   if(de)return json({ok:false},503,h);
   if(d)return json({ok:true,order:'PRUEBA-'+d.id.slice(0,8).toUpperCase(),stage:d.stage,updated:d.updated_at,simulation:true},200,h);
@@ -602,7 +614,7 @@ async function status(request: Request): Promise<Response> {
   }
   // No exponer ni correo, teléfono, dirección ni respuesta financiera completa al consultar públicamente.
   return json({ ok: true, pedido: row.id, orden: row.buy_order, total: row.amount_clp, descuento:row.discount_clp||0,
-    estado: row.status, correo_aceptado: mailAccepted, prueba: row.environment==='integration', asociado: !!row.user_id && !!row.finalized_at && row.environment==='production', despacho: row.status==='authorized' && row.finalized_at && row.environment==='production' ? row.fulfillment_status : null, productos: row.items.map(item => ({ nombre: item.nombre, cantidad: item.cantidad, subtotal: item.subtotal })) }, 200, h);
+    bluePorPagar:row.customer?.metodo_envio==='blue_por_pagar', estado: row.status, correo_aceptado: mailAccepted, prueba: row.environment==='integration', asociado: !!row.user_id && !!row.finalized_at && row.environment==='production', despacho: row.status==='authorized' && row.finalized_at && row.environment==='production' ? row.fulfillment_status : null, productos: row.items.map(item => ({ nombre: item.nombre, cantidad: item.cantidad, subtotal: item.subtotal })) }, 200, h);
 }
 async function simulatePostSale(req: Request): Promise<Response> {
   const h = cors(req);
@@ -687,6 +699,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     if (action === 'seguimiento-publico' && request.method === 'POST') return await publicTracking(request);
     if (action === 'seguimiento-admin' && request.method === 'POST') return await fulfillmentAdmin(request);
     if (action === 'simular-postventa' && request.method === 'POST') return await simulatePostSale(request);
+    if (action === 'metodos-envio' && request.method === 'GET')
+      return json({bluePorPagar:true},200,cors(request));
     if (action === 'iniciar' && request.method === 'POST') return await start(request);
     if (action === 'retorno' && ['GET', 'POST'].includes(request.method)) return await callback(request);
     if (action === 'postventa-admin' && request.method === 'POST') return await adminRetry(request);

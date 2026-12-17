@@ -140,13 +140,18 @@
       const info=el('details');info.append(el('summary','Ver productos y datos del comprador'));const c=o.customer||{};
       for(const item of o.items||[])info.append(el('p',`${item.nombre} × ${item.cantidad} — ${money(item.subtotal)}`));
       for(const [label,val] of [['Nombre',c.nombre],['Correo',c.correo],['Teléfono',c.telefono],['Comuna',c.comuna],['Dirección',[c.calle,c.numero,c.unidad,c.comuna,c.region].filter(Boolean).join(', ')],['Receptor',c.receptor],['Indicaciones',c.notas],['Autorización',o.authorization_code]])if(val)info.append(el('p',label+': '+val));
-      card.append(info);
+      card.append(el("strong",SolucarBlue.method(o)),info);
       const buttons=el('div',null,'sale-buttons');
       if(o.finalized_at&&o.environment==='production'&&o.status==='authorized'){
         card.append(el('p',`Correo cliente: ${mailLabels[o.mail?.customer]||'Sin registro'} · Tienda: ${mailLabels[o.mail?.store]||'Sin registro'}`));
         const controls=el('div',null,'sale-controls'),state=el('select'),tracking=el('input');state.setAttribute('aria-label','Estado de entrega');tracking.setAttribute('aria-label','Número o información de seguimiento');tracking.placeholder='Seguimiento (opcional)';tracking.maxLength=200;tracking.value=o.tracking||'';
         for(const value of orderStates){const opt=el('option',value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
-        const save=el('button','Guardar estado');save.type='button';save.addEventListener('click',()=>updateFulfillment(o,save,state.value,tracking.value));controls.append(state,tracking,save);card.append(controls);
+        const save=el('button','Guardar estado');save.type='button';const blue=SolucarBlue.editor(tracking,o);
+        save.addEventListener('click',()=>{
+          const ref=blue.value();
+          if(ref!==null)updateFulfillment(o,save,state.value,ref);
+        });
+        controls.append(state,tracking,save);card.append(blue.container,controls);
         if(o.mail?.customer!=='sent'||o.mail?.store!=='sent'){const retry=el('button','Reintentar correos','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
       }
       if(['review','processing'].includes(o.status)){const retry=el('button','Consultar con Transbank','secondary');retry.type='button';retry.addEventListener('click',()=>retrySale(o,retry));buttons.append(retry);}
