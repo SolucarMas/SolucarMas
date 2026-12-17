@@ -35,22 +35,7 @@
 #paymentContent .phone-combo #orderPhoneCountry {max-width:112px}
 #paymentContent .pay-fields #townHelp {display:block;margin:6px 0 0;font-size:.83rem}
 #paymentContent #townHelp.outside {color:var(--blue2);font-weight:700}
-#deliveryChoices {min-width:0;padding:0;border:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#deliveryChoices legend,#shippingCard h3 {font-size:1rem;margin:0 0 12px;font-weight:800;padding:0;color:var(--ink)}
-#deliveryChoices label {display:flex;align-items:flex-start;gap:10px;padding:17px 14px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer;line-height:1.4}
-#deliveryChoices label:has(:checked) {border-color:var(--blue2);box-shadow:inset 0 0 0 1px var(--blue2);background:var(--surface2)}
-#deliveryChoices label:has(:disabled) {border-style:dashed;cursor:default}
-#deliveryChoices label:focus-within {outline:2px solid var(--ink);outline-offset:3px}
-#deliveryChoices input[type=radio] {appearance:auto;accent-color:#c8102e;flex:none;width:18px!important;height:18px!important;min-height:0!important;margin:3px 0 0;padding:0!important}
-#deliveryChoices small {display:block;color:var(--muted);margin-top:6px;line-height:1.45;font-size:.9rem;font-weight:400}
-#deliveryChoices em {display:inline-block;padding:2px 7px;background:#deedff;color:#124785;font-size:.77rem;font-weight:800;border-radius:5px;font-style:normal}
-#deliveryChoices #blueAvailability {font-weight:750}
 #paymentContent [hidden] {display:none!important}
-.delivery-terms {margin:12px 0 24px;padding:14px 16px;background:var(--surface2);border-radius:10px;color:var(--ink);line-height:1.5;font-size:.93rem}
-.delivery-terms p {margin:0 0 5px;overflow-wrap:anywhere;white-space:pre-line}
-#shippingQuote {text-decoration:underline;text-underline-offset:3px;color:var(--ink);font-weight:700}
-.shipping-summary {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.95rem;padding:15px 0 4px;border-top:1px solid var(--line)}
-.shipping-summary strong {color:var(--ink)}
 #paymentContent .pay-total {padding:17px 0;flex-wrap:wrap}
 #paymentContent #subtotalLine strong,#paymentContent #discountValue {font-size:1rem}
 #paymentContent .pay-item {overflow-wrap:anywhere}
@@ -60,17 +45,34 @@
 .discount-box .field {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px 0 0}
 .discount-box :is(label,p){grid-column:1/-1}
 #paymentContent #applyCoupon {background:var(--ink);color:var(--surface);padding:10px 14px;font-size:.9rem}
-#reviewList dd {overflow-wrap:anywhere}
-.pause-methods {display:grid;gap:14px;margin:22px 0;padding:18px;background:var(--surface2);border-radius:12px}
-.pause-methods p {margin:4px 0 0;color:var(--muted);line-height:1.5}
-.pause-actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#shippingChat,#retryDelivery {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:9px;font:inherit;font-size:.95rem;font-weight:750;cursor:pointer}
-#shippingChat {background:#096b4b;color:white!important;text-decoration:none}
-#shippingChat:hover {background:#07523b}
-#retryDelivery {border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-@media(min-width:901px) and (min-height:730px){#paymentContent .pay-summary {position:sticky;top:110px;max-height:calc(100vh - 140px);overflow:auto}}
+
+#paymentContent .pay-summary {order:0}
+#paymentContent .pay-summary .sm-checkout-consent {padding:0;margin:12px 0;border:0;background:none;line-height:1.5;font-size:.88rem}
+#paymentContent .webpay-info {display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:18px 0 4px}
+.webpay-info small {display:block;color:var(--muted);margin-top:3px}
+#paymentContent .checkout-links {display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:.88rem;margin-top:18px}
+.checkout-links a {font-weight:700;text-underline-offset:4px;text-decoration:underline}
+#paymentContent #shippingChat {color:var(--ink)}
+#paymentContent #paymentStatus:empty {display:none}
+#paymentContent #paymentNotice {font-size:.92rem;line-height:1.5;margin:8px 0;padding:12px;background:var(--surface2);border-radius:10px}
+#paymentContent #retryDelivery {border:none;background:none;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;color:var(--ink);padding:4px}
+#paymentContent .pay-submit {min-height:54px;font-weight:800;font-size:1.03rem}
+#shippingOptions {margin:10px 0}
+#shippingOptions label {font-size:.88rem;font-weight:700}
+#shippingOptions select {display:block;width:100%;padding:12px;margin-top:7px;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--ink);font:inherit}
+#shippingCard #extraDelivery {border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+#extraDelivery summary {cursor:pointer;font-weight:650;font-size:.93rem}
+#extraDelivery .pay-fields {margin-top:14px}
+#paymentContent .pay-fields .field:has(#orderStreet) {grid-column:1/-1}
+#paymentContent .payment-layout {align-items:start}
+@media(min-width:901px) and (min-height:840px){#paymentContent .pay-summary {position:sticky;top:100px}}
 @media(max-width:650px),(min-width:901px) and (max-width:1000px){
-  #paymentContent .pay-fields,#deliveryChoices {grid-template-columns:minmax(0,1fr)}
+  #paymentContent .pay-fields {grid-template-columns:minmax(0,1fr)}
   #paymentContent .pay-card {margin-bottom:15px}
-  #paymentContent .pause-actions>* {width:100%}
+  #paymentContent .payment-layout {gap:0}
 }
+@media(min-width:901px) and (max-width:1000px){
+  #paymentContent .payment-layout {gap:16px}
+  #paymentContent .discount-box .field {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:400px){#paymentContent .discount-box .field {grid-template-columns:minmax(0,1fr)}}

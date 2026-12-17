@@ -1,14 +1,14 @@
 # Blue Express en Solucar Más
 
-## Si aparece «Compras en línea en pausa»
+## Si el botón de Webpay está desactivado
 
 Desde Administración, abre Gestión integral → Configuración → Cobertura y condiciones de entrega. Revisa comunas, plazos y condiciones con el responsable de la tienda. Cuando estén aprobadas, marca «Habilitar compras» y guarda. Esto afecta las ventas de la tienda. La actualización de la interfaz no activa cobros por su cuenta.
 
-Si ya aparecen los datos de compra pero Blue Express dice «No disponible en línea por ahora», revisa la respuesta de la función webpay descrita abajo. No se necesita una credencial de Blue Express para esta modalidad manual.
+Si solo aparece reparto propio, revisa la función webpay descrita abajo. El formulario y el botón de Webpay siguen visibles. La consulta de Blue Express no retrasa el inicio de un pago con reparto propio. No se necesita una credencial de Blue Express para esta modalidad manual.
 
 ## Activación del envío por pagar
 
-El pago por Webpay corresponde al valor de los productos menos los descuentos. El cliente elige reparto propio o Blue Express a domicilio en el paso 2. Ambos usan las comunas aprobadas por la tienda. Esta lista no verifica la cobertura del transportista. Confirma con Blue Express que los productos y destinos ofrecidos admiten pago por el destinatario antes de habilitar esta versión.
+El pago por Webpay corresponde al valor de los productos menos los descuentos. La sección de entrega ofrece reparto propio por defecto y Blue Express cuando está disponible. Ambos usan las comunas aprobadas por la tienda. Esta lista no verifica la cobertura del transportista. Confirma con Blue Express que los productos y destinos ofrecidos admiten pago por el destinatario antes de habilitar esta versión.
 
 1. Despliega primero la función webpay actualizada en un entorno de integración de Supabase. La ruta GET con accion=metodos-envio debe devolver bluePorPagar en true. Si el servidor anterior sigue activo o falla la consulta, la página mantiene el reparto propio.
 2. Publica la versión de prueba del sitio con la misma configuración de Supabase. Verifica ambas opciones, la dirección y el consentimiento. Al cambiar de opción, el comprador debe volver a aceptar las condiciones.

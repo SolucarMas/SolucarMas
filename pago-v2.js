@@ -1,5 +1,4 @@
-/* SOLUCAR MÁS · Checkout v2: validaciones chilenas, conservación de datos ante errores,
-   indicador de pasos y revisión final. No modifica el flujo de pago (pago.js) ni el servidor. */
+/* Validación y borrador del pedido durante esta sesión. */
 'use strict';
 (() => {
   const $ = s => document.querySelector(s);
@@ -46,19 +45,12 @@
     check();
   }
   $('#orderPhoneCountry')?.addEventListener('change', () => $('#orderPhone')?.dispatchEvent(new Event('input')));
-  form.addEventListener('submit', () => { for (const id of Object.keys(rules)) { const n = document.getElementById(id); if (n) { n.dataset.touched = '1'; n.dispatchEvent(new Event('input')); } } }, true);
-
-  function review() {
-    const list = $('#reviewList'); if (!list) return;
-    const v = id => document.getElementById(id)?.value.trim() || '';
-    const address = [v('orderStreet') && v('orderStreet') + ' ' + v('orderNumber'), v('orderUnit'), v('orderTown'), v('orderRegion')].filter(Boolean).join(', ');
-    const rows = [['Comprador', v('orderName')], ['Correo', v('orderEmail')], ['Teléfono', v('orderPhone') && ($('#orderPhoneCountry')?.value || '') + ' ' + v('orderPhone')], ['Despacho', $('#shippingSummary').textContent], ['Entrega en', address], ['Recibe', v('orderRecipient')], ['Total en Webpay', $('#finalTotal')?.textContent || '']];
-    list.replaceChildren(...rows.flatMap(([k, val]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val || 'Pendiente'; if (!val) dd.className = 'sm2-missing'; return [dt, dd]; }));
-  }
-  form.addEventListener('input', () => { persist(); review(); });
-  form.addEventListener('change', () => { persist(); review(); });
-  new MutationObserver(review).observe($('#finalTotal') || document.body, { childList: true, characterData: true, subtree: true });
-
-  new MutationObserver(review).observe($('#shippingSummary'), { childList: true });
-  review();
+  if ($('#orderRecipient').value || $('#orderNotes').value) $('#extraDelivery').open=true;
+  form.addEventListener('invalid',e=>{
+    const section=e.target.closest('details');
+    if(section)section.open=true;
+  },true);
+  form.addEventListener('input',persist);
+  form.addEventListener('change',persist);
 })();
+

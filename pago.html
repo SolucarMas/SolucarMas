@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en SOLUCAR MÁS." name="description"/><title>Pagar con Webpay Plus | SOLUCAR MÁS</title><link href="styles.css?v=solucar-system-theme-v11" rel="stylesheet"/><link href="pago.css?v=20261217bx3" rel="stylesheet"/>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en SOLUCAR MÁS." name="description"/><title>Pagar con Webpay Plus | SOLUCAR MÁS</title><link href="styles.css?v=solucar-system-theme-v11" rel="stylesheet"/><link href="pago.css?v=20261217simple1" rel="stylesheet"/>
 <!-- SOLUCAR MÁS: diseño corporativo V9; estilos incorporados para evitar caché CSS antigua -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
 <style id="solucar-brand-v9">
@@ -165,7 +165,7 @@ html[data-theme="dark"] .main-nav a.active,html[data-theme="dark"] .filter-btn.a
     if(preference.addEventListener)preference.addEventListener('change',change);
     else if(preference.addListener)preference.addListener(change);
   }
-})();</script><script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer="" src="pago.js?v=20261217bx3"></script>
+})();</script><script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer="" src="pago.js?v=20261217simple1"></script>
 <!-- SOLUCAR MÁS V10: nuevo tema industrial, con colores fuertes y sin pasteles -->
 <style id="solucar-system-theme-v11">
 
@@ -284,55 +284,49 @@ html[data-theme="dark"] #quoteForm .plate-highlight{background:#233142!important
 <div class="payment-head"><h1>Tu pedido</h1></div>
 <div class="pay-empty" hidden="" id="emptyPaymentCart"><h2>Tu carrito está vacío</h2><p>Agrega algún producto desde la tienda antes de continuar.</p><a class="button button-primary" href="tienda.html">Ir a la tienda</a></div>
 <div class="pay-empty sm2-pay-state" id="catalogState" data-state="loading" aria-live="polite"><h2 id="catalogStateTitle">Verificando tu pedido…</h2><p id="catalogStateText">Estamos consultando los precios vigentes de los productos de tu carrito.</p><div class="sm2-actions"><button type="button" class="button button-primary" id="catalogRetry" hidden>Reintentar ahora</button><a class="button button-outline" href="tienda.html" id="catalogBack" hidden>Volver a la tienda</a></div></div>
-<div class="payment-layout" id="paymentContent" hidden>
-<section aria-label="Datos y medio de pago" class="pay-main"><section class="pay-card" id="deliveryPause" aria-live="polite">
-  <p class="pay-num">DESPACHO A DOMICILIO</p>
-  <h2 id="pauseTitle">Consultando opciones de entrega…</h2>
-  <div id="pauseBody" hidden>
-    <p id="pauseReason"></p>
-    <div class="pause-methods">
-      <div><strong>Reparto de Solucar Más</strong><p>Acuerdas el precio y la fecha de entrega con nuestro equipo.</p></div>
-      <div><strong>Blue Express por pagar</strong><p>Quien recibe el pedido paga el envío directamente a Blue Express.</p></div>
-    </div>
-    <div class="pause-actions">
-      <a id="shippingChat" target="_blank" rel="noopener noreferrer" href="https://wa.me/56922524480">Consultar por WhatsApp ↗</a>
-      <button id="retryDelivery" type="button">Volver a comprobar</button>
-    </div>
-  </div>
-</section>
-<form hidden id="paymentForm" method="post" action="#" data-sm-js-form><noscript><p class="sm2-noscript" role="note">Para enviar este formulario necesitas JavaScript activado. También puedes escribirnos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a> o por <a href="https://wa.me/56922524480">WhatsApp +56 9 2252 4480</a>.</p></noscript>
-<article class="pay-card"><p class="pay-num">01 · CONTACTO</p><h2>Datos de quien compra</h2><p class="pay-help" id="checkoutAccount">Compra como invitado o <a href="cuenta.html">inicia sesión</a> para guardar el pedido.</p><div class="pay-fields"><div class="field"><label for="orderName">Nombre y apellido *</label><input autocomplete="name" id="orderName" maxlength="100" name="nombre" placeholder="Tu nombre completo" required=""/></div><div class="field"><label for="orderEmail">Correo electrónico *</label><input autocomplete="email" id="orderEmail" name="correo" placeholder="correo@ejemplo.cl" required="" type="email"/></div><div class="field pay-wide"><label for="orderPhone">Teléfono *</label><div class="phone-combo"><select aria-label="Código telefónico de país" id="orderPhoneCountry"><option selected="" value="+56">🇨🇱 +56</option><option value="+54">🇦🇷 +54</option><option value="+591">🇧🇴 +591</option><option value="+55">🇧🇷 +55</option><option value="+57">🇨🇴 +57</option><option value="+593">🇪🇨 +593</option><option value="+595">🇵🇾 +595</option><option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option><option value="+58">🇻🇪 +58</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option></select><input autocomplete="tel-national" id="orderPhone" name="telefono" placeholder="9 1234 5678" required="" type="tel"/></div></div></div></article>
+<div id="paymentContent" hidden>
+<form id="paymentForm" class="payment-layout" method="post" action="#" data-sm-js-form>
+<section class="pay-main" aria-label="Datos y entrega">
+<article class="pay-card"><h2>Tus datos</h2><p class="pay-help" id="checkoutAccount">Compra como invitado o <a href="cuenta.html">inicia sesión</a> para guardar el pedido.</p><div class="pay-fields"><div class="field"><label for="orderName">Nombre y apellido *</label><input autocomplete="name" id="orderName" maxlength="100" name="nombre" placeholder="Tu nombre completo" required=""/></div><div class="field"><label for="orderEmail">Correo electrónico *</label><input autocomplete="email" id="orderEmail" name="correo" placeholder="correo@ejemplo.cl" required="" type="email"/></div><div class="field pay-wide"><label for="orderPhone">Teléfono *</label><div class="phone-combo"><select aria-label="Código telefónico de país" id="orderPhoneCountry"><option selected="" value="+56">🇨🇱 +56</option><option value="+54">🇦🇷 +54</option><option value="+591">🇧🇴 +591</option><option value="+55">🇧🇷 +55</option><option value="+57">🇨🇴 +57</option><option value="+593">🇪🇨 +593</option><option value="+595">🇵🇾 +595</option><option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option><option value="+58">🇻🇪 +58</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option></select><input autocomplete="tel-national" id="orderPhone" name="telefono" placeholder="9 1234 5678" required="" type="tel"/></div></div></div></article>
+
 <article class="pay-card" id="shippingCard">
-  <p class="pay-num">02 · ENVÍO</p>
   <h2>Entrega a domicilio</h2>
-  <p class="pay-help">En Webpay pagas solo los productos. El envío se paga aparte.</p>
-  <div class="pay-fields"><div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option>Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div><div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required=""/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div></div>
-  <fieldset id="deliveryChoices">
-    <legend id="methodLegend">Opciones de envío</legend>
-    <label id="localChoice"><input type="radio" name="metodo_envio" value="propio" id="shipLocal" required>
-      <span><strong>Reparto de Solucar Más</strong><small>Acuerdas el precio y la fecha con nosotros.</small></span>
-    </label>
-    <label id="blueChoice"><input type="radio" name="metodo_envio" value="blue_por_pagar" id="shipBlue" disabled>
-      <span><strong>Blue Express <em>Por pagar</em></strong><small>Quien recibe el pedido paga el envío a Blue Express.</small><small id="blueAvailability">Consultando disponibilidad…</small></span>
-    </label>
-  </fieldset>
-  <div class="delivery-terms">
-    <p id="deliveryTerms" role="status"></p>
-    <a id="shippingQuote" href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer">Consultar el costo por WhatsApp ↗</a>
+  <div class="field" id="shippingOptions" hidden>
+    <label for="shipMethod">Método de envío</label>
+    <select id="shipMethod" name="metodo_envio">
+      <option value="propio">Reparto de Solucar Más</option>
+      <option value="blue_por_pagar" id="shipBlue" disabled>Blue Express · Por pagar</option>
+    </select>
   </div>
-  <h3>Dirección de entrega</h3>
-  <div class="pay-fields"><div class="field"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div><div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div><div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div><div class="field pay-wide"><label for="orderRecipient">Nombre de quien recibe *</label><input id="orderRecipient" name="receptor" required maxlength="100"/></div><div class="field pay-wide"><label for="orderNotes">Referencias de entrega (opcional)</label><textarea id="orderNotes" maxlength="1200" name="notas" placeholder="Ej. Dejar en conserjería" rows="2"></textarea></div></div>
+  <p id="deliveryTerms" class="pay-help" role="status"></p>
+  <div class="pay-fields"><div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option>Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div><div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required=""/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div><div class="field"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div><div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div><div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div></div>
+  <details id="extraDelivery"><summary>Otro destinatario o indicaciones (opcional)</summary>
+    <div class="pay-fields"><div class="field pay-wide"><label for="orderRecipient">Nombre de quien recibe (opcional)</label><input id="orderRecipient" name="receptor" placeholder="Si lo dejas vacío, usaremos tu nombre" maxlength="100"/></div><div class="field pay-wide"><label for="orderNotes">Indicaciones (opcional)</label><textarea id="orderNotes" maxlength="1200" name="notas" placeholder="Ej. Dejar en conserjería" rows="2"></textarea></div></div>
+  </details>
 </article>
-<article class="pay-card">
-  <p class="pay-num">03 · PAGO</p><h2>Revisa y paga con Webpay</h2>
-  <p class="pay-help">Puedes usar tarjeta de débito, crédito o prepago.</p>
-  <input name="medio_pago" type="hidden" value="Webpay Plus"/>
-  <details class="discount-box"><summary>¿Tienes un cupón de descuento?</summary><div class="field"><label for="orderCoupon">Cupón de descuento (opcional)</label><input id="orderCoupon" maxlength="30" autocomplete="off" placeholder="Código promocional"/><button type="button" class="button" id="applyCoupon">Aplicar cupón</button><p id="couponStatus" role="status" class="pay-help"></p></div></details>
-<section class="sm2-review" id="orderReview" aria-labelledby="reviewTitle"><h3 id="reviewTitle">Datos del pedido</h3><dl id="reviewList"></dl></section><label class="sm-checkout-consent"><input id="purchaseConsent" name="acepta_condiciones" required="" type="checkbox"/><span>Revisé mi pedido y entiendo que <strong>el envío se paga aparte</strong>. <span id="blueConsent" hidden>Quien recibe paga el envío a Blue Express. </span>Leí las <a href="informacion-comercial.html" rel="noopener noreferrer" target="_blank">condiciones comerciales y el aviso de privacidad</a>.</span></label><button class="button button-primary pay-submit" type="submit" disabled>Continuar a Webpay →</button><p aria-live="polite" class="pay-status" id="paymentStatus" role="status"></p>
-<div class="pay-contact"><strong>¿Quieres hablar con nosotros?</strong><p>Resolvemos tus dudas sobre compatibilidad, pedidos y despacho.</p><div class="pay-contact-actions"><a href="https://wa.me/56922524480" rel="noopener noreferrer" target="_blank">WhatsApp · +56 9 2252 4480</a><a href="tel:+56922524480">Llamar</a></div><a class="sm-policy-pay-link" href="informacion-comercial.html#garantias" rel="noopener" target="_blank">Cambios, devoluciones y garantías</a></div></article></form></section>
-<aside aria-label="Resumen de compra" class="pay-card pay-summary"><h2>Resumen del pedido</h2><div id="paymentItems"></div><div class="pay-total" id="subtotalLine"><span>Subtotal de productos</span><strong id="paymentTotal">$0</strong></div><div class="pay-total" id="discountLine" hidden><span>Descuento</span><strong id="discountValue"></strong></div><div class="pay-total"><span id="totalCaption">Total de productos</span><strong id="finalTotal">$0</strong></div>
-<div class="shipping-summary" aria-live="polite"><span>Envío</span><strong id="shippingSummary">Consultando…</strong></div>
+</section>
+<aside aria-label="Resumen de compra" class="pay-card pay-summary"><h2>Resumen</h2><div id="paymentItems"></div><div class="pay-total" id="subtotalLine"><span>Subtotal de productos</span><strong id="paymentTotal">$0</strong></div><div class="pay-total" id="discountLine" hidden><span>Descuento</span><strong id="discountValue"></strong></div>
+<details class="discount-box"><summary>¿Tienes un cupón de descuento?</summary><div class="field"><label for="orderCoupon">Cupón de descuento (opcional)</label><input id="orderCoupon" maxlength="30" autocomplete="off" placeholder="Código promocional"/><button type="button" class="button" id="applyCoupon">Aplicar cupón</button><p id="couponStatus" role="status" class="pay-help"></p></div></details>
+<div class="pay-total"><span id="totalCaption">Total en Webpay</span><strong id="finalTotal">$0</strong></div>
+
 <p class="pay-help" id="shippingPayment">El envío se paga aparte.</p>
-<a class="pay-edit" href="tienda.html">← Editar mi carrito</a></aside></div>
+<div class="webpay-info">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+  <div><strong>Webpay Plus</strong><small>Débito, crédito o prepago</small></div>
+</div>
+<input name="medio_pago" type="hidden" value="Webpay Plus"/>
+<label class="sm-checkout-consent"><input id="purchaseConsent" name="acepta_condiciones" required type="checkbox"/>
+<span>Revisé mi pedido y acepto las <a href="informacion-comercial.html" target="_blank" rel="noopener noreferrer">condiciones de compra y privacidad</a>.</span></label>
+<div id="paymentNotice" role="status">
+  <span id="noticeText">Verificando disponibilidad…</span>
+  <button type="button" id="retryDelivery" hidden>Reintentar</button>
+</div>
+<button class="button button-primary pay-submit" type="submit" disabled aria-describedby="shippingPayment paymentNotice">Pagar con Webpay →</button>
+<p aria-live="polite" class="pay-status" id="paymentStatus" role="status"></p>
+<div class="checkout-links"><a class="pay-edit" href="tienda.html">Editar carrito</a>
+<a id="shippingChat" target="_blank" rel="noopener noreferrer" href="https://wa.me/56922524480">Consultar por WhatsApp</a></div>
+</aside>
+</form>
+</div>
 </div></main><footer class="pay-footer"><div class="container">SOLUCAR MÁS · Soluciones automotrices · <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></div></footer>
-<script defer src="whatsapp-flotante.js?v=20261107-4"></script><script defer src="solucar-ui.js?v=menu-compartido-1"></script><script defer src="pago-v2.js?v=20261217bx3"></script></body></html>
+<script defer src="whatsapp-flotante.js?v=20261107-4"></script><script defer src="solucar-ui.js?v=menu-compartido-1"></script><script defer src="pago-v2.js?v=20261217simple1"></script></body></html>

@@ -8,99 +8,68 @@
   let loadState='loading',loadSerial=0,retryTimer=null,retryCount=0;const RETRY_DELAYS=[5000,15000,30000,60000,120000];
   let products=[],cart={},lines=[],ready=false,missingProduct=false,delivery=null,discount=0,appliedCode=''; const subtotal=()=>lines.reduce((sum,p)=>sum+p.price*p.qty,0);
   function totals(){ $('#subtotalLine').hidden=!discount; $('#paymentTotal').textContent=money(subtotal()); if($('#finalTotal'))$('#finalTotal').textContent=money(subtotal()-discount); if($('#discountLine'))$('#discountLine').hidden=!discount; if($('#discountValue'))$('#discountValue').textContent='−'+money(discount); }
-  let paying=false, shippingState='loading', blueAvailable=false;
-  const normalizeTown = s => String(s||'').trim().toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const coveredTown = () => delivery?.communes.find(c=>normalizeTown(c)===normalizeTown($('#orderTown').value));
-  function shippingMethod(){
-    if(shippingState!=='open')return '';
-    if(blueAvailable && $('#shipBlue').checked)return 'blue_por_pagar';
-    return $('#shipLocal').checked?'propio':'';
-  }
-  function canPay(){
-    return ready && lines.length>0 && !missingProduct && shippingState==='open' &&
-      !!coveredTown() && !!shippingMethod();
-  }
-  function quoteLink(method){
-    const products=lines.map(p=>p.qty+' × '+p.name).join(', ').slice(0,600);
-    const via=method==='blue_por_pagar'?' con envío por pagar de Blue Express':method==='propio'?' con reparto de Solucar Más':'';
-    const text='Hola, Solucar Más. ¿Me confirman la disponibilidad, el costo y el plazo de entrega'+via+' para este pedido? '+products;
-    return 'https://wa.me/56922524480?text='+encodeURIComponent(text);
-  }
+  let paying=false, shippingState='loading';
+  const normalizeTown=s=>String(s||'').trim().toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const coveredTown=()=>delivery?.communes.find(c=>normalizeTown(c)===normalizeTown($('#orderTown').value));
+  const canPay=()=>ready && lines.length>0 && !missingProduct && shippingState==='open';
   function displayShipping(){
-    const open=shippingState==='open', loading=shippingState==='loading';
-    const method=shippingMethod(), blue=method==='blue_por_pagar';
-    const town=$('#orderTown').value.trim(), outside=!!town && !coveredTown();
-    form.hidden=!open;
-    $('#deliveryPause').hidden=open;
-    $('#pauseBody').hidden=loading;
-    $('#totalCaption').textContent=open?'Total en Webpay':'Total de productos';
-    $('#shippingChat').href=quoteLink('');
-    if(!open){
-      const error=shippingState==='error';
-      $('#pauseTitle').textContent=loading?'Consultando opciones de entrega…':error?'No pudimos verificar el despacho':'Compras en línea en pausa';
-      $('#pauseReason').textContent=error?'Tu carrito sigue guardado. Vuelve a intentarlo o escríbenos para consultar el envío.':'Tu carrito sigue guardado. Escríbenos para confirmar el costo y la disponibilidad del envío antes de comprar.';
-      $('#shippingSummary').textContent=loading?'Consultando…':'Por confirmar';
-      $('#shippingPayment').textContent='El total incluye solo los productos.';
-    }else{
-      $('#shipBlue').disabled=!blueAvailable;
-      $('#blueAvailability').hidden=blueAvailable;
-      $('#blueAvailability').textContent='No disponible en línea por ahora';
-      $('#methodLegend').textContent=blueAvailable?'Elige quién entrega tu pedido':'Método de entrega';
-      $('#blueConsent').hidden=!blue;
-      $('#shippingSummary').textContent=outside?'Sin cobertura':blue?'Blue Express · Por pagar':method?'Reparto de Solucar Más':'Elige un método';
-      $('#shippingPayment').textContent=blue?'El destinatario paga el envío a Blue Express.':'El envío se paga aparte.';
-      $('#townHelp').textContent=outside?'No hay despacho en línea para esta comuna. Consulta por WhatsApp.':town?'Comuna habilitada por Solucar Más.':'Escribe para buscar una comuna con despacho.';
-      $('#townHelp').classList.toggle('outside',outside);
-      $('#shippingQuote').href=quoteLink(method);
-      $('#deliveryTerms').textContent=outside?'Confirma si podemos coordinar otra forma de entrega.':blue?'Solo a domicilio. Confirma el precio, el plazo y si podemos enviar este repuesto antes de pagar.':method?
-        'Plazo estimado de '+delivery.min_days+' a '+delivery.max_days+' días corridos. '+(delivery.delivery_terms||''):
-        'Consulta el valor del envío antes de pagar.';
-    }
-    if(submit)submit.disabled=paying||!canPay();
+    const open=shippingState==='open';
+    const blue=open && !$('#shipBlue').disabled && $('#shipMethod').value==='blue_por_pagar';
+    const outside=open && $('#orderTown').value.trim() && !coveredTown();
+    const notices={
+      loading:'Verificando disponibilidad…',
+      paused:'La tienda tiene los pagos en línea desactivados.',
+      empty:'No hay comunas habilitadas para el despacho.',
+      error:'No pudimos verificar el despacho. Tu carrito sigue guardado.'
+    };
+    $('#paymentNotice').hidden=open;
+    $('#noticeText').textContent=notices[shippingState]||'';
+    $('#retryDelivery').hidden=open || shippingState==='loading';
+    $('#shippingOptions').hidden=!open || $('#shipBlue').disabled;
+    $('#shippingPayment').textContent=blue?'El destinatario paga el envío a Blue Express.':'El envío se coordina y se paga por separado.';
+    $('#townHelp').textContent=outside?'Comuna sin cobertura. Elige otra comuna de la lista.':'';
+    $('#townHelp').hidden=!outside;
+    $('#townHelp').classList.toggle('outside',!!outside);
+    $('#deliveryTerms').hidden=!open;
+    $('#deliveryTerms').textContent=!open?'':blue?'Blue Express por pagar. Confirma el costo y el plazo antes de comprar.':
+      'Reparto de Solucar Más · '+delivery.min_days+' a '+delivery.max_days+' días corridos. '+(delivery.delivery_terms||'');
+    const products=lines.map(p=>p.qty+' × '+p.name).join(', ').slice(0,600);
+    $('#shippingChat').href='https://wa.me/56922524480?text='+encodeURIComponent('Hola, quiero consultar el envío de mi pedido: '+products);
+    submit.disabled=paying||!canPay();
   }
-  $('#deliveryChoices').addEventListener('change',()=>{
-    try{sessionStorage.setItem('sm-envio-v1',shippingMethod());}catch{}
+  $('#shipMethod').addEventListener('change',()=>{
     $('#purchaseConsent').checked=false;
     displayShipping();
   });
-  $('#orderTown').addEventListener('input',()=>{
-    $('#purchaseConsent').checked=false;
-    displayShipping();
-  });
-  window.addEventListener('pageshow', displayShipping);
+  $('#orderTown').addEventListener('change',displayShipping);
+  window.addEventListener('pageshow',displayShipping);
+  // Webpay puede iniciar el pago con reparto propio aunque Blue Express no esté configurado.
   async function checkBlue(){
-    // Un servidor anterior no guarda la elección de Blue Express.
-    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),6000);
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),5000);
     try{
       const response=await fetch(config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=metodos-envio',
         {headers:{apikey:config.publishableKey},cache:'no-store',signal:ctl.signal});
-      return response.ok && (await response.json()).bluePorPagar===true;
-    }catch{return false;}
+      if(response.ok && (await response.json()).bluePorPagar===true){
+        $('#shipBlue').disabled=false;
+        displayShipping();
+      }
+    }catch{ /* El reparto propio sigue disponible. */ }
     finally{clearTimeout(timer);}
   }
   async function loadDelivery(){
     shippingState='loading';
-    delivery=null;
-    blueAvailable=false;
     displayShipping();
     const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),12000);
     try{
       const {data,error}=await auth.rpc('sm_ops_public_settings').abortSignal(ctl.signal);
       if(error||!data||typeof data.enabled!=='boolean')throw Error();
-      if(!data.enabled||!Array.isArray(data.communes)||!data.communes.length){
-        shippingState='paused';
-        return;
-      }
+      if(!data.enabled){shippingState='paused';return;}
+      if(!Array.isArray(data.communes)||!data.communes.length){shippingState='empty';return;}
       delivery=data;
       const towns=[...new Set(data.communes)].sort((a,b)=>a.localeCompare(b,'es-CL'));
       $('#comunasPago').replaceChildren(...towns.map(name=>new Option(name,name)));
-      blueAvailable=await checkBlue();
-      let saved='';
-      try{saved=sessionStorage.getItem('sm-envio-v1')||'';}catch{}
-      $('#shipBlue').checked=blueAvailable && saved==='blue_por_pagar';
-      $('#shipLocal').checked=!blueAvailable || saved==='propio';
-      $('#purchaseConsent').checked=false;
       shippingState='open';
+      checkBlue();
     }catch{shippingState='error';}
     finally{clearTimeout(timer);displayShipping();}
   }
@@ -110,7 +79,7 @@
   const config=window.SOLUCAR_AUTH_CONFIG||{};
   const auth = window.supabase?.createClient && config.url && config.publishableKey ? window.supabase.createClient(config.url,config.publishableKey) : null;
   async function showAccount(){
-    try{const {data}=await auth.auth.getSession();if(data.session?.user?.email_confirmed_at){$('#checkoutAccount').textContent='Compra asociada a tu cuenta. Podrás verla en Mis pedidos.';if(!$('#orderEmail').value)$('#orderEmail').value=data.session.user.email||'';const {data:profile}=await auth.from('customer_profiles').select('full_name,phone,comuna,shipping_address').eq('id',data.session.user.id).maybeSingle();if(profile){if(profile.shipping_address){$('#deliveryTerms').dataset.savedAddress=profile.shipping_address;const n=document.createElement('p');n.className='pay-help';n.textContent='Dirección guardada en tu perfil (verifica y separa calle y número): '+profile.shipping_address;$('#orderStreet').parentElement.append(n);}for(const [id,val] of [['#orderName',profile.full_name],['#orderTown',profile.comuna],['#orderRecipient',profile.full_name]])if(!$(id).value)$(id).value=val||'';}}}catch{}
+    try{const {data}=await auth.auth.getSession();if(data.session?.user?.email_confirmed_at){$('#checkoutAccount').textContent='Compra asociada a tu cuenta. Podrás verla en Mis pedidos.';if(!$('#orderEmail').value)$('#orderEmail').value=data.session.user.email||'';const {data:profile}=await auth.from('customer_profiles').select('full_name,phone,comuna,shipping_address').eq('id',data.session.user.id).maybeSingle();if(profile){if(profile.shipping_address){$('#deliveryTerms').dataset.savedAddress=profile.shipping_address;const n=document.createElement('p');n.className='pay-help';n.textContent='Dirección guardada en tu perfil (verifica y separa calle y número): '+profile.shipping_address;$('#orderStreet').parentElement.append(n);}for(const [id,val] of [['#orderName',profile.full_name],['#orderTown',profile.comuna]])if(!$(id).value)$(id).value=val||'';}}}catch{}
   }
   function inform(message,kind=''){
     if(!statusNode)return;
@@ -213,14 +182,15 @@
     if(missingProduct)return inform('Tu carrito contiene un producto que ya no está disponible. Actualízalo antes de pagar.','error');
     if(!lines.length)return inform('El carrito está vacío o los productos ya no están disponibles.','error');
     const customer=Object.fromEntries(new FormData(form).entries());delete customer.medio_pago;delete customer.acepta_condiciones;
-    if(!shippingMethod()||customer.metodo_envio!==shippingMethod())return inform('Selecciona una modalidad de entrega.','error');
+    customer.receptor=customer.receptor?.trim()||customer.nombre;
+    if(customer.metodo_envio!=='propio' && (customer.metodo_envio!=='blue_por_pagar'||$('#shipBlue').disabled))return inform('Revisa el método de envío.','error');
     customer.telefono=normalizePhone(customer.telefono,$('#orderPhoneCountry')?.value);
     customer.comuna=coveredTown()||'';
-    if(!delivery.communes.some(c=>c.toLocaleLowerCase('es-CL')===customer.comuna.toLocaleLowerCase('es-CL')))return inform('La comuna seleccionada no está en la cobertura aprobada.','error');
-    if($('#orderCoupon').value.trim().toUpperCase()!==appliedCode)return inform('Aplica el cupón o elimina el código antes de pagar.','error');
+    if(!customer.comuna){displayShipping();$('#orderTown').focus();return inform('Selecciona una comuna con despacho.','error');}
+    if($('#orderCoupon').value.trim().toUpperCase()!==appliedCode){$('.discount-box').open=true;return inform('Aplica el cupón o elimina el código antes de pagar.','error');}
     if(customer.telefono.replace(/\D/g,'').length<8)return inform('Revisa el número de teléfono.','error');
     const checkoutUrl=config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=iniciar';
-    paying=true;submit.disabled=true;inform('Conectando de forma segura con Transbank…');
+    paying=true;submit.disabled=true;submit.textContent='Conectando con Webpay…';inform('Conectando de forma segura con Transbank…');
     const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),20000);
     try{
       const headers={'Content-Type':'application/json',apikey:config.publishableKey};
@@ -241,10 +211,10 @@
       const hidden=document.createElement('input');hidden.type='hidden';hidden.name='token_ws';hidden.value=data.token;
       post.append(hidden);document.body.append(post);inform('Abriendo la plataforma segura de Transbank…');post.submit();
     }catch(err){inform((err.name==='AbortError'?'Tiempo de espera agotado; el estado del pago no pudo comprobarse.':err.message||'No se pudo conectar.')+' Si ya autorizaste un pago, consulta con la tienda antes de reintentarlo.','error')}
-    finally{clearTimeout(timeout);paying=false;submit.disabled=!canPay()}
+    finally{clearTimeout(timeout);paying=false;submit.disabled=!canPay();submit.textContent='Pagar con Webpay →'}
   }
   configureNavigation();
-  if(submit){submit.textContent='Continuar a Webpay →';submit.disabled=true}
+  if(submit){submit.textContent='Pagar con Webpay →';submit.disabled=true}
   form?.addEventListener('submit',checkout);loadDelivery();
   refreshCart();loadProducts();showAccount().then(()=>{displayShipping();form.dispatchEvent(new Event("input"));});
 })();
