@@ -18,7 +18,7 @@ window.SolucarBlue = (() => {
     const c=order.customer||{};
     if(c.metodo_envio==='retiro') return 'Retiro en tienda · Sin costo';
     if(c.metodo_envio==='solucar_rm') return 'Solucar Más · Mismo día en la RM · $3.990 incluidos';
-    if(c.metodo_envio==='blue') return 'Blue Express · Talla '+c.talla_blue+' · $'+Number(c.envio_clp).toLocaleString('es-CL')+' incluidos';
+    if(c.metodo_envio==='blue') return 'Blue Express · '+(c.paquetes_blue?.length>1?'':'Talla ')+c.talla_blue+' · $'+Number(c.envio_clp).toLocaleString('es-CL')+' incluidos';
     if(selected(order)) return 'Blue Express · Envío por pagar a domicilio';
     return order.customer?.metodo_envio === 'propio' ? 'Reparto de Solucar Más' : 'Por confirmar';
   }
@@ -72,6 +72,14 @@ window.SolucarBlue = (() => {
       text.style.userSelect = 'all';
       row.append(title, text, copyButton(name, text));
       list.append(row);
+    }
+    if(Array.isArray(c.paquetes_blue)){
+      c.paquetes_blue.forEach((box,i)=>{
+        const row=document.createElement('p');
+        const contents=box.items.map(item=>item.qty+' × '+(order.items?.find(x=>x.id===item.id)?.nombre||item.id)).join(', ');
+        row.textContent='Paquete '+(i+1)+' · Talla '+box.size+' · '+(box.grams/1000).toLocaleString('es-CL')+' kg · $'+box.fee.toLocaleString('es-CL')+' — '+contents;
+        list.append(row);
+      });
     }
     details.append(summary, list);
     return details;

@@ -95,7 +95,15 @@
         if(!response.ok||!data.ok||!Number.isInteger(data.fee)||data.fee<0){showNotice(data.error||'Tarifa no disponible.',true);return;}
         fee=data.fee;quotedKey=k;
         if(p.method==='blue')$('#blueCost').textContent=money(fee);
-        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega hoy en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · Talla '+data.size+'. El envío está incluido en el total.';
+        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega hoy en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · '+(data.packages?.length>1?data.packages.length+' paquetes':'Talla '+data.size)+'. El envío está incluido en el total.';
+        if(p.method==='blue'&&data.packages?.length>1){
+          const groups=new Map();
+          for(const box of data.packages){
+            const label='talla '+box.size+' a '+money(box.fee);
+            groups.set(label,(groups.get(label)||0)+1);
+          }
+          $('#deliveryTerms').textContent+=' '+Array.from(groups,([label,n])=>n+' × '+label).join(' + ')+'.';
+        }
         $('#shippingPayment').textContent=pickup?'Retiro sin costo.':'El total incluye el despacho. No pagas al recibir.';
       }catch{if(seq===quoteSeq)showNotice('No pudimos comprobar la tarifa. Inténtalo de nuevo.',true);}
       finally{clearTimeout(timeout);if(seq===quoteSeq){pendingKey='';totals();}}
