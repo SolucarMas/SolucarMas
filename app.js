@@ -411,10 +411,36 @@ function setupStore(){
  if(params.get('q'))search.value=params.get('q').slice(0,100);
  const pById=id=>productList.find(p=>p.id===id)||cartProducts.get(id)||linkedQuotes.get(id);
  const SM=window.SM;
+ let packageRequest;
+ async function showPackage(p){
+  const box=$('#productPackage');if(!box)return;
+  packageRequest?.abort();
+  box.hidden=true;box.replaceChildren();
+  const cfg=catalogConfig();
+  if(p.quoteOnly||!cfg.url||!cfg.publishableKey)return;
+  const ctl=packageRequest=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),6000);
+  try{
+    const response=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=embalaje&producto='+encodeURIComponent(p.id),
+      {headers:{apikey:cfg.publishableKey},signal:ctl.signal,cache:'no-store'});
+    if(!response.ok)return;
+    const d=await response.json();
+    if(ctl.signal.aborted||!d.ok)return;
+    const number=n=>Number(n).toLocaleString('es-CL',{maximumFractionDigits:3});
+    const title=document.createElement('strong'),info=document.createElement('div'),caption=document.createElement('small');
+    title.textContent=d.verified?'Medidas verificadas del paquete':'Medidas referenciales del paquete';
+    info.textContent=[d.length,d.width,d.height].map(number).join(' × ')+' cm · '+number(d.kg)+' kg';
+    info.style.cssText='font-size:1.1rem;font-weight:750;margin:6px 0';
+    caption.textContent='Largo × ancho × alto'+(d.size?' · Blue Express talla '+d.size:'');
+    box.append(title,info,caption);box.hidden=false;
+  }catch{ /* La ficha se puede abrir aunque no haya medidas. */ }
+  finally{clearTimeout(timer);}
+ }
  function showDetails(id){
   const p=pById(id);if(!p||!dialog)return;
   SM?.track('product_view',{product_id:p.id,category:p.category});
   SM?.wa.setContext('Consulta por el producto '+p.name+' (código '+p.id+').');
+  showPackage(p);
   $('#productDetailCategory').textContent=p.category;
   $('#productDetailTitle').textContent=p.name;
   $('#productDetailCode').textContent='Código de catálogo (SKU): '+p.id+(p.oem?' · OEM: '+p.oem:' · No equivale a código OEM');

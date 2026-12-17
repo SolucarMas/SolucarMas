@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en SOLUCAR MÁS." name="description"/><title>Pagar con Webpay Plus | SOLUCAR MÁS</title><link href="styles.css?v=solucar-system-theme-v11" rel="stylesheet"/><link href="pago.css?v=20261217simple1" rel="stylesheet"/>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en SOLUCAR MÁS." name="description"/><title>Pagar con Webpay Plus | SOLUCAR MÁS</title><link href="styles.css?v=solucar-system-theme-v11" rel="stylesheet"/><link href="pago.css?v=20261217env3" rel="stylesheet"/>
 <!-- SOLUCAR MÁS: diseño corporativo V9; estilos incorporados para evitar caché CSS antigua -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
 <style id="solucar-brand-v9">
@@ -165,7 +165,7 @@ html[data-theme="dark"] .main-nav a.active,html[data-theme="dark"] .filter-btn.a
     if(preference.addEventListener)preference.addEventListener('change',change);
     else if(preference.addListener)preference.addListener(change);
   }
-})();</script><script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer="" src="pago.js?v=20261217os1"></script>
+})();</script><script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer="" src="pago.js?v=20261217env3"></script>
 <!-- SOLUCAR MÁS V10: nuevo tema industrial, con colores fuertes y sin pasteles -->
 <style id="solucar-system-theme-v11">
 
@@ -290,27 +290,29 @@ html[data-theme="dark"] #quoteForm .plate-highlight{background:#233142!important
 <article class="pay-card"><h2>Tus datos</h2><p class="pay-help" id="checkoutAccount">Compra como invitado o <a href="cuenta.html">inicia sesión</a> para guardar el pedido.</p><div class="pay-fields"><div class="field"><label for="orderName">Nombre y apellido *</label><input autocomplete="name" id="orderName" maxlength="100" name="nombre" placeholder="Tu nombre completo" required=""/></div><div class="field"><label for="orderEmail">Correo electrónico *</label><input autocomplete="email" id="orderEmail" name="correo" placeholder="correo@ejemplo.cl" required="" type="email"/></div><div class="field pay-wide"><label for="orderPhone">Teléfono *</label><div class="phone-combo"><select aria-label="Código telefónico de país" id="orderPhoneCountry"><option selected="" value="+56">🇨🇱 +56</option><option value="+54">🇦🇷 +54</option><option value="+591">🇧🇴 +591</option><option value="+55">🇧🇷 +55</option><option value="+57">🇨🇴 +57</option><option value="+593">🇪🇨 +593</option><option value="+595">🇵🇾 +595</option><option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option><option value="+58">🇻🇪 +58</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option></select><input autocomplete="tel-national" id="orderPhone" name="telefono" placeholder="9 1234 5678" required="" type="tel"/></div></div></div></article>
 
 <article class="pay-card" id="shippingCard">
-  <h2>Entrega a domicilio</h2>
-  <div class="field" id="shippingOptions" hidden>
-    <label for="shipMethod">Método de envío</label>
-    <select id="shipMethod" name="metodo_envio">
-      <option value="propio">Reparto de Solucar Más</option>
-      <option value="blue_por_pagar" id="shipBlue" disabled>Blue Express · Por pagar</option>
-    </select>
+  <h2 id="deliveryHeading">¿Cómo quieres recibir tu pedido?</h2>
+  <div id="shippingOptions" role="radiogroup" aria-labelledby="deliveryHeading">
+    <label><input type="radio" id="shipPickup" name="metodo_envio" value="retiro" required checked/><span><b>Retiro en tienda</b><small>Solucar Más · Previa coordinación</small></span><strong>Gratis</strong></label>
+    <label><input type="radio" id="shipBlue" name="metodo_envio" value="blue"/><span><b>Blue Express</b><small>Envío a domicilio con seguimiento</small></span><strong id="blueCost">Según destino</strong></label>
+    <label><input type="radio" id="shipRM" name="metodo_envio" value="solucar_rm" disabled/><span><b>Despacho Solucar Más</b><small id="rmHours">Entrega el mismo día · Solo RM</small></span><strong>$3.990</strong></label>
   </div>
   <p id="deliveryTerms" class="pay-help" role="status"></p>
-  <div class="pay-fields"><div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option>Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div><div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required=""/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div><div class="field"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div><div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div><div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div></div>
+  <label id="collectBox" hidden><input type="checkbox" id="collect" /><span>Ya confirmé el costo con Solucar Más y elijo envío por pagar. Pagaré el flete directamente a Blue Express al recibir.</span></label>
+  <fieldset id="addressFields" hidden disabled><legend>Dirección de entrega</legend>
+  <div class="pay-fields"><div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option value="Aysén">Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div><div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required=""/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div><div class="field"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div><div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div><div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div></div>
   <details id="extraDelivery"><summary>Otro destinatario o indicaciones (opcional)</summary>
     <div class="pay-fields"><div class="field pay-wide"><label for="orderRecipient">Nombre de quien recibe (opcional)</label><input id="orderRecipient" name="receptor" placeholder="Si lo dejas vacío, usaremos tu nombre" maxlength="100"/></div><div class="field pay-wide"><label for="orderNotes">Indicaciones (opcional)</label><textarea id="orderNotes" maxlength="1200" name="notas" placeholder="Ej. Dejar en conserjería" rows="2"></textarea></div></div>
   </details>
+  </fieldset>
 </article>
 </section>
 <aside aria-label="Resumen de compra" class="pay-card pay-summary"><h2>Resumen</h2><div id="paymentItems"></div><div class="pay-total" id="subtotalLine"><span>Subtotal de productos</span><strong id="paymentTotal">$0</strong></div><div class="pay-total" id="discountLine" hidden><span>Descuento</span><strong id="discountValue"></strong></div>
 <details class="discount-box"><summary>¿Tienes un cupón de descuento?</summary><div class="field"><label for="orderCoupon">Cupón de descuento (opcional)</label><input id="orderCoupon" maxlength="30" autocomplete="off" placeholder="Código promocional"/><button type="button" class="button" id="applyCoupon">Aplicar cupón</button><p id="couponStatus" role="status" class="pay-help"></p></div></details>
-<div class="pay-total"><span id="totalCaption">Total en Webpay</span><strong id="finalTotal">$0</strong></div>
+<div class="pay-total" id="feeLine"><span id="feeLabel">Entrega</span><strong id="feeAmount">Por calcular</strong></div>
+<div class="pay-total" aria-live="polite"><span id="totalCaption">Total en Webpay</span><strong id="finalTotal">$0</strong></div>
 
-<p class="pay-help" id="shippingPayment">El envío se paga aparte.</p>
-<div class="webpay-info">
+<p class="pay-help" id="shippingPayment">Confirma cómo quieres recibir tu pedido.</p>
+<p class="pay-alert" id="testMode" hidden>Webpay está en modo de prueba. No se harán cobros ni envíos reales.</p><div class="webpay-info">
   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
   <div><strong>Webpay Plus</strong><small>Débito, crédito o prepago</small></div>
 </div>

@@ -12,9 +12,13 @@ window.SolucarBlue = (() => {
     return a;
   }
   function selected(order) {
-    return order.customer?.metodo_envio === 'blue_por_pagar' || Boolean(parse(order.tracking));
+    return ['blue','blue_por_pagar'].includes(order.customer?.metodo_envio) || Boolean(parse(order.tracking));
   }
   function method(order) {
+    const c=order.customer||{};
+    if(c.metodo_envio==='retiro') return 'Retiro en tienda · Sin costo';
+    if(c.metodo_envio==='solucar_rm') return 'Solucar Más · Mismo día en la RM · $3.990 incluidos';
+    if(c.metodo_envio==='blue') return 'Blue Express · Talla '+c.talla_blue+' · $'+Number(c.envio_clp).toLocaleString('es-CL')+' incluidos';
     if(selected(order)) return 'Blue Express · Envío por pagar a domicilio';
     return order.customer?.metodo_envio === 'propio' ? 'Reparto de Solucar Más' : 'Por confirmar';
   }
@@ -75,6 +79,11 @@ window.SolucarBlue = (() => {
   function editor(input, order = {}) {
     const container = document.createElement('div');
     container.style.cssText = 'display:grid;gap:10px;margin:14px 0;min-width:0';
+    if(['retiro','solucar_rm'].includes(order.customer?.metodo_envio)){
+      container.hidden=true;
+      if(order.customer.metodo_envio==='retiro')input.hidden=true;
+      return {container,value:()=>input.value};
+    }
     const label = document.createElement('label');
     const check = document.createElement('input');
     check.type = 'checkbox';
@@ -84,7 +93,7 @@ window.SolucarBlue = (() => {
     panel.style.cssText = 'border:1px solid var(--line,#8192a6);border-radius:12px;padding:14px;overflow-wrap:anywhere';
     const previous = input.value;
     const saved = parse(previous);
-    const requested = order.customer?.metodo_envio === 'blue_por_pagar';
+    const requested = ['blue','blue_por_pagar'].includes(order.customer?.metodo_envio);
     let other = saved ? '' : previous;
     let number = saved;
     const hint = input.placeholder;
@@ -96,6 +105,8 @@ window.SolucarBlue = (() => {
     const help = document.createElement('p');
     help.textContent = saved
       ? 'El cliente ya puede consultar este número en su enlace de seguimiento.'
+      : order.customer?.metodo_envio==='blue'
+        ? 'El cliente ya pagó el envío. En Blue Express elige Nuevo Envío a domicilio con pago del remitente. Pega la OS y guarda el estado.'
       : 'En Blue Express elige Nuevo Envío, registra este pedido a domicilio por pagar y pega aquí el número de la etiqueta. Guarda el estado para compartirlo con el cliente.';
     panel.append(title, help, shipment(order));
     const actions = document.createElement('div');

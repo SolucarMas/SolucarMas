@@ -7,75 +7,140 @@
   const form=$('#paymentForm'), statusNode=$('#paymentStatus'), submit=form?.querySelector('button[type="submit"]');
   let loadState='loading',loadSerial=0,retryTimer=null,retryCount=0;const RETRY_DELAYS=[5000,15000,30000,60000,120000];
   let products=[],cart={},lines=[],ready=false,missingProduct=false,delivery=null,discount=0,appliedCode=''; const subtotal=()=>lines.reduce((sum,p)=>sum+p.price*p.qty,0);
-  function totals(){ $('#subtotalLine').hidden=!discount; $('#paymentTotal').textContent=money(subtotal()); if($('#finalTotal'))$('#finalTotal').textContent=money(subtotal()-discount); if($('#discountLine'))$('#discountLine').hidden=!discount; if($('#discountValue'))$('#discountValue').textContent='−'+money(discount); }
-  let paying=false, shippingState='loading';
+  let deliverySerial=0;
+  let paying=false,shippingState='loading',quoteSeq=0,fee=null,quotedKey='',pendingKey='',timer,clock,controller;
+  const method=()=>form.querySelector('input[name="metodo_envio"]:checked')?.value||'';
   const normalizeTown=s=>String(s||'').trim().toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const coveredTown=()=>delivery?.communes.find(c=>normalizeTown(c)===normalizeTown($('#orderTown').value));
-  const canPay=()=>ready && lines.length>0 && !missingProduct && shippingState==='open';
-  function displayShipping(){
-    const open=shippingState==='open';
-    const blue=open && !$('#shipBlue').disabled && $('#shipMethod').value==='blue_por_pagar';
-    const outside=open && $('#orderTown').value.trim() && !coveredTown();
-    const notices={
-      loading:'Verificando disponibilidad…',
-      paused:'La tienda tiene los pagos en línea desactivados.',
-      empty:'No hay comunas habilitadas para el despacho.',
-      error:'No pudimos verificar el despacho. Tu carrito sigue guardado.'
-    };
-    $('#paymentNotice').hidden=open;
-    $('#noticeText').textContent=notices[shippingState]||'';
-    $('#retryDelivery').hidden=open || shippingState==='loading';
-    $('#shippingOptions').hidden=!open || $('#shipBlue').disabled;
-    $('#shippingPayment').textContent=blue?'El destinatario paga el envío a Blue Express.':'El envío se coordina y se paga por separado.';
-    $('#townHelp').textContent=outside?'Comuna sin cobertura. Elige otra comuna de la lista.':'';
-    $('#townHelp').hidden=!outside;
-    $('#townHelp').classList.toggle('outside',!!outside);
-    $('#deliveryTerms').hidden=!open;
-    $('#deliveryTerms').textContent=!open?'':blue?'Confirma cobertura, costo y plazo antes de pagar. Cuando generemos tu envío, verás el número de seguimiento en el enlace de tu pedido.':
-      'Reparto de Solucar Más · '+delivery.min_days+' a '+delivery.max_days+' días corridos. '+(delivery.delivery_terms||'');
-    const products=lines.map(p=>p.qty+' × '+p.name).join(', ').slice(0,600);
-    $('#shippingChat').href='https://wa.me/56922524480?text='+encodeURIComponent('Hola, quiero consultar el envío de mi pedido: '+products);
+  const rm='Metropolitana de Santiago';
+  const towns=()=>delivery?.regions?.[$('#orderRegion').value]||[];
+  const coveredTown=()=>towns().find(c=>normalizeTown(c)===normalizeTown($('#orderTown').value))||'';
+  const items=()=>lines.map(p=>({id:p.id,qty:p.qty,expectedPrice:p.price}));
+  const params=()=>({method:method(),region:method()==='retiro'?'':$('#orderRegion').value,town:method()==='retiro'?'':coveredTown(),items:items()});
+  const key=()=>JSON.stringify(params());
+  const priced=()=>fee!==null&&quotedKey===key();
+  const canPay=()=>ready&&lines.length>0&&!missingProduct&&shippingState==='open'&&priced();
+  function totals(){
+    $('#subtotalLine').hidden=false;
+    $('#paymentTotal').textContent=money(subtotal());
+    $('#discountLine').hidden=!discount;
+    $('#discountValue').textContent='−'+money(discount);
+    $('#feeLabel').textContent=!method()?'Entrega':method()==='retiro'?'Retiro en tienda':method()==='blue'?'Blue Express':'Despacho Solucar Más';
+    $('#feeAmount').textContent=priced()?($('#collect').checked?'Por pagar':fee===0?'Gratis':money(fee)):$('#collectBox').hidden?(pendingKey?'Calculando…':'Por calcular'):'Por confirmar';
+    $('#finalTotal').textContent=priced()?money(subtotal()-discount+fee):'—';
     submit.disabled=paying||!canPay();
   }
-  $('#shipMethod').addEventListener('change',()=>{
+  function resetQuote(){
+    clearTimeout(timer);controller?.abort();quoteSeq++;pendingKey='';quotedKey='';fee=null;
     $('#purchaseConsent').checked=false;
-    displayShipping();
-  });
-  $('#orderTown').addEventListener('change',displayShipping);
-  window.addEventListener('pageshow',displayShipping);
-  // Webpay puede iniciar el pago con reparto propio aunque Blue Express no esté configurado.
-  async function checkBlue(){
-    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),5000);
-    try{
-      const response=await fetch(config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=metodos-envio',
-        {headers:{apikey:config.publishableKey},cache:'no-store',signal:ctl.signal});
-      if(response.ok && (await response.json()).bluePorPagar===true){
-        $('#shipBlue').disabled=false;
-        displayShipping();
-      }
-    }catch{ /* El reparto propio sigue disponible. */ }
-    finally{clearTimeout(timer);}
+    $('#blueCost').textContent='Según destino';$('#collect').checked=false;$('#collectBox').hidden=true;
+  }
+  function showNotice(message,retry=false){
+    $('#paymentNotice').hidden=!message;
+    $('#noticeText').textContent=message;
+    $('#retryDelivery').hidden=!retry;
+  }
+  function setWindow(open){
+    const wasSelected=$('#shipRM').checked;
+    $('#shipRM').disabled=!open;
+    $('#rmHours').textContent=open?'Entrega hoy en la RM · Pide antes de las 12:00':'Mismo día en la RM · Cerrado por hoy. Pide antes de las 12:00';
+    if(!open&&wasSelected){
+      $('#shipRM').checked=false;
+      resetQuote();totals();
+    }
+  }
+  function setTowns(){
+    $('#comunasPago').replaceChildren(...towns().map(c=>new Option(c,c)));
+  }
+  function displayShipping(){
+    const pickup=method()==='retiro'||!method(),local=method()==='solucar_rm';
+    $('#addressFields').hidden=pickup;
+    $('#addressFields').disabled=pickup;
+    $('#orderRegion').disabled=local;
+    if(local)$('#orderRegion').value=rm;
+    setTowns();
+    const outside=!pickup&&$('#orderTown').value.trim()&&!coveredTown();
+    $('#townHelp').hidden=!outside;
+    $('#townHelp').textContent=outside?'Elige una comuna de la región seleccionada.':'';
+    $('#townHelp').classList.toggle('outside',!!outside);
+    const texts={loading:'Verificando disponibilidad…',paused:'La tienda tiene los pagos en línea desactivados.',error:'No se pudo verificar la entrega. Tu carrito sigue guardado.'};
+    if(shippingState!=='open'){showNotice(texts[shippingState]||'',shippingState!=='loading');totals();return;}
+    const p=params(), k=key();
+    if(priced()||pendingKey===k||(!$('#collectBox').hidden&&$('#collect').dataset.quote===k)){totals();return;}
+    resetQuote();
+    const description=lines.map(p=>p.qty+' × '+p.name).join(', ').slice(0,600);
+    $('#shippingChat').href='https://wa.me/56922524480?text='+encodeURIComponent('Hola, quiero consultar '+(pickup?'el retiro de mi pedido':'el envío '+(p.method==='blue'?'por Blue Express ':'')+(p.town?'a '+p.town:''))+' para '+description);
+    showNotice('');
+    $('#deliveryTerms').textContent=!p.method?'Elige una opción de entrega.':pickup?'Retira tu pedido cuando confirmemos que está listo.':local?'Disponible solo para comunas de la Región Metropolitana.':'Selecciona región y comuna para calcular tu envío a domicilio.';
+    $('#shippingPayment').textContent=!p.method?'Elige cómo recibir tu pedido.':pickup?'Retiro sin costo.':'El envío se suma al total antes de pagar.';
+    totals();
+    if(!ready||!lines.length||missingProduct||!p.method||(!pickup&&(!p.region||!p.town)))return;
+    const seq=quoteSeq;
+    pendingKey=k;
+    $('#feeAmount').textContent='Calculando…';
+    timer=setTimeout(async()=>{
+      controller=new AbortController();
+      const current=controller,timeout=setTimeout(()=>current.abort(),10000);
+      try{
+        const response=await fetch(config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=cotizar-envio',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(p),signal:controller.signal,cache:'no-store'});
+        const data=await response.json();
+        if(seq!==quoteSeq||key()!==k)return;
+        if(data.rmOpen===false){setWindow(false);if(local){displayShipping();showNotice('Cerró el despacho de hoy. Selecciona otra opción.');return;}}
+        if(data.collect===true&&p.method==='blue'){
+          $('#deliveryTerms').textContent='Aún no tenemos una tarifa confirmada para este pedido. Consulta el valor y la cobertura por WhatsApp antes de elegir envío por pagar.';
+          $('#collectBox').hidden=false;$('#blueCost').textContent='Por confirmar';
+          $('#shippingPayment').textContent='El envío se paga a Blue Express al recibir. Webpay cobra solo los productos.';
+          $('#collect').dataset.quote=k;
+          return;
+        }
+        if(!response.ok||!data.ok||!Number.isInteger(data.fee)||data.fee<0){showNotice(data.error||'Tarifa no disponible.',true);return;}
+        fee=data.fee;quotedKey=k;
+        if(p.method==='blue')$('#blueCost').textContent=money(fee);
+        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega hoy en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · Talla '+data.size+'. El envío está incluido en el total.';
+        $('#shippingPayment').textContent=pickup?'Retiro sin costo.':'El total incluye el despacho. No pagas al recibir.';
+      }catch{if(seq===quoteSeq)showNotice('No pudimos comprobar la tarifa. Inténtalo de nuevo.',true);}
+      finally{clearTimeout(timeout);if(seq===quoteSeq){pendingKey='';totals();}}
+    },pickup?0:220);
   }
   async function loadDelivery(){
-    shippingState='loading';
-    displayShipping();
-    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),12000);
+    const attempt=++deliverySerial;clearTimeout(clock);resetQuote();shippingState='loading';displayShipping();
+    const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
     try{
-      const {data,error}=await auth.rpc('sm_ops_public_settings').abortSignal(ctl.signal);
-      if(error||!data||typeof data.enabled!=='boolean')throw Error();
-      if(!data.enabled){shippingState='paused';return;}
-      if(!Array.isArray(data.communes)||!data.communes.length){shippingState='empty';return;}
-      delivery=data;
-      const towns=[...new Set(data.communes)].sort((a,b)=>a.localeCompare(b,'es-CL'));
-      $('#comunasPago').replaceChildren(...towns.map(name=>new Option(name,name)));
+      const [settings,result]=await Promise.all([auth.rpc('sm_ops_public_settings').abortSignal(ctl.signal),fetch(config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=metodos-envio',{headers:{apikey:config.publishableKey},cache:'no-store',signal:ctl.signal})]);
+      const d=settings.data,meta=await result.json();
+      if(attempt!==deliverySerial)return;
+      if(settings.error||!result.ok||!meta.regions||!d||typeof d.enabled!=='boolean')throw Error();
+      if(!d.enabled){shippingState='paused';return;}
+      const allowed=new Set(d.communes);
+      delivery={regions:Object.fromEntries(Object.entries(meta.regions).map(([r,list])=>[r,list.filter(c=>allowed.has(c)).sort((a,b)=>a.localeCompare(b,'es-CL'))]))};
       shippingState='open';
-      checkBlue();
-    }catch{shippingState='error';}
-    finally{clearTimeout(timer);displayShipping();}
+      $('#testMode').hidden=meta.modoPago!=='prueba';
+      setWindow(meta.rmOpen===true);
+      if(meta.rmOpen&&meta.msToCutoff>0)clock=setTimeout(()=>{const wasLocal=method()==='solucar_rm';setWindow(false);if(wasLocal){displayShipping();showNotice('Cerró el despacho de hoy. Selecciona otra opción.');}},meta.msToCutoff);
+    }catch{if(attempt===deliverySerial)shippingState='error';}
+    finally{clearTimeout(timeout);displayShipping();}
   }
+  $('#collect').addEventListener('change',()=>{
+    if($('#collectBox').hidden||$('#collect').dataset.quote!==key())return;
+    const checked=$('#collect').checked;
+    fee=checked?0:null;quotedKey=checked?key():'';
+    $('#purchaseConsent').checked=false;
+    $('#blueCost').textContent=checked?'Por pagar':'Por confirmar';
+    totals();
+  });
+  $('#shippingOptions').addEventListener('change',()=>{resetQuote();displayShipping();});
+  $('#orderTown').addEventListener('input',displayShipping);
+  $('#orderTown').addEventListener('change',displayShipping);
+  $('#orderRegion').addEventListener('change',displayShipping);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&!paying&&shippingState==='open'){
+      const local=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Santiago'}).format(new Date());
+      if((Number(local)<12)===$('#shipRM').disabled)loadDelivery();
+    }
+  });
   $('#retryDelivery').addEventListener('click',loadDelivery);
-  async function applyCoupon(){discount=0;appliedCode='';totals();const code=$('#orderCoupon').value.trim().toUpperCase();if(!code){$('#couponStatus').textContent='Cupón eliminado.';return;}try{const {data,error}=await auth.rpc('sm_ops_coupon_quote',{p_code:code,p_subtotal:subtotal()});if(error||!Number.isInteger(data)||data<0)throw Error('Cupón inválido, vencido o compra inferior al mínimo.');if($('#orderCoupon').value.trim().toUpperCase()!==code)return;discount=data;appliedCode=code;$('#couponStatus').textContent='Descuento aplicado: '+money(discount);}catch(e){$('#couponStatus').textContent=e.message;}totals();}
-  $('#applyCoupon')?.addEventListener('click',applyCoupon);$('#orderCoupon')?.addEventListener('input',()=>{discount=0;appliedCode='';totals();$('#couponStatus').textContent='Presiona Aplicar cupón.';});
+  window.addEventListener('pageshow',e=>{if(e.persisted)loadDelivery();});
+  async function applyCoupon(){$("#purchaseConsent").checked=false;discount=0;appliedCode='';totals();const code=$('#orderCoupon').value.trim().toUpperCase();if(!code){$('#couponStatus').textContent='Cupón eliminado.';return;}try{const {data,error}=await auth.rpc('sm_ops_coupon_quote',{p_code:code,p_subtotal:subtotal()});if(error||!Number.isInteger(data)||data<0)throw Error('Cupón inválido, vencido o compra inferior al mínimo.');if($('#orderCoupon').value.trim().toUpperCase()!==code)return;discount=data;appliedCode=code;$('#couponStatus').textContent='Descuento aplicado: '+money(discount);}catch(e){$('#couponStatus').textContent=e.message;}totals();}
+  $('#applyCoupon')?.addEventListener('click',applyCoupon);$('#orderCoupon')?.addEventListener('input',()=>{$('#purchaseConsent').checked=false;discount=0;appliedCode='';totals();$('#couponStatus').textContent='Presiona Aplicar cupón.';});
   const config=window.SOLUCAR_AUTH_CONFIG||{};
   const auth = window.supabase?.createClient && config.url && config.publishableKey ? window.supabase.createClient(config.url,config.publishableKey) : null;
   async function showAccount(){
@@ -183,24 +248,26 @@
     if(!lines.length)return inform('El carrito está vacío o los productos ya no están disponibles.','error');
     const customer=Object.fromEntries(new FormData(form).entries());delete customer.medio_pago;delete customer.acepta_condiciones;
     customer.receptor=customer.receptor?.trim()||customer.nombre;
-    if(customer.metodo_envio!=='propio' && (customer.metodo_envio!=='blue_por_pagar'||$('#shipBlue').disabled))return inform('Revisa el método de envío.','error');
+    if(!canPay()){displayShipping();return inform('Espera la confirmación del costo de entrega.','error');}
+    customer.region=params().region;customer.comuna=params().town;
     customer.telefono=normalizePhone(customer.telefono,$('#orderPhoneCountry')?.value);
-    customer.comuna=coveredTown()||'';
-    if(!customer.comuna){displayShipping();$('#orderTown').focus();return inform('Selecciona una comuna con despacho.','error');}
     if($('#orderCoupon').value.trim().toUpperCase()!==appliedCode){$('.discount-box').open=true;return inform('Aplica el cupón o elimina el código antes de pagar.','error');}
     if(customer.telefono.replace(/\D/g,'').length<8)return inform('Revisa el número de teléfono.','error');
+    const payload={customer,collect:method()==='blue'&&!$('#collectBox').hidden&&$('#collect').checked,deliveryConsent:$('#purchaseConsent').checked,coupon:appliedCode,expectedDiscount:discount,expectedShipping:fee,expectedTotal:subtotal()-discount+fee,items:items()};
+    const snapshot=key();
     const checkoutUrl=config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=iniciar';
     paying=true;submit.disabled=true;submit.textContent='Conectando con Webpay…';inform('Conectando de forma segura con Transbank…');
     const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),20000);
     try{
       const headers={'Content-Type':'application/json',apikey:config.publishableKey};
       if(auth){const {data,error}=await auth.auth.getSession();if(error)throw Error('No se pudo comprobar tu sesión. Vuelve a iniciar sesión.');if(data.session?.access_token)headers.Authorization='Bearer '+data.session.access_token;}
+      if(snapshot!==key()||!priced()||!$('#purchaseConsent').checked||payload.expectedDiscount!==discount)throw Error('Revisa el total antes de continuar.');
       const response=await fetch(checkoutUrl,{method:'POST',mode:'cors',signal:ctl.signal,
         headers,
-        body:JSON.stringify({customer,deliveryConsent:$('#purchaseConsent').checked,coupon:appliedCode,expectedDiscount:discount,items:lines.map(p=>({id:p.id,qty:p.qty,expectedPrice:p.price}))})});
+        body:JSON.stringify(payload)});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||data.ok!==true){
-        if(response.status===409){await loadProducts();throw Error(data.error||'El catálogo cambió. Revisa el nuevo total antes de pagar.')}
+        if(response.status===409){resetQuote();await Promise.all([loadDelivery(),loadProducts()]);throw Error(data.error||'El catálogo cambió. Revisa el nuevo total antes de pagar.')}
         throw Error(data.error||`No se pudo iniciar el pago (HTTP ${response.status}).`);
       }
       const redirect=new URL(data.url);

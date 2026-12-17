@@ -28,7 +28,7 @@
 <p id="resultMessage">Consultando el estado real del pedido con SOLUCAR MÁS. La página no confirma pagos basándose en la dirección del navegador.</p>
 <div class="detail" hidden="" id="receiptDetails">
 <div><span>Orden</span><strong id="receiptOrder">—</strong></div>
-<div><span>Total pagado por productos</span><strong id="receiptAmount">—</strong></div>
+<div><span>Total del pedido</span><strong id="receiptAmount">—</strong></div>
 <div><span>Estado</span><strong id="receiptStatus">—</strong></div>
 </div>
 <p class="test-banner" id="testBanner" hidden>Modo de integración: esta operación no corresponde a una compra real.</p>
@@ -80,7 +80,8 @@
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error(data.error || 'No encontramos este pedido.');
         const [title, detail, kind, statusLabel] = statuses[data.estado] || statuses.review;
-        message(title, data.estado==='authorized' && data.bluePorPagar
+        const deliveryText=({retiro:'Retiro sin costo. Coordina tu visita con Solucar Más cuando el pedido esté listo.',blue:'El pago incluye el envío por Blue Express. No pagas al recibir.',solucar_rm:'El pago incluye el despacho de Solucar Más en la Región Metropolitana.'})[data.method];
+        message(title, data.estado==='authorized' && deliveryText ? deliveryText : data.estado==='authorized' && data.bluePorPagar
           ? 'Pagaste solo los productos. El destinatario paga el envío a domicilio por separado a Blue Express.'
           : detail, kind);
         $('#receiptDetails').hidden = false;
@@ -94,6 +95,8 @@
         const root=$('#receiptLines');root.replaceChildren();
         for(const product of data.productos||[]){const row=document.createElement('div');row.className='receipt-line';const name=document.createElement('span');name.textContent=`${product.nombre} × ${product.cantidad}`;const price=document.createElement('strong');price.textContent=Number.isFinite(product.subtotal)?cash(product.subtotal):'';row.append(name,price);root.append(row);}
         if(data.descuento>0){const row=document.createElement('div');row.className='receipt-line';row.textContent='Descuento aplicado: −'+cash(data.descuento);root.append(row);}
+        if(deliveryText){const line=document.createElement('div');line.className='receipt-line';line.textContent=data.method==='retiro'?'Retiro en tienda · Gratis':(data.method==='blue'?'Blue Express · ':'Despacho Solucar Más · ')+cash(data.shipping);root.append(line);}
+        if(data.method==='retiro'){const nodes=$('#receiptProgress').querySelectorAll('li');nodes[2].textContent='Listo para retiro';nodes[3].hidden=true;}
         $('#receiptProgress').hidden = !paid || !data.despacho;
         const steps=['Pago recibido','En preparación','Listo para despacho','Despachado','Entregado','Entrega no concretada'];
         $('#receiptProgress').querySelectorAll('li').forEach((li,i)=>{if(i===5)li.hidden=data.despacho!=='Entrega no concretada';li.classList.toggle('done',data.despacho==='Entrega no concretada'?i===5:i<=steps.indexOf(data.despacho));if(i===steps.indexOf(data.despacho))li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
