@@ -17,7 +17,7 @@ window.SolucarBlue = (() => {
   function method(order) {
     const c=order.customer||{};
     if(c.metodo_envio==='retiro') return 'Retiro en tienda · Sin costo';
-    if(c.metodo_envio==='solucar_rm') return 'Solucar Más · Mismo día en la RM · $3.990 incluidos';
+    if(c.metodo_envio==='solucar_rm') return 'Solucar Más · RM · Entrega '+(c.delivery_window||'por confirmar')+' · $3.990 incluidos';
     if(c.metodo_envio==='blue') return 'Blue Express · '+(c.paquetes_blue?.length>1?'':'Talla ')+c.talla_blue+' · $'+Number(c.envio_clp).toLocaleString('es-CL')+' incluidos';
     if(selected(order)) return 'Blue Express · Envío por pagar a domicilio';
     return order.customer?.metodo_envio === 'propio' ? 'Reparto de Solucar Más' : 'Por confirmar';

@@ -30,7 +30,7 @@
     submit.disabled=paying||!canPay();
   }
   function resetQuote(){
-    clearTimeout(timer);controller?.abort();quoteSeq++;pendingKey='';quotedKey='';fee=null;
+    deliveryDate='';clearTimeout(timer);controller?.abort();quoteSeq++;pendingKey='';quotedKey='';fee=null;
     $('#purchaseConsent').checked=false;
     $('#blueCost').textContent='Según destino';$('#collect').checked=false;$('#collectBox').hidden=true;
   }
@@ -39,14 +39,11 @@
     $('#noticeText').textContent=message;
     $('#retryDelivery').hidden=!retry;
   }
+  let today=true,deliveryDate='';
   function setWindow(open){
-    const wasSelected=$('#shipRM').checked;
-    $('#shipRM').disabled=!open;
-    $('#rmHours').textContent=open?'Entrega hoy en la RM · Pide antes de las 12:00':'Mismo día en la RM · Cerrado por hoy. Pide antes de las 12:00';
-    if(!open&&wasSelected){
-      $('#shipRM').checked=false;
-      resetQuote();totals();
-    }
+    today=open;
+    $('#shipRM').disabled=false;
+    $('#rmHours').textContent=open?'Entrega hoy en la RM si pides antes de las 12:00':'Entrega mañana en la RM · Desde las 12:00';
   }
   function setTowns(){
     $('#comunasPago').replaceChildren(...towns().map(c=>new Option(c,c)));
@@ -84,7 +81,7 @@
         const response=await fetch(config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=cotizar-envio',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(p),signal:controller.signal,cache:'no-store'});
         const data=await response.json();
         if(seq!==quoteSeq||key()!==k)return;
-        if(data.rmOpen===false){setWindow(false);if(local){displayShipping();showNotice('Cerró el despacho de hoy. Selecciona otra opción.');return;}}
+        if(typeof data.rmOpen==='boolean')setWindow(data.rmOpen);
         if(data.collect===true&&p.method==='blue'){
           $('#deliveryTerms').textContent='Aún no tenemos una tarifa confirmada para este pedido. Consulta el valor y la cobertura por WhatsApp antes de elegir envío por pagar.';
           $('#collectBox').hidden=false;$('#blueCost').textContent='Por confirmar';
@@ -93,9 +90,9 @@
           return;
         }
         if(!response.ok||!data.ok||!Number.isInteger(data.fee)||data.fee<0){showNotice(data.error||'Tarifa no disponible.',true);return;}
-        fee=data.fee;quotedKey=k;
+        fee=data.fee;quotedKey=k;if(local)deliveryDate=data.window;
         if(p.method==='blue')$('#blueCost').textContent=money(fee);
-        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega hoy en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · '+(data.packages?.length>1?data.packages.length+' paquetes':'Talla '+data.size)+'. El envío está incluido en el total.';
+        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega '+(today?'hoy':'mañana')+' ('+deliveryDate+') en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · '+(data.packages?.length>1?data.packages.length+' paquetes':'Talla '+data.size)+'. El envío está incluido en el total.';
         if(p.method==='blue'&&data.packages?.length>1){
           const groups=new Map();
           for(const box of data.packages){
@@ -123,7 +120,8 @@
       shippingState='open';
       $('#testMode').hidden=meta.modoPago!=='prueba';
       setWindow(meta.rmOpen===true);
-      if(meta.rmOpen&&meta.msToCutoff>0)clock=setTimeout(()=>{const wasLocal=method()==='solucar_rm';setWindow(false);if(wasLocal){displayShipping();showNotice('Cerró el despacho de hoy. Selecciona otra opción.');}},meta.msToCutoff);
+      const next=meta.rmOpen?meta.msToCutoff:meta.msToMidnight;
+      if(next>0)clock=setTimeout(()=>loadDelivery(),next+50);
     }catch{if(attempt===deliverySerial)shippingState='error';}
     finally{clearTimeout(timeout);displayShipping();}
   }
@@ -142,7 +140,7 @@
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&!paying&&shippingState==='open'){
       const local=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Santiago'}).format(new Date());
-      if((Number(local)<12)===$('#shipRM').disabled)loadDelivery();
+      if((Number(local)<12)!==today)loadDelivery();
     }
   });
   $('#retryDelivery').addEventListener('click',loadDelivery);
@@ -261,7 +259,7 @@
     customer.telefono=normalizePhone(customer.telefono,$('#orderPhoneCountry')?.value);
     if($('#orderCoupon').value.trim().toUpperCase()!==appliedCode){$('.discount-box').open=true;return inform('Aplica el cupón o elimina el código antes de pagar.','error');}
     if(customer.telefono.replace(/\D/g,'').length<8)return inform('Revisa el número de teléfono.','error');
-    const payload={customer,collect:method()==='blue'&&!$('#collectBox').hidden&&$('#collect').checked,deliveryConsent:$('#purchaseConsent').checked,coupon:appliedCode,expectedDiscount:discount,expectedShipping:fee,expectedTotal:subtotal()-discount+fee,items:items()};
+    const payload={customer,collect:method()==='blue'&&!$('#collectBox').hidden&&$('#collect').checked,deliveryConsent:$('#purchaseConsent').checked,coupon:appliedCode,expectedDiscount:discount,expectedShipping:fee,expectedDelivery:deliveryDate,expectedTotal:subtotal()-discount+fee,items:items()};
     const snapshot=key();
     const checkoutUrl=config.url.replace(/\/$/,'')+'/functions/v1/webpay?accion=iniciar';
     paying=true;submit.disabled=true;submit.textContent='Conectando con Webpay…';inform('Conectando de forma segura con Transbank…');
