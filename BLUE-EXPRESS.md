@@ -1,5 +1,11 @@
 # Blue Express en Solucar Más
 
+## Si aparece «Compras en línea en pausa»
+
+Desde Administración, abre Gestión integral → Configuración → Cobertura y condiciones de entrega. Revisa comunas, plazos y condiciones con el responsable de la tienda. Cuando estén aprobadas, marca «Habilitar compras» y guarda. Esto afecta las ventas de la tienda. La actualización de la interfaz no activa cobros por su cuenta.
+
+Si ya aparecen los datos de compra pero Blue Express dice «No disponible en línea por ahora», revisa la respuesta de la función webpay descrita abajo. No se necesita una credencial de Blue Express para esta modalidad manual.
+
 ## Activación del envío por pagar
 
 El pago por Webpay corresponde al valor de los productos menos los descuentos. El cliente elige reparto propio o Blue Express a domicilio en el paso 2. Ambos usan las comunas aprobadas por la tienda. Esta lista no verifica la cobertura del transportista. Confirma con Blue Express que los productos y destinos ofrecidos admiten pago por el destinatario antes de habilitar esta versión.

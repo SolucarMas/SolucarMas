@@ -36,7 +36,7 @@
     orderName: v => v.trim().length >= 4 && /\s/.test(v.trim()) ? '' : 'Escribe tu nombre y apellido.',
     orderRecipient: v => v.trim().length >= 3 ? '' : 'Indica quién recibirá el pedido.',
     orderNumber: v => /\d/.test(v) || /^s\/?n$/i.test(v.trim()) ? '' : 'Indica el número de la dirección (o «S/N»).',
-    orderTown: v => v.trim().length >= 3 ? '' : 'Indica tu comuna.'
+    orderTown: v => v.trim().length >= 2 ? '' : 'Indica tu comuna.'
   };
   for (const [id, rule] of Object.entries(rules)) {
     const n = document.getElementById(id); if (!n) continue;
@@ -48,27 +48,17 @@
   $('#orderPhoneCountry')?.addEventListener('change', () => $('#orderPhone')?.dispatchEvent(new Event('input')));
   form.addEventListener('submit', () => { for (const id of Object.keys(rules)) { const n = document.getElementById(id); if (n) { n.dataset.touched = '1'; n.dispatchEvent(new Event('input')); } } }, true);
 
-  /* Indicador de pasos: avanza a medida que se completan las secciones. */
-  const steps = [...document.querySelectorAll('#checkoutSteps li')];
-  const filled = ids => ids.every(id => { const n = document.getElementById(id); return n && n.value.trim() && n.checkValidity(); });
-  function paint() {
-    const s1 = filled(['orderName', 'orderEmail', 'orderPhone', 'orderTown']);
-    const s2 = s1 && filled(['orderRegion', 'orderStreet', 'orderNumber', 'orderRecipient']);
-    const s3 = s2 && $('#purchaseConsent')?.checked;
-    const current = !s1 ? 1 : !s2 ? 2 : !s3 ? 3 : 4;
-    steps.forEach((li, i) => { li.classList.toggle('done', i < current); li.classList.toggle('current', i === current); if (i === current) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
-    review();
-  }
   function review() {
     const list = $('#reviewList'); if (!list) return;
     const v = id => document.getElementById(id)?.value.trim() || '';
     const address = [v('orderStreet') && v('orderStreet') + ' ' + v('orderNumber'), v('orderUnit'), v('orderTown'), v('orderRegion')].filter(Boolean).join(', ');
-    const rows = [['Comprador', v('orderName')], ['Correo', v('orderEmail')], ['Teléfono', v('orderPhone') && ($('#orderPhoneCountry')?.value || '') + ' ' + v('orderPhone')], ['Despacho', $('#shippingSummary').textContent], ['Entrega en', address], ['Recibe', v('orderRecipient')], ['Total productos', $('#finalTotal')?.textContent || '']];
+    const rows = [['Comprador', v('orderName')], ['Correo', v('orderEmail')], ['Teléfono', v('orderPhone') && ($('#orderPhoneCountry')?.value || '') + ' ' + v('orderPhone')], ['Despacho', $('#shippingSummary').textContent], ['Entrega en', address], ['Recibe', v('orderRecipient')], ['Total en Webpay', $('#finalTotal')?.textContent || '']];
     list.replaceChildren(...rows.flatMap(([k, val]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val || 'Pendiente'; if (!val) dd.className = 'sm2-missing'; return [dt, dd]; }));
   }
-  form.addEventListener('input', () => { persist(); paint(); });
-  form.addEventListener('change', () => { persist(); paint(); });
+  form.addEventListener('input', () => { persist(); review(); });
+  form.addEventListener('change', () => { persist(); review(); });
   new MutationObserver(review).observe($('#finalTotal') || document.body, { childList: true, characterData: true, subtree: true });
 
-  paint();
+  new MutationObserver(review).observe($('#shippingSummary'), { childList: true });
+  review();
 })();
