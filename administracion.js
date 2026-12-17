@@ -131,7 +131,13 @@
   }
   function drawSales(){
     const root=$('#salesList');root.replaceChildren();const filter=$('#salesFilter').value;
-    const visible=sales.filter(o=>filter==='all'||o.status===filter||o.environment===filter||(filter==='review'&&o.status==='processing'));
+    const visible=sales.filter(o=>{
+      if(filter==='blue'||filter==='blue_pending'){
+        if(!o.finalized_at||o.environment!=='production'||o.status!=='authorized'||!SolucarBlue.selected(o))return false;
+        return filter==='blue'||(o.fulfillment_status!=='Entregado'&&!SolucarBlue.parse(o.tracking));
+      }
+      return filter==='all'||o.status===filter||o.environment===filter||(filter==='review'&&o.status==='processing');
+    });
     if(!visible.length)root.append(el('p','No hay pedidos para este filtro.'));
     for(const o of visible){
       const card=el('article',null,'sale-row');card.append(el('h3',o.buy_order+' · '+money(o.amount_clp)),el('p',`${paymentLabels[o.status]||o.status} · ${o.environment==='production'?'REAL':'PRUEBA'} · ${new Date(o.created_at).toLocaleString('es-CL')}`));
@@ -148,7 +154,7 @@
         for(const value of orderStates){const opt=el('option',value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
         const save=el('button','Guardar estado');save.type='button';const blue=SolucarBlue.editor(tracking,o);
         save.addEventListener('click',()=>{
-          const ref=blue.value();
+          const ref=blue.value(state.value);
           if(ref!==null)updateFulfillment(o,save,state.value,ref);
         });
         controls.append(state,tracking,save);card.append(blue.container,controls);

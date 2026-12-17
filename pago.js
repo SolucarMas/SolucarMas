@@ -31,7 +31,7 @@
     $('#townHelp').hidden=!outside;
     $('#townHelp').classList.toggle('outside',!!outside);
     $('#deliveryTerms').hidden=!open;
-    $('#deliveryTerms').textContent=!open?'':blue?'Blue Express por pagar. Confirma el costo y el plazo antes de comprar.':
+    $('#deliveryTerms').textContent=!open?'':blue?'Confirma cobertura, costo y plazo antes de pagar. Cuando generemos tu envío, verás el número de seguimiento en el enlace de tu pedido.':
       'Reparto de Solucar Más · '+delivery.min_days+' a '+delivery.max_days+' días corridos. '+(delivery.delivery_terms||'');
     const products=lines.map(p=>p.qty+' × '+p.name).join(', ').slice(0,600);
     $('#shippingChat').href='https://wa.me/56922524480?text='+encodeURIComponent('Hola, quiero consultar el envío de mi pedido: '+products);
