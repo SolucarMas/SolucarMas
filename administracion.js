@@ -131,7 +131,13 @@
   }
   function drawSales(){
     const root=$('#salesList');root.replaceChildren();const filter=$('#salesFilter').value;
-    const visible=sales.filter(o=>filter==='all'||o.status===filter||o.environment===filter||(filter==='review'&&o.status==='processing'));
+    const visible=sales.filter(o=>{
+      if(filter==='blue'||filter==='blue_pending'){
+        if(!o.finalized_at||o.environment!=='production'||o.status!=='authorized'||!SolucarBlue.selected(o))return false;
+        return filter==='blue'||(o.fulfillment_status!=='Entregado'&&!SolucarBlue.parse(o.tracking));
+      }
+      return filter==='all'||o.status===filter||o.environment===filter||(filter==='review'&&o.status==='processing');
+    });
     if(!visible.length)root.append(el('p','No hay pedidos para este filtro.'));
     for(const o of visible){
       const card=el('article',null,'sale-row');card.append(el('h3',o.buy_order+' · '+money(o.amount_clp)),el('p',`${paymentLabels[o.status]||o.status} · ${o.environment==='production'?'REAL':'PRUEBA'} · ${new Date(o.created_at).toLocaleString('es-CL')}`));
@@ -140,15 +146,15 @@
       const info=el('details');info.append(el('summary','Ver productos y datos del comprador'));const c=o.customer||{};
       for(const item of o.items||[])info.append(el('p',`${item.nombre} × ${item.cantidad} — ${money(item.subtotal)}`));
       for(const [label,val] of [['Nombre',c.nombre],['Correo',c.correo],['Teléfono',c.telefono],['Comuna',c.comuna],['Dirección',[c.calle,c.numero,c.unidad,c.comuna,c.region].filter(Boolean).join(', ')],['Receptor',c.receptor],['Indicaciones',c.notas],['Autorización',o.authorization_code]])if(val)info.append(el('p',label+': '+val));
-      card.append(el("strong",SolucarBlue.method(o)),info);
+      card.append(el("strong",SolucarBlue.method(o)),info);if(c.metodo_envio==="retiro")info.append(el("p",c.delivery_terms));
       const buttons=el('div',null,'sale-buttons');
       if(o.finalized_at&&o.environment==='production'&&o.status==='authorized'){
         card.append(el('p',`Correo cliente: ${mailLabels[o.mail?.customer]||'Sin registro'} · Tienda: ${mailLabels[o.mail?.store]||'Sin registro'}`));
         const controls=el('div',null,'sale-controls'),state=el('select'),tracking=el('input');state.setAttribute('aria-label','Estado de entrega');tracking.setAttribute('aria-label','Número o información de seguimiento');tracking.placeholder='Seguimiento (opcional)';tracking.maxLength=200;tracking.value=o.tracking||'';
-        for(const value of orderStates){const opt=el('option',value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
+        for(const value of orderStates){if(c.metodo_envio==='retiro'&&['Despachado','Entrega no concretada'].includes(value))continue;const opt=el('option',c.metodo_envio==='retiro'&&value==='Listo para despacho'?'Listo para retiro':value);opt.value=value;state.append(opt);}state.value=o.fulfillment_status;
         const save=el('button','Guardar estado');save.type='button';const blue=SolucarBlue.editor(tracking,o);
         save.addEventListener('click',()=>{
-          const ref=blue.value();
+          const ref=blue.value(state.value);
           if(ref!==null)updateFulfillment(o,save,state.value,ref);
         });
         controls.append(state,tracking,save);card.append(blue.container,controls);

@@ -19,8 +19,8 @@ El pago por Webpay corresponde al valor de los productos menos los descuentos. L
 
 1. Ingresa a https://app.bluex.cl/ con el correo que administrará los despachos de Solucar Más. Usa la cuenta de empresa ya inscrita.
 2. Confirma que el repuesto sea admisible, especialmente si contiene líquidos o baterías. Mide y pesa el paquete embalado. Cotiza con el origen y destino reales en https://www.blue.cl/emprendedores y acuerda el costo con el cliente antes de cobrar. Esta versión conserva la coordinación por separado del flete.
-3. En Administración, abre la venta pagada. Usa «Crear etiqueta en Blue Express». Completa el envío en el portal, elige la modalidad por pagar a domicilio, verifica quién paga y genera la etiqueta allí. La etiqueta interna de Solucar Más no sirve como etiqueta del transportista.
-4. Marca «Enviar por Blue Express», pega el número de envío numérico y guarda. Al entregar el paquete a Blue Express, actualiza el estado a Despachado. Comprueba la entrega antes de marcar Entregado. Los estados se actualizan manualmente.
+3. En Administración, filtra por «Blue Express · Sin Orden de Servicio». Abre «Datos para el envío individual» y copia los campos de ese pedido. Pulsa «Abrir Blue Express ↗» y selecciona «Nuevo Envío» en el portal. Completa el envío en el portal, elige la modalidad por pagar a domicilio, verifica quién paga y genera la etiqueta allí. La etiqueta interna de Solucar Más no sirve como etiqueta del transportista.
+4. Vuelve al mismo pedido en Solucar Más, pega el número de Orden de Servicio (OS) y guarda. Conserva los ceros iniciales. Al entregar el paquete a Blue Express, actualiza el estado a Despachado. Comprueba la entrega antes de marcar Entregado. Los estados se actualizan manualmente.
 5. El comprador puede copiar el número y consultar el portal desde Mi cuenta o desde el enlace privado original de seguimiento. No se genera un segundo correo automático.
 
 ## Antes de publicar
@@ -29,11 +29,3 @@ El pago por Webpay corresponde al valor de los productos menos los descuentos. L
 - En Supabase compara la función webpay desplegada con supabase/functions/webpay/index.ts. Si las versiones difieren, incorpora los cambios de start, saleMailContent, publicTracking, status y la ruta metodos-envio sin sobrescribir otras actualizaciones. Conserva la configuración y los secretos del entorno. No se requieren claves de Blue Express para esta modalidad.
 - Confirma en pruebas que save_webpay_fulfillment_v2 y sm_ops_write guardan tracking y sincronizan customer_orders. El ZIP no incluye las definiciones activas de ambas funciones. Verifica que la referencia se conserve al recargar y aparezca en la cuenta correcta. Comprueba el enlace privado con un pedido autorizado en el entorno de pruebas. El simulador no publica referencias reales.
 - Prueba también una entrega local y comprueba que una referencia genérica nunca aparezca en el enlace privado como número Blue Express. Si falla, conserva la versión anterior hasta resolverlo.
-
-## Solicitud de API
-
-https://www.blue.cl/empresas/formulario-empresas
-
-Somos Solucar Más, tienda chilena de repuestos en solucarmas.cl. Usamos desarrollo propio con Supabase y Webpay Plus. Estamos comenzando a despachar. ¿Pueden habilitar API para nuestro volumen inicial? Necesitamos cotizar por comuna, peso y dimensiones, generar etiquetas y consultar estados. Agradeceríamos requisitos comerciales, documentación, acceso de prueba y restricciones de transporte para repuestos automotrices.
-
-No ingreses un volumen ficticio. Si el formulario no admite tu volumen, usa el canal de atención de Blue Express. Guarda las futuras credenciales solo en secretos de servidor.
