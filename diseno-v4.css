@@ -1,0 +1,90 @@
+/* SOLUCAR MÁS · Diseño v4 (21-12-2026)
+   Capa final de pulido visual. Solo CSS: mismos colores, logo, textos, secciones y funciones.
+   Todo lo que se mueve respeta «reducir movimiento» del sistema. Se carga al final de cada página. */
+
+/* ---------- Base: botones, foco y transiciones ---------- */
+.button,.sm2-feat-foot .button,.sm3-cta{transition:transform .18s var(--sm2-ease,ease),box-shadow .2s,background-color .2s,border-color .2s,color .2s}
+.button-primary:hover,.sm3-cta:hover{box-shadow:0 10px 24px color-mix(in srgb,var(--sm2-accent) 32%,transparent)}
+.button:active,.sm3-cta:active{transform:translateY(1px) scale(.985)}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--sm2-focus,#1565e8);outline-offset:2px}
+
+/* Títulos de sección: leve acento bajo el H2, sin agregar etiquetas */
+main > section h2:where(.sm3-h2,.sm2-section-head h2,.section-heading h2,.quote-intro h2,#asTitle){position:relative;padding-bottom:14px}
+main > section h2:where(.sm3-h2,.sm2-section-head h2,.section-heading h2,.quote-intro h2,#asTitle)::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sm2-brand,#c81736),var(--sm2-accent))}
+.section-heading.center h2::after,.text-center h2::after{left:50%;translate:-50% 0}
+
+/* ---------- Portada: hero con más profundidad ---------- */
+.sm2-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(620px 380px at 80% 42%,rgba(21,101,232,.24),transparent 70%),
+             radial-gradient(520px 320px at 6% -8%,rgba(200,23,54,.18),transparent 70%)}
+html[data-theme=dark] .sm2-hero::before{background:radial-gradient(620px 380px at 80% 42%,rgba(227,53,73,.18),transparent 70%),radial-gradient(520px 320px at 6% -8%,rgba(21,101,232,.16),transparent 70%)}
+.sm3-plate-hero{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border-color:rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(4px)}
+.sm2-hero-art figure{transition:box-shadow .3s,translate .35s var(--sm2-ease,ease)}
+.sm2-hero-art figure:hover{translate:0 -4px;box-shadow:0 22px 40px rgba(0,0,0,.32)}
+.sm2-hero-art img{transition:transform .45s var(--sm2-ease,ease)}
+.sm2-hero-art figure:hover img{transform:scale(1.04)}
+@media (prefers-reduced-motion:no-preference){
+  .sm2-hero-art figure{animation:sm4-flotar 7s ease-in-out infinite}
+  .sm2-hero-art figure:nth-child(2){animation-delay:-1.8s}
+  .sm2-hero-art figure:nth-child(3){animation-delay:-3.6s}
+  .sm2-hero-art figure:nth-child(4){animation-delay:-5.4s}
+  .sm2-hero-art figure:hover{animation-play-state:paused}
+}
+@keyframes sm4-flotar{0%,100%{translate:0 0}50%{translate:0 -7px}}
+/* Franja de confianza: separadores suaves y título con punto de color */
+.sm2-trust strong{display:flex;align-items:center;gap:8px}
+.sm2-trust strong::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--sm2-brand,#c81736);box-shadow:0 0 0 3px var(--sm2-brand-soft,#fde8ec)}
+
+/* ---------- Perfiles y pasos ---------- */
+.sm3-profile{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sm3-profile::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--sm2-brand,#c81736),var(--sm2-accent));transform:scaleX(0);transform-origin:left;transition:transform .35s var(--sm2-ease,ease)}
+.sm3-profile:hover::before,.sm3-profile:focus-within::before{transform:scaleX(1)}
+.sm3-profile a{transition:gap .2s,color .2s}
+.sm3-steps{position:relative}
+@media (min-width:761px){
+  .sm3-steps::before{content:"";position:absolute;top:13px;left:calc(16.6% - 40px);right:calc(16.6% + 40px);height:2px;background:repeating-linear-gradient(90deg,var(--sm2-line) 0 8px,transparent 8px 14px);z-index:0}
+  .sm3-steps li{position:relative;z-index:1}
+}
+
+/* ---------- Categorías y productos destacados ---------- */
+.sm2-cat{box-shadow:0 1px 0 rgba(13,39,78,.03)}
+.sm2-cat:hover{box-shadow:var(--sm2-shadow)}
+.sm2-cat-icon{transition:background-color .2s,color .2s,transform .25s var(--sm2-ease,ease)}
+.sm2-cat:hover .sm2-cat-icon{background:var(--sm2-accent);color:#fff;transform:rotate(-6deg)}
+.sm2-feat{transition:transform .22s var(--sm2-ease,ease),box-shadow .22s,border-color .22s}
+.sm2-feat:hover{transform:translateY(-3px);box-shadow:var(--sm2-shadow);border-color:color-mix(in srgb,var(--sm2-accent) 45%,var(--sm2-line))}
+.sm2-feat-link img{background:radial-gradient(circle at 50% 45%,#fff 55%,#f1f4f8);transition:transform .45s var(--sm2-ease,ease)}
+.sm2-feat:hover .sm2-feat-link img{transform:scale(1.035)}
+.sm2-feat-foot strong{letter-spacing:-.01em}
+
+/* ---------- Tienda: tarjetas más limpias (mismas acciones) ---------- */
+.product-card.sm2-card{transition:transform .22s var(--sm2-ease,ease),box-shadow .22s,border-color .22s}
+.product-card.sm2-card:hover{transform:translateY(-3px);box-shadow:var(--sm2-shadow);border-color:color-mix(in srgb,var(--sm2-accent) 45%,var(--sm2-line))}
+.product-card .product-image{background:radial-gradient(circle at 50% 45%,#fff 55%,#f1f4f8)}
+.product-card .product-image img{transition:transform .45s var(--sm2-ease,ease)}
+.product-card:hover .product-image img{transform:scale(1.035)}
+
+/* ---------- Formularios (cotización y contacto) ---------- */
+.quote-card,.contact-form,.surface-card.contact-direct{box-shadow:0 20px 50px rgba(13,39,78,.08)}
+html[data-theme=dark] .quote-card,html[data-theme=dark] .contact-form{box-shadow:0 20px 50px rgba(0,0,0,.35)}
+:where(.quote-card,.contact-form,.sm2-assistant) :where(input:not([type=checkbox]):not([type=radio]),select,textarea){transition:border-color .2s,box-shadow .2s,background-color .2s}
+:where(.quote-card,.contact-form,.sm2-assistant) :where(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--sm2-accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sm2-accent) 16%,transparent)!important;background-color:var(--sm2-surface)!important}
+.quote-step-number{box-shadow:0 0 0 4px color-mix(in srgb,var(--sm2-accent) 12%,transparent)}
+
+/* ---------- Preguntas frecuentes ---------- */
+.sm2-faq details{transition:border-color .2s,box-shadow .2s}
+.sm2-faq details:hover{border-color:color-mix(in srgb,var(--sm2-accent) 40%,var(--sm2-line))}
+.sm2-faq details[open]{border-color:var(--sm2-accent);background:color-mix(in srgb,var(--sm2-accent) 5%,var(--sm2-surface));box-shadow:var(--sm2-shadow)}
+
+/* ---------- Pie de página ---------- */
+.footer{position:relative}
+.footer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--sm2-brand,#c81736),var(--sm2-accent,#1565e8))}
+.footer a{transition:color .2s,opacity .2s}
+
+
+/* ---------- Movimiento reducido: sin desplazamientos ni zoom ---------- */
+@media (prefers-reduced-motion:reduce){
+  .button,.sm3-cta,.sm2-feat,.product-card.sm2-card,.sm2-cat-icon,.sm2-hero-art figure,.sm2-hero-art img,.sm2-feat-link img,.product-card .product-image img,.sm3-profile::before{transition:none!important;animation:none!important}
+  .sm2-feat:hover,.product-card.sm2-card:hover,.sm2-hero-art figure:hover{transform:none;translate:none}
+  .sm2-hero-art figure:hover img,.sm2-feat:hover .sm2-feat-link img,.product-card:hover .product-image img,.sm2-cat:hover .sm2-cat-icon{transform:none}
+}
