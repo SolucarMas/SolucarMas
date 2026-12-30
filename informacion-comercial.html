@@ -1,46 +1,111 @@
-<!doctype html>
-<html lang="es" data-theme="light">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Condiciones de compra y privacidad | SOLUCAR MÁS</title>
-<meta name="description" content="Información sobre pagos, despachos, compatibilidad de repuestos, garantías y tratamiento de datos en SOLUCAR MÁS.">
-<link rel="canonical" href="https://solucarmas.cl/informacion-comercial.html">
-<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=solucar-system-theme-v11"><link rel="stylesheet" href="tema-v15.css?v=15.1"><link rel="stylesheet" href="solucar-consistente.css?v=20261105-2"><link rel="stylesheet" href="mejoras-20261105.css?v=1">
-<style>
-.sm-legal-shell{width:min(880px,calc(100% - 32px));margin:0 auto;padding:48px 0 90px}
-.sm-legal-shell h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.13;letter-spacing:-.045em}
-.sm-legal-shell h2{font-size:1.3rem;margin:30px 0 12px;color:var(--ink)}
-.sm-legal-shell p,.sm-legal-shell li{color:var(--muted);line-height:1.75;font-size:.96rem}
-.sm-legal-shell a{color:var(--solucar-accent,#1266e8);font-weight:750}
-.sm-legal-index{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 34px}
-.sm-legal-index a{border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-decoration:none}
-.sm-legal-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:26px 29px;margin-top:20px;scroll-margin-top:115px}
-.sm-legal-card h2:first-child{margin-top:0}
-.sm-legal-note{padding:13px 17px;background:var(--surface2);border-left:4px solid var(--solucar-accent,#1266e8);border-radius:6px;font-size:.88rem}
-.sm-legal-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px min(4vw,35px);border-bottom:2px solid var(--solucar-accent,#1266e8);background:var(--surface)}
-.sm-legal-head a{color:var(--ink);text-decoration:none;font-weight:800;font-size:.87rem}
-.sm-legal-head .sm-brand-image{display:block;object-fit:contain;width:132px;height:58px}
-.sm-legal-head .sm-brand-image.dark{display:none}
-html[data-theme=dark] .sm-legal-head .sm-brand-image.light{display:none}
-html[data-theme=dark] .sm-legal-head .sm-brand-image.dark{display:block}
-.sm-legal-footer{padding:25px 18px;text-align:center;background:var(--surface);border-top:1px solid var(--line);font-size:.83rem}
-html[data-theme=dark] .sm-legal-shell a{color:#ff7a84}
-@media(max-width:650px){.sm-legal-card{padding:19px}.sm-legal-shell{padding-top:29px}}
-</style>
-<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script><script>(function(){try{const t=localStorage.getItem('solucar-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}})();</script>
-<link rel="stylesheet" href="whatsapp-flotante.css?v=20261207"/><meta property="og:type" content="website"><meta property="og:locale" content="es_CL"><meta property="og:title" content="Condiciones de compra y privacidad | SOLUCAR MÁS"><meta property="og:description" content="Información sobre pagos, despachos, compatibilidad de repuestos, garantías y tratamiento de datos en SOLUCAR MÁS."><meta property="og:url" content="https://solucarmas.cl/informacion-comercial.html"><meta property="og:image" content="https://solucarmas.cl/logo-claro.png"><link href="solucar-v2.css?v=20261206b" rel="stylesheet"/><link href="pulido-v3.css?v=20261208" rel="stylesheet"/></head><body data-page="info">
-<header class="sm-legal-head"><a href="index.html" aria-label="Inicio SOLUCAR MÁS"><img class="sm-brand-image light" src="logo-claro.png" alt="SOLUCAR MÁS"><img class="sm-brand-image dark" src="logo-oscuro.png" alt=""></a><a href="tienda.html">← Volver a la tienda</a></header>
-<main class="sm-legal-shell"><p class="eyebrow">SOLUCAR MÁS · Atención comercial</p><h1>Comprar con información clara.</h1><p>Esta página explica cómo tratamos las solicitudes, los pagos, los despachos y los datos que compartes. Si necesitas confirmar condiciones específicas de un producto, contáctanos <strong>antes de pagar</strong>.</p>
-<nav class="sm-legal-index" aria-label="Ir a una sección"><a href="#compras">Compras y pagos</a><a href="#despachos">Despachos</a><a href="#garantias">Garantías</a><a href="#privacidad">Privacidad</a><a href="#contacto">Contacto</a></nav>
-<section class="sm-legal-card" id="compras"><h2>Compras y medios de pago</h2><p>Los productos del catálogo muestran los precios publicados por SOLUCAR MÁS. El carrito y el paso de pago consultan el catálogo actualizado. Si el precio cambia, la operación debe detenerse para que revises el nuevo valor. El pago mediante Webpay se inicia y verifica a través de un servicio seguro, siempre que esté habilitado y correctamente configurado.</p><p>Los productos pueden requerir confirmación de disponibilidad y compatibilidad. Si no estás seguro de que un repuesto corresponda a tu vehículo, solicita orientación antes de comprar.</p><p>La autorización de una tarjeta no se considera confirmación de compra hasta que el sistema haya verificado la respuesta de la transacción. Guarda el número de orden y consulta el estado si hay dudas; evita repetir un pago cuya situación no conoces.</p></section>
-<section class="sm-legal-card" id="despachos"><h2>Despachos, entrega y compatibilidad</h2><p>El subtotal del carrito corresponde a los productos. Al elegir la entrega verás el costo y el total antes de pagar en Webpay.</p>
+<!DOCTYPE html>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Condiciones de compra y privacidad | Solucar Más</title>
+<meta content="Información sobre pagos, despachos, compatibilidad de repuestos, garantías y tratamiento de datos en Solucar Más." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
+<script id="solucar-device-theme">(function(){
+  const key='solucar-theme';
+  const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function saved(){try{const x=localStorage.getItem(key);return x==='dark'||x==='light'?x:null}catch(e){return null}}
+  function apply(){document.documentElement.dataset.theme=saved()||(preference&&preference.matches?'dark':'light');}
+  apply();
+  if(preference){const change=()=>{if(!saved())apply()};
+    if(preference.addEventListener)preference.addEventListener('change',change);
+    else if(preference.addListener)preference.addListener(change);
+  }
+})();</script>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<link rel="canonical" href="https://solucarmas.cl/informacion-comercial.html"/>
+<meta property="og:type" content="website"/><meta property="og:locale" content="es_CL"/><meta property="og:title" content="Condiciones de compra y privacidad | Solucar Más"/><meta property="og:description" content="Información sobre pagos, despachos, compatibilidad de repuestos, garantías y tratamiento de datos en Solucar Más."/><meta property="og:url" content="https://solucarmas.cl/informacion-comercial.html"/><meta property="og:image" content="https://solucarmas.cl/logo-claro.png"/>
+</head>
+<body data-page="info">
+<!-- parcial:cabecera -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab" id="cabecera"><div class="scroll-meter" id="scrollMeter" aria-hidden="true"></div>
+<div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<form class="cab-busca" action="tienda.html" method="get" role="search" aria-label="Buscar repuestos" id="buscar">
+<label class="solo-lector" for="siteSearch">Buscar repuestos por nombre, categoría o código</label>
+<svg class="cab-lupa" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+<input id="siteSearch" name="q" type="search" autocomplete="off" maxlength="100" placeholder="¿Qué repuesto buscas?" enterkeyhint="search"/>
+<button class="cab-vehiculo" type="button" data-vehiculo-boton aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Agregar mi vehículo</span></button>
+<button class="cab-ir" type="submit">Buscar</button>
+</form>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" data-icon="moon" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"></button>
+<button class="cab-accion" id="favOpen" type="button" aria-label="Ver mis favoritos" title="Favoritos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z"/></svg><span class="cab-txt" aria-hidden="true">Favoritos</span> <span class="cart-badge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-cuenta" id="accountOpen" type="button" data-account-url="cuenta.html" aria-label="Iniciar sesión, crear cuenta o ver mi perfil" title="Iniciar sesión o crear cuenta"><span data-icon="user"></span><span class="cab-txt" aria-hidden="true">Cuenta</span></button>
+<button class="cab-accion" id="cartOpen" type="button" aria-label="Carrito de compras" title="Ver carrito"><span data-icon="cart"></span><span class="cab-txt" aria-hidden="true">Carrito</span> <span class="cart-badge" id="cartBadge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-menu" id="menuToggle" type="button" data-icon="menu" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú"></button>
+</div></div></header>
+<div class="menu-velo" id="menuVelo" aria-hidden="true"></div>
+<nav class="barra" id="mainNav" aria-label="Navegación principal"><div class="caja barra-fila">
+<div class="barra-cabeza"><strong>Menú</strong><button class="boton-cerrar" id="menuClose" type="button" data-icon="x" aria-label="Cerrar menú"></button></div>
+<button class="barra-categorias" id="catMenuBtn" type="button" aria-expanded="false" aria-controls="catMenu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Categorías<svg class="barra-flecha" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="cat-menu" id="catMenu" hidden><div class="cat-menu-lista" id="catMenuLista"><a href="tienda.html">Todo el catálogo</a><a href="repuestos.html">Repuestos por sistema</a></div></div>
+<a href="tienda.html">Catálogo</a>
+<a href="index.html#cotizar">Cotizar por patente</a>
+<a href="index.html#asistente">Ayuda para elegir</a>
+<a href="index.html#soluciones">Talleres y flotas</a>
+<a href="index.html#contacto">Contacto</a>
+<a class="barra-fono" href="tel:+56922524480">+56 9 2252 4480</a>
+</div></nav>
+<!-- /parcial:cabecera -->
+<main id="main" class="legal"><div class="caja legal-fila">
+<nav class="legal-indice" aria-label="Ir a una sección"><a href="#compras">Compras y pagos</a><a href="#despachos">Despachos y retiro</a><a href="#garantias">Garantías y devoluciones</a><a href="#privacidad">Privacidad</a><a href="#contacto">Contacto</a></nav>
+<div class="legal-texto"><h1>Condiciones de compra y privacidad</h1><p>Esta página explica cómo tratamos las solicitudes, los pagos, los despachos y los datos que compartes. Si necesitas confirmar condiciones específicas de un producto, contáctanos <strong>antes de pagar</strong>.</p>
+<section id="compras"><h2>Compras y medios de pago</h2><p>Los productos del catálogo muestran los precios publicados por SOLUCAR MÁS. El carrito y el paso de pago consultan el catálogo actualizado. Si el precio cambia, la operación debe detenerse para que revises el nuevo valor. El pago mediante Webpay se inicia y verifica a través de un servicio seguro, siempre que esté habilitado y correctamente configurado.</p><p>Los productos pueden requerir confirmación de disponibilidad y compatibilidad. Si no estás seguro de que un repuesto corresponda a tu vehículo, solicita orientación antes de comprar.</p><p>La autorización de una tarjeta no se considera confirmación de compra hasta que el sistema haya verificado la respuesta de la transacción. Guarda el número de orden y consulta el estado si hay dudas; evita repetir un pago cuya situación no conoces.</p></section>
+<section id="despachos"><h2>Despachos, entrega y compatibilidad</h2><p>El subtotal del carrito corresponde a los productos. Al elegir la entrega verás el costo y el total antes de pagar en Webpay.</p>
 <p><strong>Retiro en tienda</strong>. Sin costo. Coordina la visita cuando tu pedido esté listo.</p>
 <p><strong>Despacho Solucar Más</strong>. Cuesta $3.990 y está disponible solo en la Región Metropolitana. Si inicias el pago antes de las 12:00 de Santiago, entregamos el mismo día. Desde las 12:00, entregamos al día siguiente.</p>
 <p><strong>Blue Express a domicilio</strong>. Calculamos el envío según el embalaje y el destino con el tarifario PYME. Si el resumen incluye el flete, ya estará pagado al recibir. Si no podemos cotizarlo y eliges expresamente envío por pagar, el destinatario paga el transporte a Blue Express. Confirma el costo y la cobertura antes de aceptar esa modalidad. Para gestionar el envío compartiremos con Blue Express los datos necesarios de contacto y entrega.</p><p>Para artículos dependientes de un vehículo, pueden requerirse marca, modelo, año, versión y número de parte. Las imágenes son orientativas cuando se identifican como referenciales.</p></section>
-<section class="sm-legal-card" id="garantias"><h2>Garantía legal, cambios y devoluciones</h2><p>Los derechos de los consumidores que correspondan conforme a la normativa chilena se respetarán. En caso de defecto o incumplimiento, comunícate con nosotros indicando tu número de pedido, el artículo y el problema. Te informaremos el procedimiento aplicable a tu caso.</p><p>El régimen legal de garantía, la posibilidad de retracto y sus excepciones dependen de la naturaleza de la compra y las condiciones jurídicas aplicables. Ninguna información de esta web pretende limitar derechos irrenunciables de consumidores.</p><p>Contacta a <a href="mailto:contacto@solucarmas.cl?subject=Garant%C3%ADa%20o%20devoluci%C3%B3n">contacto@solucarmas.cl</a> para iniciar una solicitud.</p></section>
-<section class="sm-legal-card" id="privacidad"><h2>Privacidad y tratamiento de datos</h2><p>Cuando envías una cotización o consulta, podemos usar tu nombre, correo, teléfono, patente, comuna y descripción de la solicitud para responderla, buscar los datos del vehículo disponibles y dar seguimiento a la atención. Cuando creas una cuenta, sus datos y registros asociados se gestionan con el servicio de autenticación y base de datos configurado en la web.</p><p>Para el funcionamiento del servicio se utilizan proveedores tecnológicos, como Supabase para autenticación y almacenamiento, Resend para mensajes transaccionales cuando esté configurado, y la integración de consulta de patentes cuando se encuentre disponible. Las transacciones con tarjeta, cuando están habilitadas, se realizan mediante Transbank; el sitio no solicita que ingreses aquí los datos completos de tu tarjeta.</p><p>El navegador almacena la selección del tema y el carrito para conservar tus preferencias. La disponibilidad de funciones externas puede cambiar y no se garantiza que una patente tenga todos los datos o el VIN.</p><p>Para consultas sobre tus datos personales, solicitudes de acceso o modificación, escribe a <a href="mailto:contacto@solucarmas.cl?subject=Datos%20personales">contacto@solucarmas.cl</a>. También puedes solicitar información adicional sobre conservación, acceso y tratamiento escribiéndonos a ese mismo correo.</p></section>
-<section class="sm-legal-card" id="contacto"><h2>Identificación comercial y contacto</h2><p><strong>Marca comercial:</strong> SOLUCAR MÁS.</p><p><strong>Correo de atención:</strong> <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>.</p><p><strong>WhatsApp y llamadas:</strong> <a href="https://wa.me/56922524480" rel="noopener noreferrer" target="_blank">+56 9 2252 4480</a>.</p><p>Para antecedentes comerciales y documentarios adicionales, solicítalos por los medios de contacto publicados.</p></section>
-<p class="sm-legal-note">¿Tienes dudas sobre una compra o quieres verificar compatibilidad, cobertura y costo de envío? Contáctanos antes de pagar. Esta información no sustituye las condiciones concretas que se comuniquen en tu pedido.</p>
-</main><footer class="sm-legal-footer">© SOLUCAR MÁS · <a href="index.html">Inicio</a> · <a href="tienda.html">Tienda Esencial</a></footer>
-<script defer src="whatsapp-flotante.js?v=20261107-4"></script><script defer src="solucar-v2.js?v=20261207"></script><script defer src="analitica-config.js?v=20261207"></script><script defer src="analitica.js?v=20261207"></script></body></html>
+<section id="garantias"><h2>Garantía legal, cambios y devoluciones</h2><p>Los derechos de los consumidores que correspondan conforme a la normativa chilena se respetarán. En caso de defecto o incumplimiento, comunícate con nosotros indicando tu número de pedido, el artículo y el problema. Te informaremos el procedimiento aplicable a tu caso.</p><p>El régimen legal de garantía, la posibilidad de retracto y sus excepciones dependen de la naturaleza de la compra y las condiciones jurídicas aplicables. Ninguna información de esta web pretende limitar derechos irrenunciables de consumidores.</p><p>Contacta a <a href="mailto:contacto@solucarmas.cl?subject=Garant%C3%ADa%20o%20devoluci%C3%B3n">contacto@solucarmas.cl</a> para iniciar una solicitud.</p></section>
+<section id="privacidad"><h2>Privacidad y tratamiento de datos</h2><p>Cuando envías una cotización o consulta, podemos usar tu nombre, correo, teléfono, patente, comuna y descripción de la solicitud para responderla, buscar los datos del vehículo disponibles y dar seguimiento a la atención. Cuando creas una cuenta, sus datos y registros asociados se gestionan con el servicio de autenticación y base de datos configurado en la web.</p><p>Para el funcionamiento del servicio se utilizan proveedores tecnológicos, como Supabase para autenticación y almacenamiento, Resend para mensajes transaccionales cuando esté configurado, y la integración de consulta de patentes cuando se encuentre disponible. Las transacciones con tarjeta, cuando están habilitadas, se realizan mediante Transbank; el sitio no solicita que ingreses aquí los datos completos de tu tarjeta.</p><p>El navegador almacena la selección del tema y el carrito para conservar tus preferencias. La disponibilidad de funciones externas puede cambiar y no se garantiza que una patente tenga todos los datos o el VIN.</p><p>Para consultas sobre tus datos personales, solicitudes de acceso o modificación, escribe a <a href="mailto:contacto@solucarmas.cl?subject=Datos%20personales">contacto@solucarmas.cl</a>. También puedes solicitar información adicional sobre conservación, acceso y tratamiento escribiéndonos a ese mismo correo.</p></section>
+<section id="contacto"><h2>Identificación comercial y contacto</h2><p><strong>Marca comercial:</strong> SOLUCAR MÁS.</p><p><strong>Correo de atención:</strong> <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>.</p><p><strong>WhatsApp y llamadas:</strong> <a href="https://wa.me/56922524480" rel="noopener noreferrer" target="_blank">+56 9 2252 4480</a>.</p><p>Para antecedentes comerciales y documentarios adicionales, solicítalos por los medios de contacto publicados.</p></section>
+<p class="legal-nota">¿Tienes dudas sobre una compra o quieres verificar compatibilidad, cobertura y costo de envío? Contáctanos antes de pagar. Esta información no sustituye las condiciones concretas que se comuniquen en tu pedido.</p>
+</div>
+</div></main>
+<!-- parcial:pie -->
+<footer class="pie"><div class="caja">
+<div class="pie-grid">
+<div class="pie-marca"><a href="index.html" aria-label="Ir al inicio de Solucar Más"><img src="logo-oscuro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258" loading="lazy"/></a><p>Repuestos para autos, vehículos de transporte y flotas. Si no está en el catálogo, lo buscamos por ti.</p></div>
+<nav aria-label="Comprar"><h2>Comprar</h2><a href="tienda.html">Catálogo</a><a href="repuestos.html">Repuestos por sistema</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#soluciones">Talleres y flotas</a></nav>
+<nav aria-label="Información"><h2>Información</h2><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="cuenta.html">Mi cuenta y mis pedidos</a></nav>
+<div class="pie-contacto"><h2>Atención directa</h2><a class="pie-fono" href="tel:+56922524480">+56 9 2252 4480</a><a href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer" data-wa-source="pie">Escribir por WhatsApp</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></div>
+</div>
+<div class="pie-legal"><span>© <span id="year">2026</span> Solucar Más. Todos los derechos reservados.</span><span>Disponibilidad y compatibilidad por confirmar. Las imágenes pueden ser referenciales.</span></div>
+</div></footer>
+<!-- /parcial:pie -->
+<!-- parcial:compra -->
+<div class="dialog-backdrop" id="dialogBackdrop" aria-hidden="true"></div>
+<aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-label="Carrito de compras" aria-hidden="true">
+<div class="panel-header"><h2>Tu carrito</h2><button class="boton-cerrar" id="cartClose" type="button" data-icon="x" aria-label="Cerrar carrito"></button></div>
+<div class="cart-main-view" id="cartMain"><div class="cart-items" id="cartItems"></div>
+<div class="cart-footer"><div class="cart-total"><span>Subtotal</span><span id="cartTotal">$0</span></div>
+<p>Antes de pagar eliges retiro en tienda, Blue Express o despacho en la Región Metropolitana, y ves el total. Verifica la compatibilidad de las piezas.</p>
+<button class="button button-primary cart-pagar" id="checkoutStart" type="button">Continuar al pago</button>
+<a class="cart-seguir" href="tienda.html">Seguir mirando productos</a></div></div></aside>
+<dialog class="ficha sm-product-dialog" id="productDetail" aria-labelledby="productDetailTitle">
+<div class="ficha-foto"><button class="boton-cerrar" id="productDetailClose" type="button" data-icon="x" aria-label="Cerrar detalle de producto"></button><img id="productDetailPhoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Imagen del producto seleccionado" width="640" height="640"/><span class="celda-nota" id="productDetailNote" hidden></span></div>
+<div class="ficha-datos">
+<p class="ficha-categoria" id="productDetailCategory"></p>
+<h2 id="productDetailTitle">Detalle del producto</h2>
+<p class="ficha-codigo" id="productDetailCode"></p>
+<div class="ficha-estado" id="productDetailStatus" aria-live="polite"></div>
+<div class="ficha-vehiculo" id="productDetailVehicle"></div>
+<p class="ficha-descripcion" id="productDetailDescription"></p>
+<div class="ficha-paquete" id="productPackage" aria-live="polite" hidden></div>
+<ul class="ficha-entrega"><li><strong>Retiro en tienda</strong> gratis, previa coordinación</li><li><strong>Despacho en la RM</strong> por $3.990</li><li><strong>Blue Express</strong> según destino</li></ul>
+<div class="ficha-consultas"><button class="button button-outline" id="productDetailCompat" type="button">Consultar compatibilidad</button><a class="button button-outline" id="productDetailQuote" href="index.html#cotizar">Cotizar con mi patente</a></div>
+<div class="ficha-extras"><button id="productDetailFav" type="button" aria-pressed="false">Guardar en favoritos</button><button id="productDetailCompare" type="button" aria-pressed="false">Comparar</button><button id="productDetailShare" type="button">Compartir</button><a id="productDetailWhatsapp" href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer" data-wa-source="ficha">Preguntar por WhatsApp</a></div>
+<p class="ficha-aviso">La imagen puede ser referencial. Confirma compatibilidad y disponibilidad antes de pagar.</p>
+</div>
+<div class="ficha-compra"><strong id="productDetailPrice"></strong><div class="ficha-accion" id="productDetailAction"><button class="button button-primary" id="productDetailAdd" type="button">Agregar al carrito</button></div></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="floating-top" id="backTop" type="button" data-icon="up" aria-label="Volver arriba"></button>
+<!-- /parcial:compra -->
+<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="iconos-repuestos.js?v=20261230"></script><script defer src="solucar-v2.js?v=20261230"></script><script defer src="analitica-config.js?v=20261207"></script><script defer src="analitica.js?v=20261207"></script><script defer src="app.js?v=20261230"></script><script defer src="catalogo.js?v=20261230"></script><script defer src="whatsapp-flotante.js?v=20261230"></script><script defer src="solucar-ui.js?v=20261230"></script>
+</body></html>

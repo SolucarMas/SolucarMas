@@ -53,7 +53,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.goto(base + '/tienda.html'); await p.waitForTimeout(1200);
     const setFit = async (vals) => { await p.evaluate(v => { for (const [id, val] of Object.entries(v)) { const el = document.querySelector(id); el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }, vals); await p.waitForTimeout(900); };
     await setFit({ '#fitBrand': 'Toyota', '#fitModel': 'Yaris', '#fitYear': '2020' });
-    let last = bodies.at(-1); let txt = await p.locator('#productGrid, .sm2-card').first().evaluate(() => document.body.innerText);
+    let last = bodies.at(-1); let txt = await p.locator('#productsGrid').first().evaluate(() => document.body.innerText);
     check('2a año válido viaja a la consulta', last.p_year === 2020, 'p_year=' + last.p_year);
     // V3.0 fase 2: sin motor indicado ya no se presenta como «compatible», sino como coincidencia parcial.
     check('2a etiqueta incluye el año verificado (parcial: falta motor)', /Coincidencia parcial: Toyota Yaris 2020/.test(txt) && !/Compatible según ficha: Toyota Yaris 2020/.test(txt));

@@ -6,12 +6,12 @@
   if (!form || !status) return;
   const submit = form.querySelector('button[type="submit"]');
   const hint = form.querySelector('.form-help');
-  if (submit) submit.innerHTML = 'Enviar consulta <span aria-hidden="true">→</span>';
+  if (submit) submit.textContent = 'Enviar consulta';
   if (hint) hint.textContent = 'Enviaremos tu consulta directamente al correo de atención de SOLUCAR MÁS.';
   status.setAttribute('aria-live', 'polite');
   const message = (text, error = false) => {
     status.textContent = text;
-    status.style.color = error ? '#e3485b' : '#18855d';
+    status.classList.toggle('is-error', error); status.classList.toggle('is-success', !error);
   };
   // Captura antes del manejador heredado de app.js (que abría mailto).
   if (submit) submit.disabled = false; // viene deshabilitado en el HTML hasta que exista este manejador

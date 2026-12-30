@@ -1,0 +1,27 @@
+<div class="dialog-backdrop" id="dialogBackdrop" aria-hidden="true"></div>
+<aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-label="Carrito de compras" aria-hidden="true">
+<div class="panel-header"><h2>Tu carrito</h2><button class="boton-cerrar" id="cartClose" type="button" data-icon="x" aria-label="Cerrar carrito"></button></div>
+<div class="cart-main-view" id="cartMain"><div class="cart-items" id="cartItems"></div>
+<div class="cart-footer"><div class="cart-total"><span>Subtotal</span><span id="cartTotal">$0</span></div>
+<p>Antes de pagar eliges retiro en tienda, Blue Express o despacho en la Región Metropolitana, y ves el total. Verifica la compatibilidad de las piezas.</p>
+<button class="button button-primary cart-pagar" id="checkoutStart" type="button">Continuar al pago</button>
+<a class="cart-seguir" href="tienda.html">Seguir mirando productos</a></div></div></aside>
+<dialog class="ficha sm-product-dialog" id="productDetail" aria-labelledby="productDetailTitle">
+<div class="ficha-foto"><button class="boton-cerrar" id="productDetailClose" type="button" data-icon="x" aria-label="Cerrar detalle de producto"></button><img id="productDetailPhoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Imagen del producto seleccionado" width="640" height="640"/><span class="celda-nota" id="productDetailNote" hidden></span></div>
+<div class="ficha-datos">
+<p class="ficha-categoria" id="productDetailCategory"></p>
+<h2 id="productDetailTitle">Detalle del producto</h2>
+<p class="ficha-codigo" id="productDetailCode"></p>
+<div class="ficha-estado" id="productDetailStatus" aria-live="polite"></div>
+<div class="ficha-vehiculo" id="productDetailVehicle"></div>
+<p class="ficha-descripcion" id="productDetailDescription"></p>
+<div class="ficha-paquete" id="productPackage" aria-live="polite" hidden></div>
+<ul class="ficha-entrega"><li><strong>Retiro en tienda</strong> gratis, previa coordinación</li><li><strong>Despacho en la RM</strong> por $3.990</li><li><strong>Blue Express</strong> según destino</li></ul>
+<div class="ficha-consultas"><button class="button button-outline" id="productDetailCompat" type="button">Consultar compatibilidad</button><a class="button button-outline" id="productDetailQuote" href="index.html#cotizar">Cotizar con mi patente</a></div>
+<div class="ficha-extras"><button id="productDetailFav" type="button" aria-pressed="false">Guardar en favoritos</button><button id="productDetailCompare" type="button" aria-pressed="false">Comparar</button><button id="productDetailShare" type="button">Compartir</button><a id="productDetailWhatsapp" href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer" data-wa-source="ficha">Preguntar por WhatsApp</a></div>
+<p class="ficha-aviso">La imagen puede ser referencial. Confirma compatibilidad y disponibilidad antes de pagar.</p>
+</div>
+<div class="ficha-compra"><strong id="productDetailPrice"></strong><div class="ficha-accion" id="productDetailAction"><button class="button button-primary" id="productDetailAdd" type="button">Agregar al carrito</button></div></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="floating-top" id="backTop" type="button" data-icon="up" aria-label="Volver arriba"></button>

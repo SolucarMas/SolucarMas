@@ -1,7 +1,7 @@
 /* SOLUCAR MÁS · Pago por tarjeta. Precios cargados desde Supabase y validados nuevamente en el servidor. */
 'use strict';
 (() => {
-  const CART_KEY='solucar-cart-v3', THEME_KEY='solucar-theme', PENDING_KEY='solucar-webpay-orden-pendiente';
+  const CART_KEY='solucar-cart-v3', PENDING_KEY='solucar-webpay-orden-pendiente';
   const $ = selector => document.querySelector(selector);
   const money = n => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
   const form=$('#paymentForm'), statusNode=$('#paymentStatus'), submit=form?.querySelector('button[type="submit"]');
@@ -26,7 +26,7 @@
     $('#discountValue').textContent='−'+money(discount);
     $('#feeLabel').textContent=!method()?'Entrega':method()==='retiro'?'Retiro en tienda':method()==='blue'?'Blue Express':'Despacho Solucar Más';
     $('#feeAmount').textContent=priced()?($('#collect').checked?'Por pagar':fee===0?'Gratis':money(fee)):$('#collectBox').hidden?(pendingKey?'Calculando…':'Por calcular'):'Por confirmar';
-    $('#finalTotal').textContent=priced()?money(subtotal()-discount+fee):'—';
+    $('#finalTotal').textContent=priced()?money(subtotal()-discount+fee):'Por calcular';$('#finalTotal').classList.toggle('por-calcular',!priced());
     submit.disabled=paying||!canPay();
   }
   function resetQuote(){
@@ -43,7 +43,7 @@
   function setWindow(open){
     today=open;
     $('#shipRM').disabled=false;
-    $('#rmHours').textContent=open?'Entrega hoy en la RM si pides antes de las 12:00':'Entrega mañana en la RM · Desde las 12:00';
+    $('#rmHours').textContent=open?'Entrega hoy en la RM si pides antes de las 12:00':'Desde las 12:00, entrega mañana en la RM';
   }
   function setTowns(){
     $('#comunasPago').replaceChildren(...towns().map(c=>new Option(c,c)));
@@ -92,7 +92,7 @@
         if(!response.ok||!data.ok||!Number.isInteger(data.fee)||data.fee<0){showNotice(data.error||'Tarifa no disponible.',true);return;}
         fee=data.fee;quotedKey=k;if(local)deliveryDate=data.window;
         if(p.method==='blue')$('#blueCost').textContent=money(fee);
-        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega '+(today?'hoy':'mañana')+' ('+deliveryDate+') en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' · '+(data.packages?.length>1?data.packages.length+' paquetes':'Talla '+data.size)+'. El envío está incluido en el total.';
+        $('#deliveryTerms').textContent=pickup?data.terms:local?'Entrega '+(today?'hoy':'mañana')+' ('+deliveryDate+') en tu domicilio.':(data.estimated?'Estimación con medidas referenciales':'Tarifa a domicilio')+' ('+(data.packages?.length>1?data.packages.length+' paquetes':'talla '+data.size)+'). El envío está incluido en el total.';
         if(p.method==='blue'&&data.packages?.length>1){
           const groups=new Map();
           for(const box of data.packages){
@@ -155,7 +155,19 @@
   function inform(message,kind=''){
     if(!statusNode)return;
     statusNode.textContent=message;
-    statusNode.style.color=kind==='error'?'#f25b70':kind==='success'?'#3bbe94':'';
+    statusNode.classList.toggle('is-error',kind==='error');statusNode.classList.toggle('is-success',kind==='success');
+  }
+  /* Evita que un código como «5W-30» o la cantidad queden cortados al final de la línea. */
+  const whole=text=>{const s=document.createElement('span');s.className='sin-corte';s.textContent=text;return s;};
+  const unbroken=name=>name.split(/(\s+)/).map(w=>/-/.test(w)&&/\d/.test(w)&&w.length<=17?whole(w):w);
+  /* Miniatura del producto: ayuda a reconocer lo que se está pagando. No interviene en precios ni en el pago. */
+  const LOCAL_PHOTOS=new Set(['filter-oil','filter-air','oil-5w30','oil-15w40','pads','bulb','wipers','coolant']);
+  function thumbnail(p){
+    const box=document.createElement('span');box.className='pay-foto';
+    const drawing=()=>{box.innerHTML=window.SMIconos?window.SMIconos.svg(p.category,40):''};
+    const src=/^[a-zA-Z0-9_./-]{1,240}$/.test(p.image||'')?config.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+p.image.split('/').map(encodeURIComponent).join('/'):LOCAL_PHOTOS.has(p.id)?'foto-'+p.id+'.webp':'';
+    if(!src){drawing();return box.firstChild?box:null;}
+    const img=document.createElement('img');img.alt='';img.width=64;img.height=64;img.src=src;img.addEventListener('error',drawing,{once:true});box.append(img);return box;
   }
   function refreshCart(){
     try{cart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{cart={}};
@@ -171,8 +183,8 @@
     const root=$('#paymentItems');root.replaceChildren();
     for(const p of lines){
       const row=document.createElement('div');row.className='pay-item';
-      row.style.cssText='display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)';
-      const label=document.createElement('span');label.textContent=`${p.name} × ${p.qty}`;
+      const picture=thumbnail(p);if(picture)row.append(picture);
+      const label=document.createElement('span');label.append(...unbroken(p.name),' ',whole('× '+p.qty));
       const amount=document.createElement('strong');amount.textContent=money(p.qty*p.price);
       row.append(label,amount);root.append(row);
     }
@@ -209,14 +221,14 @@
       if(ids.length>8)throw Object.assign(Error('El pedido admite hasta 8 productos distintos. Vuelve al carrito.'),{permanent:true});
       let rows=[];
       if(ids.length){
-        const url=config.url.replace(/\/$/,'')+'/rest/v1/store_products?select=id,name,price_clp,active&active=eq.true&id=in.('+ids.join(',')+')';
+        const url=config.url.replace(/\/$/,'')+'/rest/v1/store_products?select=id,name,category,price_clp,image_path,active&active=eq.true&id=in.('+ids.join(',')+')';
         const response=await fetch(url,{headers:{apikey:config.publishableKey},signal:ctrl.signal,cache:'no-store'});
         if(!response.ok)throw Error(`No se pudo obtener el catálogo (HTTP ${response.status}).`);
         rows=await response.json();if(!Array.isArray(rows))throw Error('Respuesta inesperada del catálogo.');
       }
       if(serial!==loadSerial)return;
       products=rows.filter(p=>/^[a-z0-9-]{3,50}$/.test(p.id)&&Number.isInteger(p.price_clp)&&p.price_clp>0)
-        .map(p=>({id:p.id,name:p.name,price:p.price_clp}));
+        .map(p=>({id:p.id,name:p.name,price:p.price_clp,category:p.category||'',image:p.image_path||''}));
       ready=true;loadState='ready';retryCount=0;
       let currentCart={};try{currentCart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{}
       missingProduct=Object.keys(currentCart||{}).some(id=>currentCart[id]>0&&!products.some(p=>p.id===id));
@@ -238,13 +250,6 @@
     if(prefix&&digits.startsWith(prefix)&&digits.length>prefix.length+6)digits=digits.slice(prefix.length);
     if(code==='+56'&&digits.startsWith('09'))digits=digits.slice(1);
     return (code+' '+digits).trim();
-  }
-  function configureNavigation(){
-    let theme;try{theme=localStorage.getItem(THEME_KEY)}catch{}
-    if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme;
-    $('#themeToggle')?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem(THEME_KEY,next)}catch{}});
-    $('#accountOpen')?.addEventListener('click',()=>location.href='cuenta.html');
-    $('#cartOpen')?.addEventListener('click',()=>location.href='tienda.html');
   }
   async function checkout(event){
     event.preventDefault();if(paying||!form.reportValidity())return;
@@ -284,10 +289,9 @@
       const hidden=document.createElement('input');hidden.type='hidden';hidden.name='token_ws';hidden.value=data.token;
       post.append(hidden);document.body.append(post);inform('Abriendo la plataforma segura de Transbank…');post.submit();
     }catch(err){inform((err.name==='AbortError'?'Tiempo de espera agotado; el estado del pago no pudo comprobarse.':err.message||'No se pudo conectar.')+' Si ya autorizaste un pago, consulta con la tienda antes de reintentarlo.','error')}
-    finally{clearTimeout(timeout);paying=false;submit.disabled=!canPay();submit.textContent='Pagar con Webpay →'}
+    finally{clearTimeout(timeout);paying=false;submit.disabled=!canPay();submit.textContent='Pagar con Webpay'}
   }
-  configureNavigation();
-  if(submit){submit.textContent='Pagar con Webpay →';submit.disabled=true}
+  if(submit){submit.textContent='Pagar con Webpay';submit.disabled=true}
   form?.addEventListener('submit',checkout);loadDelivery();
   refreshCart();loadProducts();showAccount().then(()=>{displayShipping();form.dispatchEvent(new Event("input"));});
 })();

@@ -13,7 +13,7 @@ const check = (name, cond, extra = '') => { results.push((cond ? 'PASS' : 'FAIL'
   await p.addInitScript(() => document.addEventListener('sm:track', e => window.__trk(e.detail)));
   await p.goto(base + '/index.html#asistente'); await p.waitForTimeout(700);
   const A = '#assistantApp';
-  await p.click(A + ' >> text=Continuar sin vehículo');
+  // Rediseño 2026-12-30: el vehículo ya no es un paso; se parte por el problema o la pieza.
   external.length = 0; // solo cuenta lo que ocurre al usar el asistente
   await p.fill('#asFree', 'Mi auto hace ruido al frenar, código 04465-0D090'); await p.click(A + ' >> text=Orientarme');
   let t = await p.textContent(A);
@@ -21,7 +21,7 @@ const check = (name, cond, extra = '') => { results.push((cond ? 'PASS' : 'FAIL'
   check('sugiere Frenos como orientación, no diagnóstico', /no es un diagnóstico/.test(t) && await p.isVisible(A + ' .sm3-as-result >> text=Frenos'));
   check('muestra advertencia de seguridad', await p.isVisible(A + ' .sm3-as-result .sm2-safety'));
   await p.click(A + ' .sm3-as-result >> text=Frenos');
-  check('pasa al paso 3 con el código precargado', /Paso 3 de 4/.test(await p.textContent(A)) && (await p.inputValue('#asCode')) === '04465-0D090');
+  check('pasa al paso 2 con el código precargado', /Paso 2 de 3/.test(await p.textContent(A)) && (await p.inputValue('#asCode')) === '04465-0D090');
   await p.click(A + ' >> text=Ver resultado'); t = await p.textContent(A);
   check('resumen incluye sistema, descripción y código', /Sistema: Frenos/.test(t) && /Descripción: Mi auto hace ruido al frenar/.test(t) && /Código: 04465-0D090/.test(t));
   check('categorías reales relacionadas', await p.isVisible(A + ' a[href*="categoria=Frenos"]'));
@@ -32,7 +32,7 @@ const check = (name, cond, extra = '') => { results.push((cond ? 'PASS' : 'FAIL'
   check('la analítica nunca recibe el texto escrito', !JSON.stringify(tracked).includes('ruido') && tracked.some(x => x.event === 'assistant_free_text'), JSON.stringify(tracked.filter(x => /assistant/.test(x.event))));
   check('no se contacta ningún servicio externo (sin IA externa)', external.length === 0, external.join(' '));
   // Texto sin relación
-  await p.click(A + ' >> text=Empezar de nuevo'); await p.click(A + ' >> text=Continuar sin vehículo');
+  await p.click(A + ' >> text=Empezar de nuevo');
   await p.fill('#asFree', 'hola'); await p.press('#asFree', 'Enter');
   check('texto sin relación: lo dice y no adivina', /No pudimos asociarlo a un sistema/.test(await p.textContent(A)));
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
