@@ -12,7 +12,7 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const out = resolve(root, process.argv[2] || '_site');
-const EXCLUDED_DIRS = new Set(['.git', '.github', 'docs', 'supabase', 'tests', 'scripts', 'herramientas', 'node_modules', '_site', 'css-extraido']);
+const EXCLUDED_DIRS = new Set(['.git', '.github', 'docs', 'supabase', 'tests', 'scripts', 'herramientas', 'node_modules', '_site', 'css-extraido', 'parciales']);
 const PUBLIC_EXT = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.xml', '.webmanifest', '.woff2']);
 const PUBLIC_NAMES = new Set(['CNAME', 'robots.txt', '.nojekyll']);
 // Plantillas de correo de Supabase Auth: se pegan en el panel de Supabase (Authentication → Emails), no son páginas

@@ -13,7 +13,22 @@
   const normalizeTown=s=>String(s||'').trim().toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const rm='Metropolitana de Santiago';
   const towns=()=>delivery?.regions?.[$('#orderRegion').value]||[];
-  const coveredTown=()=>towns().find(c=>normalizeTown(c)===normalizeTown($('#orderTown').value))||'';
+  const sameTown=(a,b)=>normalizeTown(a)===normalizeTown(b);
+  const coveredTown=()=>towns().find(c=>sameTown(c,$('#orderTown').value))||'';
+  /* La comuna indica la región. El autocompletado del navegador suele dejar otra región, o ninguna, y el envío quedaba
+     «Por calcular». La región se corrige sola salvo que la haya elegido el comprador: ahí se le ofrece el cambio. */
+  let regionPicked=false;
+  const completions=()=>{const n=normalizeTown($('#orderTown').value);return n?towns().filter(c=>normalizeTown(c).startsWith(n)):[];};
+  const regionOf=town=>{
+    const found=normalizeTown(town)?Object.entries(delivery?.regions||{}).filter(([,list])=>list.some(c=>sameTown(c,town))):[];
+    return found.length===1?found[0][0]:'';
+  };
+  const filledByBrowser=node=>{try{return node.matches(':autofill');}catch{return false;}};
+  function matchRegion(asked=false){
+    if(method()==='solucar_rm'||coveredTown()||(!asked&&(regionPicked||completions().length)))return;
+    const region=regionOf($('#orderTown').value);
+    if(region){$('#orderRegion').value=region;regionPicked=false;}
+  }
   const items=()=>lines.map(p=>({id:p.id,qty:p.qty,expectedPrice:p.price}));
   const params=()=>({method:method(),region:method()==='retiro'?'':$('#orderRegion').value,town:method()==='retiro'?'':coveredTown(),items:items()});
   const key=()=>JSON.stringify(params());
@@ -46,19 +61,40 @@
     $('#rmHours').textContent=open?'Entrega hoy en la RM si pides antes de las 12:00':'Desde las 12:00, entrega mañana en la RM';
   }
   function setTowns(){
-    $('#comunasPago').replaceChildren(...towns().map(c=>new Option(c,c)));
+    const list=$('#orderRegion').value?towns():Object.values(delivery?.regions||{}).flat().sort((a,b)=>a.localeCompare(b,'es-CL'));
+    $('#comunasPago').replaceChildren(...list.map(c=>new Option(c,c)));
+  }
+  function townProblem(){
+    const field=$('#orderTown'),typed=field.value.trim(),n=normalizeTown(typed);
+    if(!typed||!delivery||coveredTown())return null;
+    if(document.activeElement===field&&Object.values(delivery.regions).flat().some(c=>normalizeTown(c).startsWith(n)))return null; // aún está escribiendo
+    const near=completions();
+    if(near.length)return {text:'Escribe la comuna completa: '+near.slice(0,3).join(', ')+'.'};
+    const region=regionOf(typed);
+    if(region){
+      const name=delivery.regions[region].find(c=>sameTown(c,typed));
+      if(method()==='solucar_rm')return {text:'Este despacho es solo para la Región Metropolitana.',fix:'Enviar a '+name+' por Blue Express'};
+      return {text:name+' no es de la región elegida.',fix:'Cambiar a '+Array.from($('#orderRegion').options).find(o=>o.value===region)?.text};
+    }
+    if(delivery.known.some(c=>sameTown(c,typed)))return {text:'Por ahora no enviamos a esa comuna desde el sitio. Elige retiro en tienda o consúltanos por WhatsApp.'};
+    return {text:'No encontramos esa comuna. Elige una de la lista.'};
+  }
+  function showTownHelp(){
+    const problem=$('#addressFields').hidden?null:townProblem();
+    $('#townHelp').hidden=!problem;
+    $('#townHelp').textContent=problem?problem.text:'';
+    $('#townHelp').classList.toggle('outside',!!problem);
+    $('#townFix').hidden=!problem?.fix;
+    $('#townFix').textContent=problem?.fix||'';
   }
   function displayShipping(){
     const pickup=method()==='retiro'||!method(),local=method()==='solucar_rm';
     $('#addressFields').hidden=pickup;
     $('#addressFields').disabled=pickup;
     $('#orderRegion').disabled=local;
-    if(local)$('#orderRegion').value=rm;
+    if(local){$('#orderRegion').value=rm;regionPicked=false;}
     setTowns();
-    const outside=!pickup&&$('#orderTown').value.trim()&&!coveredTown();
-    $('#townHelp').hidden=!outside;
-    $('#townHelp').textContent=outside?'Elige una comuna de la región seleccionada.':'';
-    $('#townHelp').classList.toggle('outside',!!outside);
+    showTownHelp();
     const texts={loading:'Verificando disponibilidad…',paused:'La tienda tiene los pagos en línea desactivados.',error:'No se pudo verificar la entrega. Tu carrito sigue guardado.'};
     if(shippingState!=='open'){showNotice(texts[shippingState]||'',shippingState!=='loading');totals();return;}
     const p=params(), k=key();
@@ -68,7 +104,7 @@
     $('#shippingChat').href='https://wa.me/56922524480?text='+encodeURIComponent('Hola, quiero consultar '+(pickup?'el retiro de mi pedido':'el envío '+(p.method==='blue'?'por Blue Express ':'')+(p.town?'a '+p.town:''))+' para '+description);
     showNotice('');
     $('#deliveryTerms').textContent=!p.method?'Elige una opción de entrega.':pickup?'Retira tu pedido cuando confirmemos que está listo.':local?'Disponible solo para comunas de la Región Metropolitana.':'Selecciona región y comuna para calcular tu envío a domicilio.';
-    $('#shippingPayment').textContent=!p.method?'Elige cómo recibir tu pedido.':pickup?'Retiro sin costo.':'El envío se suma al total antes de pagar.';
+    $('#shippingPayment').textContent=!p.method?'Elige cómo recibir tu pedido.':pickup?'Retiro sin costo.':p.town?'El envío se suma al total antes de pagar.':'Elige tu comuna y verás el total con envío.';
     totals();
     if(!ready||!lines.length||missingProduct||!p.method||(!pickup&&(!p.region||!p.town)))return;
     const seq=quoteSeq;
@@ -116,14 +152,14 @@
       if(settings.error||!result.ok||!meta.regions||!d||typeof d.enabled!=='boolean')throw Error();
       if(!d.enabled){shippingState='paused';return;}
       const allowed=new Set(d.communes);
-      delivery={regions:Object.fromEntries(Object.entries(meta.regions).map(([r,list])=>[r,list.filter(c=>allowed.has(c)).sort((a,b)=>a.localeCompare(b,'es-CL'))]))};
+      delivery={known:Object.values(meta.regions).flat(),regions:Object.fromEntries(Object.entries(meta.regions).map(([r,list])=>[r,list.filter(c=>allowed.has(c)).sort((a,b)=>a.localeCompare(b,'es-CL'))]))};
       shippingState='open';
       $('#testMode').hidden=meta.modoPago!=='prueba';
       setWindow(meta.rmOpen===true);
       const next=meta.rmOpen?meta.msToCutoff:meta.msToMidnight;
       if(next>0)clock=setTimeout(()=>loadDelivery(),next+50);
     }catch{if(attempt===deliverySerial)shippingState='error';}
-    finally{clearTimeout(timeout);displayShipping();}
+    finally{clearTimeout(timeout);if(shippingState==='open')matchRegion();displayShipping();}
   }
   $('#collect').addEventListener('change',()=>{
     if($('#collectBox').hidden||$('#collect').dataset.quote!==key())return;
@@ -133,10 +169,20 @@
     $('#blueCost').textContent=checked?'Por pagar':'Por confirmar';
     totals();
   });
-  $('#shippingOptions').addEventListener('change',()=>{resetQuote();displayShipping();});
+  $('#shippingOptions').addEventListener('change',()=>{matchRegion();resetQuote();displayShipping();});
   $('#orderTown').addEventListener('input',displayShipping);
-  $('#orderTown').addEventListener('change',displayShipping);
-  $('#orderRegion').addEventListener('change',displayShipping);
+  $('#orderTown').addEventListener('change',()=>{matchRegion();displayShipping();});
+  $('#orderTown').addEventListener('blur',showTownHelp);
+  $('#orderRegion').addEventListener('change',()=>{
+    regionPicked=!filledByBrowser($('#orderRegion'))&&!!$('#orderRegion').value;
+    matchRegion();displayShipping();
+  });
+  $('#townFix').addEventListener('click',()=>{
+    const local=method()==='solucar_rm';
+    if(local)$('#shipBlue').checked=true;
+    matchRegion(true);displayShipping();
+    $(local?'#shipBlue':'#orderRegion').focus({preventScroll:true});
+  });
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&!paying&&shippingState==='open'){
       const local=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Santiago'}).format(new Date());
@@ -293,5 +339,5 @@
   }
   if(submit){submit.textContent='Pagar con Webpay';submit.disabled=true}
   form?.addEventListener('submit',checkout);loadDelivery();
-  refreshCart();loadProducts();showAccount().then(()=>{displayShipping();form.dispatchEvent(new Event("input"));});
+  refreshCart();loadProducts();showAccount().then(()=>{matchRegion();displayShipping();form.dispatchEvent(new Event("input"));});
 })();

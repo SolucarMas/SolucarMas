@@ -510,6 +510,7 @@ a.cab-accion{text-decoration:none}
 #extraDelivery summary,.discount-box summary{padding:6px 0;font-weight:600;cursor:pointer}
 #extraDelivery .pay-fields{margin-top:10px}
 #townHelp.outside{color:var(--error);font-weight:600}
+#townFix{justify-self:start;align-self:flex-start;text-align:left}
 .pago-resumen{position:sticky;top:106px;display:grid;gap:12px;padding:clamp(18px,2vw,28px);border-radius:var(--r3);background:var(--fondo-2)}
 .pago-resumen-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
 .pago-items{display:grid;max-height:290px;overflow:auto;scrollbar-width:thin}

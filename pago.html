@@ -15,10 +15,10 @@
   }
 })();</script>
 <link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
-<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="sitio.css?v=20261230b" rel="stylesheet"/>
 <link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
 <meta content="noindex,nofollow" name="robots"/>
-<script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230"></script><script defer src="pago.js?v=20261230"></script>
+<script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230"></script><script defer src="pago.js?v=20261230b"></script>
 </head>
 <body data-page="checkout">
 <!-- parcial:cabecera-simple -->
@@ -56,8 +56,8 @@
 <label class="pago-acepta" id="collectBox" hidden><input type="checkbox" id="collect"/><span>Ya confirmé el costo con Solucar Más y elijo envío por pagar. Pagaré el flete directamente a Blue Express al recibir.</span></label>
 <fieldset id="addressFields" hidden disabled><legend>Dirección de entrega</legend>
 <div class="pay-fields">
-<div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option value="Aysén">Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div>
-<div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div>
+<div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option value="Metropolitana de Santiago">Región Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option value="Aysén">Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div>
+<div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite" hidden></small><button type="button" class="enlace" id="townFix" hidden></button></div>
 <div class="field pay-wide"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div>
 <div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div>
 <div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div>

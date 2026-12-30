@@ -7,7 +7,7 @@ const base = 'http://127.0.0.1:8765';
 let FAILS = 0; const results = [];
 const check = (name, cond, extra = '') => { results.push((cond ? 'PASS' : 'FAIL') + ': ' + name + (extra ? ' — ' + extra : '')); if (!cond) FAILS++; };
 const SEO = ['repuestos.html', 'repuestos-frenos.html', 'repuestos-filtros-y-mantencion.html', 'repuestos-suspension-y-direccion.html', 'repuestos-iluminacion.html', 'repuestos-sistema-electrico.html', 'repuestos-motor.html', 'repuestos-embrague-y-transmision.html'];
-const PUBLIC = ['index.html', 'tienda.html', 'informacion-comercial.html', ...SEO];
+const PUBLIC = ['index.html', 'tienda.html', 'informacion-comercial.html', 'pago.html', 'cuenta.html', 'seguimiento.html', 'pago-resultado.html', 'cotizacion-recibida.html', ...SEO];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function ctxWith(b, opts = {}, onExternal) {

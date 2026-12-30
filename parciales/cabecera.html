@@ -1,0 +1,30 @@
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab" id="cabecera"><div class="scroll-meter" id="scrollMeter" aria-hidden="true"></div>
+<div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<form class="cab-busca" action="tienda.html" method="get" role="search" aria-label="Buscar repuestos" id="buscar">
+<label class="solo-lector" for="{{buscador}}">Buscar repuestos por nombre, categoría o código</label>
+<svg class="cab-lupa" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+<input id="{{buscador}}" name="q" type="search" autocomplete="off" maxlength="100" placeholder="¿Qué repuesto buscas?" enterkeyhint="search"/>
+<button class="cab-vehiculo" type="button" data-vehiculo-boton aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Agregar mi vehículo</span></button>
+<button class="cab-ir" type="submit">Buscar</button>
+</form>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" data-icon="moon" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"></button>
+<button class="cab-accion" id="favOpen" type="button" aria-label="Ver mis favoritos" title="Favoritos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z"/></svg><span class="cab-txt" aria-hidden="true">Favoritos</span> <span class="cart-badge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-cuenta" id="accountOpen" type="button" data-account-url="cuenta.html" aria-label="Iniciar sesión, crear cuenta o ver mi perfil" title="Iniciar sesión o crear cuenta"><span data-icon="user"></span><span class="cab-txt" aria-hidden="true">Cuenta</span></button>
+<button class="cab-accion" id="cartOpen" type="button" aria-label="Carrito de compras" title="Ver carrito"><span data-icon="cart"></span><span class="cab-txt" aria-hidden="true">Carrito</span> <span class="cart-badge" id="cartBadge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-menu" id="menuToggle" type="button" data-icon="menu" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú"></button>
+</div></div></header>
+<div class="menu-velo" id="menuVelo" aria-hidden="true"></div>
+<nav class="barra" id="mainNav" aria-label="Navegación principal"><div class="caja barra-fila">
+<div class="barra-cabeza"><strong>Menú</strong><button class="boton-cerrar" id="menuClose" type="button" data-icon="x" aria-label="Cerrar menú"></button></div>
+<button class="barra-categorias" id="catMenuBtn" type="button" aria-expanded="false" aria-controls="catMenu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Categorías<svg class="barra-flecha" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="cat-menu" id="catMenu" hidden><div class="cat-menu-lista" id="catMenuLista"><a href="tienda.html">Todo el catálogo</a><a href="repuestos.html">Repuestos por sistema</a></div></div>
+<a href="tienda.html"{{en:tienda}}>Catálogo</a>
+<a href="index.html#cotizar">Cotizar por patente</a>
+<a href="index.html#asistente">Ayuda para elegir</a>
+<a href="index.html#soluciones">Talleres y flotas</a>
+<a href="index.html#contacto">Contacto</a>
+<a class="barra-fono" href="tel:+56922524480">+56 9 2252 4480</a>
+</div></nav>

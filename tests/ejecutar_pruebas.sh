@@ -11,7 +11,7 @@ trap 'kill $SERVER 2>/dev/null' EXIT
 for i in $(seq 1 30); do curl -fs http://127.0.0.1:8765/index.html >/dev/null && break; sleep 0.3; done
 FALLOS=0
 node tests/unidad/asistente_reglas.test.js | tail -1 || FALLOS=$((FALLOS+1))
-for t in revision_20261206 fase1_sesion fase2_portada fase5_asistente fase6_seo_analitica; do
+for t in revision_20261206 fase1_sesion fase2_portada fase5_asistente fase6_seo_analitica rediseno_catalogo pago_entrega; do
   echo "== $t"
   if ! (cd tests/navegador && node "$t.js" > "/tmp/sm_$t.log" 2>&1); then FALLOS=$((FALLOS+1)); grep -E "FAIL|Error" "/tmp/sm_$t.log" | head -20; fi
   tail -1 "/tmp/sm_$t.log"

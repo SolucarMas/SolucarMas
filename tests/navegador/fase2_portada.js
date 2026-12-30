@@ -46,7 +46,8 @@ async function newCtx(b, { plateMode = 'found', catalog, viewport = { width: 128
     await p.goto(base + '/index.html');
     check('1 H1 «El repuesto que necesitas, sin complicaciones.»', /El repuesto que necesitas,\s*sin complicaciones\./.test(await p.textContent('h1')));
     check('1 botón principal «Encontrar mi repuesto»', (await p.textContent('#heroPlateForm button[type=submit]')).trim() === 'Encontrar mi repuesto');
-    check('1 la patente está antes que el buscador secundario', await p.evaluate(() => !!(document.querySelector('#heroPlate').compareDocumentPosition(document.querySelector('#heroSearch')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    // Rediseño 2026-12-30: el buscador dejó de ser un segundo formulario de la portada y vive en la cabecera, siempre visible.
+    check('1 un solo formulario en la portada (la patente) y el buscador siempre en la cabecera', await p.evaluate(() => document.querySelectorAll('.hero form').length === 1 && !!document.querySelector('.cab #siteSearch') && getComputedStyle(document.querySelector('.cab')).position === 'sticky'));
     // Patente inválida: no consulta y marca el campo
     await p.fill('#heroPlate', 'ab1'); await p.click('#heroPlateForm button[type=submit]'); await sleep(200);
     check('1 patente inválida no consulta y marca aria-invalid', log.plate.length === 0 && (await p.getAttribute('#heroPlate', 'aria-invalid')) === 'true');
@@ -54,7 +55,7 @@ async function newCtx(b, { plateMode = 'found', catalog, viewport = { width: 128
     await p.fill('#heroPlate', 'bb-bb 12'); check('1 normaliza la patente al escribir', (await p.inputValue('#heroPlate')) === 'BBBB12');
     await p.click('#heroPlateForm button[type=submit]'); await p.waitForSelector('#heroPlateResult .sm3-result-actions');
     const txt = await p.textContent('#heroPlateResult');
-    check('1 vehículo identificado se muestra', /Toyota Yaris/.test(txt) && /BBBB12/.test(txt), txt.slice(0, 120));
+    check('1 vehículo identificado se muestra', /Toyota Yaris/.test(txt) && /BBBB·?12/.test(txt), txt.slice(0, 120));
     check('1 aclara que los datos no confirman compatibilidad', /no confirman por sí solos la compatibilidad/.test(txt));
     check('1 ofrece «Ver repuestos para mi vehículo» → tienda.html?vehiculo=1', (await p.getAttribute('#heroPlateResult a.button', 'href')) === 'tienda.html?vehiculo=1');
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('solucar-vehiculo-v1') || 'null'));
@@ -90,8 +91,9 @@ async function newCtx(b, { plateMode = 'found', catalog, viewport = { width: 128
 
   /* 3. Tienda con ?vehiculo=1 y estados de compatibilidad */
   {
+    let conFicha = true; // con false, el servidor no tiene ficha registrada para ese vehículo
     const catalog = body => body.p_brand
-      ? [item('bat-45', 'Batería 45Ah'), item('bat-60', 'Batería 60Ah', { fit_status: 'incompatible' })]
+      ? !conFicha ? [] : [item('bat-45', 'Batería 45Ah'), item('bat-60', 'Batería 60Ah', { fit_status: 'incompatible' })]
       : [item('bat-45', 'Batería 45Ah')];
     const { ctx, log } = await newCtx(b, { catalog });
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push('tienda: ' + e.message));
@@ -109,10 +111,15 @@ async function newCtx(b, { plateMode = 'found', catalog, viewport = { width: 128
     await p.goto(base + '/tienda.html?vehiculo=1'); await sleep(900);
     const all2 = (await p.$$eval('.product-card, article', els => els.map(e => e.textContent))).join(' | ');
     check('3 estado «parcial»: falta el motor', /Coincidencia parcial: Toyota Yaris 2019/.test(all2) && /falta confirmar motor/.test(await p.getAttribute('[data-compat=parcial]', 'title') || ''), all2.slice(0, 160));
-    // Desconocida: vehículo guardado pero sin filtro activo
+    // Rediseño: con vehículo guardado y sin filtro, se muestran todos y se marcan los que tienen ficha.
+    await p.evaluate(() => localStorage.setItem('solucar-vehiculo-v1', JSON.stringify({ plate: 'BBBB12', brand: 'Toyota', model: 'Yaris', year: 2019, engine: '1.5' })));
+    await p.goto(base + '/tienda.html'); await sleep(900);
+    check('3 sin filtro activo, los compatibles según ficha quedan marcados en el catálogo completo', !(await p.isChecked('#fitOnly')) && /Compatible según ficha: Toyota Yaris 2019 motor 1\.5/.test((await p.$$eval('.product-card', els => els.map(e => e.textContent))).join(' | ')));
+    // Desconocida: el servidor no tiene ficha para ese vehículo
+    conFicha = false;
     await p.goto(base + '/tienda.html'); await sleep(900);
     const all3 = (await p.$$eval('.product-card, article', els => els.map(e => e.textContent))).join(' | ');
-    check('3 estado «desconocida» sin ficha que lo confirme', /Compatibilidad desconocida/.test(all3) && !/Compatible según ficha/.test(all3), all3.slice(0, 160));
+    check('3 estado «desconocida» sin ficha que lo confirme', /Por confirmar para tu Toyota Yaris/.test(all3) && !/Compatible según ficha/.test(all3), all3.slice(0, 160));
     await ctx.close();
   }
 
