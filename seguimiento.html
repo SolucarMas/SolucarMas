@@ -1,3 +1,50 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Seguimiento de pedido | Solucar Más</title><link rel="icon" href="favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Manrope:wght@700;800&amp;display=swap"><style>
-*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#112c46;font:16px/1.55 'DM Sans',system-ui,Arial,sans-serif}header{background:#0b2039;color:white;padding:10px 20px;border-bottom:3px solid #c8102e}header div,main{max-width:640px;margin:auto}header a{display:inline-block}header img{display:block;width:112px;height:auto}main{padding:28px 16px}article{background:white;border:1px solid #d6e4f2;border-radius:20px;padding:clamp(20px,5vw,34px);box-shadow:0 10px 28px #0b20390a}h1{font-family:Manrope,'DM Sans',sans-serif;font-size:clamp(24px,5vw,32px);line-height:1.15;letter-spacing:-.025em;margin:8px 0 10px}p{color:#45637e}.eyebrow{font-size:12px;letter-spacing:.12em;font-weight:700;color:#51708f}.order{background:#f3f7fc;padding:14px;border-radius:10px;overflow-wrap:anywhere}ol{padding:0;list-style:none;margin:24px 0}li{padding:14px 0;display:flex;align-items:center;gap:14px;border-bottom:1px solid #e9eff5;color:#758495}li span{border:2px solid #d5dee8;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}li.done{color:#08765b}li.done span,li.current span{border-color:#08765b;background:#08765b;color:white}li.current{color:#0b2039;font-weight:800}button,.btn{display:inline-flex;align-items:center;border:0;background:#c8102e;color:white;border-radius:12px;padding:13px 19px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}button:hover,.btn:hover{background:#a50d26}button:disabled{opacity:.6}.btn-ghost{background:#fff;color:#0b2039;border:1px solid #cddbea}.btn-ghost:hover{background:#f3f7fc}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}a{color:#164a78}:focus-visible{outline:3px solid #2f6fdf;outline-offset:2px}.demo{background:#fff0f3;color:#a61b3c;padding:12px;border-radius:9px;font-weight:700;font-size:13px}footer{margin:18px 0;text-align:center;font-size:13px;color:#51708f}[hidden]{display:none!important}
-</style><script src="supabase-config.js" defer></script><script defer src="sesion-privacidad.js?v=20261207"></script><script defer src="blue-express.js?v=20261217env3"></script><script src="seguimiento.js?v=20261217env3" defer></script></head><body><header><div><a href="index.html" aria-label="Inicio Solucar Más"><img src="logo-oscuro.png" alt="Solucar Más" width="132" height="80"></a></div></header><main><article><div class="eyebrow">SEGUIMIENTO DE PEDIDO</div><p class="demo" id="demo" hidden>SIMULACIÓN · SIN COBRO · NO DESPACHAR</p><h1 id="headline">Consultando tu pedido…</h1><p id="message" role="status" aria-live="polite">Estamos consultando el estado más reciente.</p><section id="details" hidden><div class="order"><small>Número de pedido</small><br><strong id="order"></strong></div><div id="blueTracking"></div><ol id="steps" aria-label="Estado de entrega"></ol><p id="date"></p></section><div class="actions"><button id="refresh" type="button">Actualizar estado</button><a class="btn btn-ghost" id="accountLink" href="cuenta.html" hidden>Ver mis pedidos en Mi cuenta</a></div><p>¿Necesitas ayuda? <a href="mailto:contacto@solucarmas.cl">Contáctanos</a>.</p></article><footer>Solucar Más · Enlace privado de seguimiento. No lo compartas.</footer></main></body></html>
+<!DOCTYPE html>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Seguimiento de pedido | Solucar Más</title>
+<meta content="Estado de tu pedido en Solucar Más." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
+<script id="solucar-device-theme">(function(){
+  const key='solucar-theme';
+  const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function saved(){try{const x=localStorage.getItem(key);return x==='dark'||x==='light'?x:null}catch(e){return null}}
+  function apply(){document.documentElement.dataset.theme=saved()||(preference&&preference.matches?'dark':'light');}
+  apply();
+  if(preference){const change=()=>{if(!saved())apply()};
+    if(preference.addEventListener)preference.addEventListener('change',change);
+    else if(preference.addListener)preference.addListener(change);
+  }
+})();</script>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
+<script src="supabase-config.js" defer></script><script defer src="sesion-privacidad.js?v=20261207"></script><script defer src="blue-express.js?v=20261217env3"></script><script src="seguimiento.js?v=20261230" defer></script>
+</head>
+<body data-page="seguimiento">
+<!-- parcial:cabecera-simple -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab cab-simple" id="cabecera"><div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<nav class="cab-enlaces" aria-label="Navegación principal"><a href="tienda.html">Catálogo</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#contacto">Contacto</a><a href="tel:+56922524480">+56 9 2252 4480</a></nav>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"><svg class="tema-luna" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg><svg class="tema-sol" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<a class="cab-accion" id="accountOpen" href="cuenta.html" aria-label="Mi cuenta: iniciar sesión, crear cuenta o ver mis pedidos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="cab-txt" aria-hidden="true">Cuenta</span></a>
+</div></div></header>
+<!-- /parcial:cabecera-simple -->
+<main id="main" class="recibo"><article class="recibo-hoja">
+<p class="pay-alert" id="demo" hidden>Simulación: sin cobro, no despachar.</p>
+<h1 id="headline">Consultando tu pedido…</h1>
+<p class="recibo-mensaje" id="message" role="status" aria-live="polite">Estamos consultando el estado más reciente.</p>
+<section id="details" hidden>
+<p class="recibo-referencia"><span>Número de pedido:</span> <strong id="order"></strong></p>
+<div class="recibo-envio" id="blueTracking"></div>
+<div class="avance"><ol id="steps" aria-label="Estado de entrega"></ol></div>
+<p class="pay-help" id="date"></p></section>
+<div class="sm2-actions"><button class="button button-primary" id="refresh" type="button">Actualizar estado</button><a class="button button-outline" id="accountLink" href="cuenta.html" hidden>Ver mis pedidos en Mi cuenta</a></div>
+<p class="pay-help">¿Necesitas ayuda? <a href="mailto:contacto@solucarmas.cl">Contáctanos</a>. Este enlace de seguimiento es privado: no lo compartas.</p>
+</article></main>
+<!-- parcial:pie-simple -->
+<footer class="pie-simple"><div class="caja"><span>© <span id="year">2026</span> Solucar Más</span><nav aria-label="Información"><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></nav></div></footer>
+<!-- /parcial:pie-simple -->
+<script defer src="basico.js?v=20261230"></script>
+</body></html>

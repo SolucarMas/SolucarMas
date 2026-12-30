@@ -1,49 +1,8 @@
 <!DOCTYPE html>
-
-<html data-theme="light" lang="es">
-<head>
-<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<meta content="Tu cuenta SOLUCAR MÁS: verifica tu correo, administra tus datos, vehículos y consulta tus pedidos." name="description"/>
-<meta content="#c81736" name="theme-color"/><title>Mi cuenta | SOLUCAR MÁS</title>
-
-<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="cuenta.css?v=solucar-system-theme-v11" rel="stylesheet"/>
-<!-- SOLUCAR MÁS: diseño corporativo V9; estilos incorporados para evitar caché CSS antigua -->
-<style id="solucar-brand-v9">
-:root{color-scheme:light;--bg:#fffafb;--card:#fff;--ink:#10213b;--muted:#62768e;--line:#efdee2;--blue:#d41d39;--hover:#e72a45;--soft:#ffedf0;--shell:#fff;--subtle:#fff7f8;--shadow:0 20px 60px #142f5914;--faint:#f1dfe3}html[data-theme=dark]{color-scheme:dark;--bg:#130f18;--card:#241b29;--ink:#f2f7ff;--muted:#b2c4d8;--line:#4a3340;--blue:#ff7b8f;--hover:#ff9aaa;--soft:#432633;--shell:#1c1621;--subtle:#30212f;--shadow:0 22px 65px #0004;--faint:#263c54}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.6 'DM Sans',sans-serif;transition:background .25s,color .25s}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.045em;line-height:1.12}h1{font-weight:800;font-size:clamp(2.55rem,4.8vw,4.6rem)}h2{font-size:clamp(1.5rem,2vw,2.25rem)}h3{font-size:1.15rem}.auth-container{width:min(1180px,calc(100% - 44px));margin-inline:auto}.auth-header{background:var(--shell);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}.auth-nav{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:20px}.auth-brand{display:flex;align-items:center;gap:8px}.auth-brand img{height:72px;width:80px;object-fit:contain;flex-shrink:0}.logo-dark{display:none}html[data-theme=dark] .logo-light{display:none}html[data-theme=dark] .logo-dark{display:block}.brand-words{display:grid;line-height:1.2;font-size:16px;color:var(--ink);letter-spacing:-.025em}.brand-words em{color:#e52a35;font-style:normal}.brand-words small{font-size:8px;letter-spacing:.14em;color:var(--muted)}.auth-nav nav{display:flex;align-items:center;gap:22px;font-size:.88rem;font-weight:800}.auth-nav nav a:hover{color:var(--blue)}.theme-button{border:1px solid var(--line);border-radius:50%;height:38px;width:38px;background:var(--subtle);color:var(--ink)}.auth-scene{padding:78px 0 100px;min-height:calc(100vh - 158px);display:flex;align-items:center}.auth-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);gap:10%;align-items:center}.auth-eyebrow,.section-kicker{display:block;color:var(--blue);font-size:.75rem;letter-spacing:.15em;font-weight:800;margin-bottom:24px}.auth-story h1{max-width:700px}.auth-story h1 span{color:var(--blue)}.auth-story>p{color:var(--muted);font-size:1.08rem;line-height:1.9;max-width:600px;margin-top:30px}.auth-points{display:grid;gap:16px;color:var(--ink);font-weight:750;margin:30px 0 35px}.auth-points b{color:var(--blue);margin-right:7px}.brand-feature{padding:23px 27px;border-radius:20px;border:1px solid #ad2943;background:linear-gradient(125deg,#0e2340,#761e32);color:white;box-shadow:var(--shadow);display:grid;gap:5px;max-width:520px}.brand-feature span{color:#ffbcc4;font-size:11px;letter-spacing:.12em;font-weight:800}.brand-feature strong{font-size:1.17rem}.brand-feature small{color:#c7ddf3;font-size:12px}.auth-login-card{padding:38px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}.auth-tabs{padding:5px;border-radius:15px;background:var(--soft);display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:34px}.auth-tabs button{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:14px 5px;font-weight:800}.auth-tabs .selected{background:var(--card);color:var(--blue);box-shadow:0 3px 14px #0018}.auth-login-card h2{font-size:1.65rem;margin-bottom:10px}.form-intro,.muted{color:var(--muted);font-size:.91rem}.form-intro{margin-bottom:22px}.field{margin-bottom:17px}.field label{font-size:.84rem;font-weight:800;display:block;margin-bottom:8px}.field input{width:100%;background:var(--subtle);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:14px 15px;outline:none}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #d62b4729}.field input[readonly]{opacity:.75;cursor:default}.btn{border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;padding:14px 20px;min-height:49px}.btn-primary{background:linear-gradient(100deg,#b9102c,#ed3552);color:#fff;box-shadow:0 12px 25px #b8173522}.btn-primary:hover{filter:brightness(1.07)}.auth-login-card .btn{width:100%;margin-top:10px}.tools{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}.text-button{border:0;background:none;color:var(--blue);font-weight:800;padding:6px 0}.text-button:hover{text-decoration:underline}.feedback{font-size:.86rem;line-height:1.6;min-height:1.2em;color:#168c60;margin:16px 0 0;white-space:pre-wrap}.feedback.error{color:#d84c53}.auth-notice{background:#fff0ce;border:1px solid #ecc87e;border-radius:12px;padding:15px;color:#734b0f;margin-bottom:20px;font-size:.87rem}.auth-notice p{margin:7px 0 0}.auth-security{margin-top:22px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:17px}.auth-footer{border-top:1px solid var(--line);background:var(--shell);font-size:.8rem;color:var(--muted)}.auth-footer .auth-container{display:flex;gap:20px;justify-content:space-between;align-items:center;min-height:70px}.auth-footer a:hover{color:var(--blue)}
-.account-scene{padding:55px 0 100px;min-height:80vh}.dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:35px}.dashboard-heading h1{font-size:clamp(2.1rem,4vw,3.2rem);margin:0 0 8px}.dashboard-heading h1 span:first-child{color:var(--blue)}.greeting-dot{color:#eb2437}.dashboard-heading p{color:var(--muted);margin:0}.verified-label{padding:8px 15px;border:1px solid #92debc;color:#168556;background:#e7fff3;font-size:.81rem;font-weight:800;border-radius:30px;white-space:nowrap}html[data-theme=dark] .verified-label{background:#143a30;color:#95edba;border-color:#266950}.dashboard-grid{display:grid;grid-template-columns:235px minmax(0,1fr);gap:24px;align-items:start}.dashboard-menu{background:#0e223d;color:white;border-radius:19px;padding:18px;position:sticky;top:111px}.mini-profile{display:flex;gap:11px;align-items:center;border-bottom:1px solid #ffffff24;padding:12px 5px 22px;margin-bottom:13px}.avatar{width:43px;height:43px;display:grid;place-items:center;background:#b51a35;color:white;font-weight:900;border-radius:50%;flex-shrink:0}.mini-profile strong{display:block;font-size:.86rem}.mini-profile small{display:block;color:#a6b9d1;font-size:.67rem;overflow-wrap:anywhere}.dashboard-menu nav{display:grid;gap:4px}.dashboard-menu nav button,.signout{border:0;color:#c7d8ec;background:transparent;display:flex;gap:13px;width:100%;align-items:center;padding:12px;border-radius:10px;text-align:left;font-size:.87rem;font-weight:800}.dashboard-menu nav button.active,.dashboard-menu nav button:hover{background:#a91a36;color:#fff}.dashboard-menu nav button span{font-size:1.1rem}.signout{border-top:1px solid #ffffff24;border-radius:0;margin-top:20px;padding-top:20px;color:#d7e7f8}.dash-content{min-width:0}.dashboard-notice:empty{display:none}.dash-section-title{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:21px}.dash-section-title .section-kicker{margin-bottom:9px}.dash-section-title h2{margin:0}.mini-link{font-size:.84rem;font-weight:800;color:var(--blue);white-space:nowrap}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.stat-card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:19px;display:flex;flex-direction:column;min-height:170px}.stat-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--soft);color:var(--blue);font-size:1.2rem;margin-bottom:9px}.stat-label{font-size:.78rem;color:var(--muted)}.stat-card strong{font-size:1.6rem;line-height:1.4}.stat-card strong.status-verified{font-size:1.1rem;color:#24a572;margin:8px 0}.stat-card button{border:0;background:transparent;color:var(--blue);font-weight:800;text-align:left;font-size:.77rem;padding:0;margin-top:auto}.overview-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:18px}.box-card{padding:26px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:16px}.box-card h3{margin-bottom:14px}.box-card .btn{margin-top:12px}.colored-card{background:linear-gradient(135deg,#0e2745,#8f2539);color:#fff;border-color:#b91d39}.colored-card .section-kicker{color:#ffa0ad}.colored-card p{color:#d4e3f5}.empty-state{background:var(--subtle);border:1px dashed var(--line);border-radius:14px;padding:27px;text-align:center;color:var(--muted);font-size:.9rem}.fineprint{font-size:.78rem;color:var(--muted);margin-top:5px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.order-list,.vehicle-list{display:grid;gap:12px;margin-top:22px}.order-row,.vehicle-row{display:flex;gap:15px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:17px 20px}.order-row strong,.vehicle-row strong{display:block}.order-row small,.vehicle-row small{display:block;color:var(--muted);font-size:.81rem}.order-row .right,.vehicle-row .right{text-align:right}.order-row em{font-style:normal;font-size:.74rem;background:var(--soft);color:var(--blue);padding:4px 8px;border-radius:20px}.vehicle-row button{color:#dd4e59;border:1px solid var(--line);border-radius:8px;background:var(--subtle);padding:7px 10px;margin-top:4px}.panel-view[hidden],#guestView[hidden],#dashboardView[hidden],#authForm[hidden],#resetForm[hidden],.field[hidden],#authSetup[hidden]{display:none!important}
-@media(max-width:1000px){.auth-layout{gap:5%}.stat-grid{gap:9px}.stat-card{padding:14px}.overview-grid{grid-template-columns:1fr}}@media(max-width:760px){.auth-layout,.dashboard-grid{grid-template-columns:1fr}.auth-scene{padding:40px 0 55px}.auth-story h1{font-size:2.6rem}.auth-login-card{padding:26px}.dashboard-heading{align-items:start}.dashboard-menu{position:static}.dashboard-menu nav{grid-template-columns:repeat(2,1fr)}.dashboard-menu nav button{justify-content:center}.stat-grid{grid-template-columns:1fr 1fr}.auth-nav nav{gap:12px}.auth-nav nav a:nth-child(2){display:none}.brand-words{display:none}.auth-brand img{height:65px;width:65px}}@media(max-width:480px){.auth-container{width:min(100% - 28px,1180px)}.auth-nav nav a{font-size:.76rem}.auth-nav nav a:nth-child(3){display:none}.stat-grid,.form-grid{grid-template-columns:1fr}.dashboard-heading{flex-wrap:wrap}.dashboard-heading h1{font-size:2rem}.auth-story h1{font-size:2.35rem}.auth-login-card{padding:21px}.dashboard-menu nav button{font-size:.79rem}.auth-footer .auth-container{flex-direction:column;gap:2px;padding:15px}}
-
-
-[hidden]{display:none!important}
-/* Logotipo original optimizado para ambos temas: sin textos duplicados */
-.auth-header .auth-nav{min-height:103px}
-.auth-header .auth-brand img.logo-light,.auth-header .auth-brand img.logo-dark{width:178px;height:auto;max-width:100%;object-fit:contain}
-.auth-header .brand-words{display:none!important}
-.auth-header .auth-brand{line-height:0}
-.auth-header .theme-button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media(max-width:760px){.auth-header .auth-brand img.logo-light,.auth-header .auth-brand img.logo-dark{width:140px;height:auto}.auth-header .auth-nav{min-height:88px}}
-@media(max-width:480px){.auth-header .auth-brand img.logo-light,.auth-header .auth-brand img.logo-dark{width:114px;height:auto}.auth-header .auth-nav{gap:8px}.auth-header .auth-nav nav{gap:10px}}
-
-/* Identidad V8: cuenta en rojo y blanco */
-:root{--blue:#cf1735;--hover:#ea3753}html[data-theme=dark]{--blue:#ff7288;--hover:#ff92a1}
-.btn-primary{background:linear-gradient(105deg,#b9102b,#e63350);box-shadow:0 10px 24px rgba(181,17,45,.18)}
-.brand-feature{background:linear-gradient(125deg,#2a1224,#6d1b32);border-color:#a63d55}
-.brand-feature span{color:#ffc5cf}
-.auth-tabs .selected{color:var(--blue)}
-
-
-/* V9 — Refuerzo blanco / rojo */
-:root{--blue:#d01b3b;--hover:#ed3956;--soft:#fff0f3;--faint:#ffe4e9}
-html[data-theme="dark"]{--blue:#ff7d93;--hover:#ffa0af;--soft:#3b2434;--faint:#432938}
-.btn-primary{background:linear-gradient(110deg,#b81030,#ed3654)!important;color:#fff!important}
-.auth-eyebrow,.section-kicker{color:var(--blue)!important}
-.auth-tabs .selected{color:var(--blue)!important}
-.field input:focus{border-color:var(--blue)!important;box-shadow:0 0 0 3px #de35522a!important}
-
-</style>
-<meta content="v9-rojo-blanco" name="solucar-version"/>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Mi cuenta | Solucar Más</title>
+<meta content="Tu cuenta Solucar Más: verifica tu correo, administra tus datos y vehículos y consulta tus pedidos." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
 <script id="solucar-device-theme">(function(){
   const key='solucar-theme';
   const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -55,112 +14,135 @@ html[data-theme="dark"]{--blue:#ff7d93;--hover:#ffa0af;--soft:#3b2434;--faint:#4
     else if(preference.addListener)preference.addListener(change);
   }
 })();</script>
-<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script>
-<script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script defer src="blue-express.js?v=20261217env3"></script><script defer="" src="cuenta.js?v=20261217bx2"></script>
-<!-- SOLUCAR MÁS V10: nuevo tema industrial, con colores fuertes y sin pasteles -->
-<style id="solucar-system-theme-v11">
-
-/* SOLUCAR MÁS V10 — zona de clientes sin tonos rosa pastel */
-:root{
- --bg:#f1f3f6;--card:#fff;--ink:#121d2b;--muted:#576676;
- --line:#ced5df;--blue:#c8102e;--hover:#a50926;--soft:#e8ecf1;
- --shell:#fff;--subtle:#f4f6f8;--faint:#dce2e9;--shadow:0 15px 38px #0d1c2a17;
-}
-html[data-theme="dark"]{
- --bg:#0b121b;--card:#17212e;--ink:#f5f6f8;--muted:#aebcce;
- --line:#344658;--blue:#ff4055;--hover:#ee2941;--soft:#263443;
- --shell:#111b27;--subtle:#202e3d;--faint:#344556;--shadow:0 22px 45px #0006;
-}
-.auth-header{border-bottom:3px solid #c8102e!important}
-.auth-scene{background:var(--bg)!important}
-.auth-login-card,.account-card,.dashboard-card,.panel-card{border-radius:12px!important}
-.auth-tabs{border-radius:9px!important}
-.auth-tabs button{border-radius:7px!important}
-.auth-tabs .selected{background:#c8102e!important;color:white!important;box-shadow:0 4px 12px #9c162935!important}
-.btn,.btn-primary{border-radius:8px!important}
-.btn-primary{background:#c8102e!important;color:#fff!important;box-shadow:0 9px 20px #a50b2940!important}
-.btn-primary:hover{background:#a50b24!important}
-.brand-feature{background:linear-gradient(125deg,#091522,#1c2b3c)!important;border-color:#485b6d!important;border-radius:12px!important;border-left:4px solid #d31530!important}
-.brand-feature span{color:#ff4d63!important}
-.dashboard-menu{background:#0e1b2a!important;border-radius:11px!important;border-top:3px solid #c8102e}
-.field input{border-radius:8px!important}
-.field input:focus{border-color:#c8102e!important;box-shadow:0 0 0 3px #c8102e26!important}
-.auth-eyebrow,.section-kicker{color:var(--blue)!important}
-:focus-visible{outline:3px solid #c8102e!important;outline-offset:2px}
-
-</style>
-<meta content="v10-industrial" name="solucar-version"/>
-<link href="tema-v15.css?v=15.1" rel="stylesheet"/><link href="solucar-consistente.css?v=20261105-2" rel="stylesheet"/><link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/><link href="mejoras-20261105.css?v=contraste-20261130-v2" rel="stylesheet"/><meta content="noindex,nofollow" name="robots"/><style id="sm-contraste-final-v2">
-/* Contraste de controles generados por solucar-ui.js */
-html[data-theme="dark"] body .sm-phone-field select,
-html[data-theme="dark"] body .sm-phone-field select:focus,
-html[data-theme="dark"] body .sm-phone-field select option,
-html[data-theme="dark"] body .sm-phone-field select optgroup {
- background: #1e2b3a !important; color: #f2f6fc !important;
- -webkit-text-fill-color: #f2f6fc !important; border-color: #52657b !important;
- color-scheme: dark; opacity: 1;
-}
-html[data-theme="dark"] body .sm-password-wrap .sm-password-toggle {
- background: #283b50 !important; color: #f2f6fc !important;
- -webkit-text-fill-color: #f2f6fc !important; border-color: #52657b !important;
-}
-html[data-theme="dark"] body .sm-phone-field input::placeholder {
- color: #aebed0 !important; -webkit-text-fill-color: #aebed0 !important; opacity:1;
-}
-</style><link href="solucar-ui.css?v=menu-compartido-1" rel="stylesheet"/><link href="pulido-v3.css?v=20261208" rel="stylesheet"/></head>
-<body>
-<header class="auth-header sm-site-header"><div class="auth-container header-inner">
-<a aria-label="SOLUCAR MÁS - Inicio" class="auth-brand brand" href="index.html"><img alt="SOLUCAR MÁS" class="logo-light" decoding="async" src="logo-claro.png"/><img alt="" class="logo-dark" decoding="async" src="logo-oscuro.png"/></a>
-<nav aria-label="Navegación principal" class="main-nav" id="mainNav"><a href="index.html">Inicio</a><a href="index.html#cotizar">Cotizar</a><a href="tienda.html">Tienda</a><a href="index.html#soluciones">Talleres y flotas</a><a href="index.html#contacto">Contactos</a></nav><div class="header-actions"><button aria-label="Cambiar entre modo claro y oscuro" class="theme-button" id="themeSwitch" title="Cambiar modo claro u oscuro" type="button"><svg aria-hidden="true" class="theme-sun" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.93 4.93l1.42 1.42"></path><path d="M17.65 17.65l1.42 1.42"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M4.93 19.07l1.42-1.42"></path><path d="M17.65 6.35l1.42-1.42"></path></svg><svg aria-hidden="true" class="theme-moon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"></path></svg></button><button aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú" class="icon-button nav-toggle" id="menuToggle" type="button"><svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24" width="21"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>
-</div></header>
-<main>
-<section class="auth-scene" id="guestView">
-<div class="auth-container auth-layout">
-<div class="auth-story">
-<span class="auth-eyebrow">◉ ZONA DE CLIENTES</span>
-<h1>Tus soluciones, <span>en un solo lugar.</span></h1>
-<p>Tu cuenta para mantener tus datos al día y consultar tus pedidos. Una experiencia más simple para ti y tus vehículos.</p>
-<div class="auth-points"><span><b>✓</b> Correo verificado</span><span><b>✓</b> Datos y vehículos organizados</span><span><b>✓</b> Pedidos asociados a tu cuenta</span></div>
-<div class="brand-feature"><span>PARA SEGUIR AVANZANDO</span><strong>Tu operación es nuestra prioridad.</strong><small>Camiones · Transporte · Flotas</small></div>
-</div>
-<div class="auth-login-card">
-<div class="auth-notice" hidden="" id="authSetup"><strong>No pudimos activar el acceso.</strong><p>Intenta nuevamente en unos minutos. Si el problema sigue, escríbenos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>.</p></div>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<meta content="noindex,nofollow" name="robots"/>
+</head>
+<body data-page="cuenta">
+<!-- parcial:cabecera -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab" id="cabecera"><div class="scroll-meter" id="scrollMeter" aria-hidden="true"></div>
+<div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<form class="cab-busca" action="tienda.html" method="get" role="search" aria-label="Buscar repuestos" id="buscar">
+<label class="solo-lector" for="siteSearch">Buscar repuestos por nombre, categoría o código</label>
+<svg class="cab-lupa" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+<input id="siteSearch" name="q" type="search" autocomplete="off" maxlength="100" placeholder="¿Qué repuesto buscas?" enterkeyhint="search"/>
+<button class="cab-vehiculo" type="button" data-vehiculo-boton aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Agregar mi vehículo</span></button>
+<button class="cab-ir" type="submit">Buscar</button>
+</form>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" data-icon="moon" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"></button>
+<button class="cab-accion" id="favOpen" type="button" aria-label="Ver mis favoritos" title="Favoritos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z"/></svg><span class="cab-txt" aria-hidden="true">Favoritos</span> <span class="cart-badge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-cuenta" id="accountOpen" type="button" data-account-url="cuenta.html" aria-label="Iniciar sesión, crear cuenta o ver mi perfil" title="Iniciar sesión o crear cuenta"><span data-icon="user"></span><span class="cab-txt" aria-hidden="true">Cuenta</span></button>
+<button class="cab-accion" id="cartOpen" type="button" aria-label="Carrito de compras" title="Ver carrito"><span data-icon="cart"></span><span class="cab-txt" aria-hidden="true">Carrito</span> <span class="cart-badge" id="cartBadge" data-count="0" aria-hidden="true">0</span></button>
+<button class="cab-accion cab-menu" id="menuToggle" type="button" data-icon="menu" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú"></button>
+</div></div></header>
+<div class="menu-velo" id="menuVelo" aria-hidden="true"></div>
+<nav class="barra" id="mainNav" aria-label="Navegación principal"><div class="caja barra-fila">
+<div class="barra-cabeza"><strong>Menú</strong><button class="boton-cerrar" id="menuClose" type="button" data-icon="x" aria-label="Cerrar menú"></button></div>
+<button class="barra-categorias" id="catMenuBtn" type="button" aria-expanded="false" aria-controls="catMenu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Categorías<svg class="barra-flecha" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="cat-menu" id="catMenu" hidden><div class="cat-menu-lista" id="catMenuLista"><a href="tienda.html">Todo el catálogo</a><a href="repuestos.html">Repuestos por sistema</a></div></div>
+<a href="tienda.html">Catálogo</a>
+<a href="index.html#cotizar">Cotizar por patente</a>
+<a href="index.html#asistente">Ayuda para elegir</a>
+<a href="index.html#soluciones">Talleres y flotas</a>
+<a href="index.html#contacto">Contacto</a>
+<a class="barra-fono" href="tel:+56922524480">+56 9 2252 4480</a>
+</div></nav>
+<!-- /parcial:cabecera -->
+<main id="main">
+<section class="acceso" id="guestView"><div class="caja acceso-fila">
+<div class="acceso-texto"><h1>Tu cuenta en Solucar Más</h1>
+<ul class="acceso-lista">
+<li><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3zM4 7.3l8 4.4 8-4.4M12 11.7V21"/></svg><p><strong>Tus compras</strong>Revisa el estado y el seguimiento de cada pedido.</p></li>
+<li><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><p><strong>Tus vehículos</strong>Guárdalos una vez y mira sus repuestos sin volver a escribirlos.</p></li>
+<li><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><p><strong>Tus datos</strong>Compra y cotiza más rápido la próxima vez.</p></li>
+</ul>
+<p class="acceso-invitado">No necesitas una cuenta para comprar. <a href="tienda.html">Ir al catálogo</a></p></div>
+<div class="acceso-tarjeta">
+<div class="pay-alert" hidden id="authSetup"><strong>No pudimos activar el acceso.</strong><p>Intenta nuevamente en unos minutos. Si el problema sigue, escríbenos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>.</p></div>
 <div aria-label="Acceso a cuenta" class="auth-tabs" role="tablist"><button aria-selected="true" class="selected" data-mode="login" role="tab" type="button">Iniciar sesión</button><button aria-selected="false" data-mode="signup" role="tab" type="button">Crear cuenta</button></div>
 <form autocomplete="on" id="authForm" method="post" action="#" data-sm-js-form>
-<h2 id="formTitle">Bienvenido de nuevo</h2><p class="form-intro" id="formInfo">Ingresa tus datos para continuar.</p>
-<div class="field" hidden="" id="nameField"><label for="authName">Nombre y apellido</label><input autocomplete="name" id="authName" maxlength="120" placeholder="Tu nombre"/></div>
-<div class="field"><label for="authEmail">Correo electrónico</label><input autocomplete="email" id="authEmail" placeholder="nombre@correo.cl" required="" type="email"/></div>
-<div class="field"><label for="authPassword">Contraseña</label><input autocomplete="current-password" id="authPassword" minlength="8" placeholder="Mínimo 8 caracteres" required="" type="password"/></div>
-<div class="field" hidden="" id="repeatField"><label for="authRepeat">Repite la contraseña</label><input autocomplete="new-password" id="authRepeat" minlength="8" placeholder="Confirma tu contraseña" type="password"/></div>
-<button class="btn btn-primary" id="authSubmit" type="submit" disabled data-sm-js-enable>Iniciar sesión</button>
-<div class="tools"><button class="text-button" id="forgotButton" type="button">¿Olvidaste tu contraseña?</button><button class="text-button" id="resendButton" type="button">Reenviar verificación</button></div>
+<h2 id="formTitle">Bienvenido de nuevo</h2><p class="muted" id="formInfo">Ingresa tus datos para continuar.</p>
+<div class="field" hidden id="nameField"><label for="authName">Nombre y apellido</label><input autocomplete="name" id="authName" maxlength="120" placeholder="Tu nombre"/></div>
+<div class="field"><label for="authEmail">Correo electrónico</label><input autocomplete="email" id="authEmail" placeholder="nombre@correo.cl" required type="email"/></div>
+<div class="field"><label for="authPassword">Contraseña</label><input autocomplete="current-password" id="authPassword" minlength="8" placeholder="Mínimo 8 caracteres" required type="password"/></div>
+<div class="field" hidden id="repeatField"><label for="authRepeat">Repite la contraseña</label><input autocomplete="new-password" id="authRepeat" minlength="8" placeholder="Confirma tu contraseña" type="password"/></div>
+<button class="button button-primary" id="authSubmit" type="submit" disabled data-sm-js-enable>Iniciar sesión</button>
 <p aria-live="polite" class="feedback" id="authMessage" role="status"></p>
+<div class="acceso-ayudas"><button class="enlace" id="forgotButton" type="button">¿Olvidaste tu contraseña?</button><button class="enlace" id="resendButton" type="button">Reenviar verificación</button></div>
 </form>
-<form hidden="" id="resetForm" method="post" action="#" data-sm-js-form><h2>Renueva tu contraseña</h2><p class="form-intro">Crea una nueva contraseña para tu cuenta.</p><div class="field"><label for="resetPassword">Nueva contraseña</label><input autocomplete="new-password" id="resetPassword" minlength="8" required="" type="password"/></div><div class="field"><label for="resetRepeat">Confirma la contraseña</label><input autocomplete="new-password" id="resetRepeat" minlength="8" required="" type="password"/></div><button class="btn btn-primary" type="submit" disabled data-sm-js-enable>Guardar nueva contraseña</button><p class="feedback" id="resetMessage" role="status"></p></form>
-<div class="auth-security"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Tu contraseña se guarda cifrada. Nunca te pediremos contraseñas por correo.</div>
+<form hidden id="resetForm" method="post" action="#" data-sm-js-form><h2>Renueva tu contraseña</h2><p class="muted">Crea una nueva contraseña para tu cuenta.</p><div class="field"><label for="resetPassword">Nueva contraseña</label><input autocomplete="new-password" id="resetPassword" minlength="8" required type="password"/></div><div class="field"><label for="resetRepeat">Confirma la contraseña</label><input autocomplete="new-password" id="resetRepeat" minlength="8" required type="password"/></div><button class="button button-primary" type="submit" disabled data-sm-js-enable>Guardar nueva contraseña</button><p class="feedback" id="resetMessage" role="status"></p></form>
+<p class="muted acceso-seguridad">Tu contraseña se guarda cifrada. Nunca te pediremos contraseñas por correo. <a href="informacion-comercial.html#privacidad">Cómo tratamos tus datos</a>.</p>
 </div>
-</div>
-</section>
-<section class="account-scene" hidden="" id="dashboardView">
-<div class="auth-container dashboard-heading"><div><span class="auth-eyebrow">ÁREA PERSONAL · SOLUCAR MÁS</span><h1>Hola, <span id="greetingName">bienvenido</span><span class="greeting-dot">.</span></h1><p>Tu información y tus vehículos, organizados en un solo lugar.</p></div><div class="verified-label"><span aria-hidden="true">✓</span> Correo confirmado</div></div>
-<div class="auth-container dashboard-grid">
-<aside class="dashboard-menu"><div class="mini-profile"><span class="avatar" id="avatar">S</span><div><strong id="menuName">Mi cuenta</strong><small id="menuEmail"></small></div></div><nav aria-label="Mi cuenta"><button class="active" data-section="resumen" type="button"><span>⌂</span> Resumen</button><button data-section="pedidos" type="button"><span>▤</span> Mis compras</button><button data-section="perfil" type="button"><span>♙</span> Mis datos</button><button data-section="vehiculos" type="button"><span>▣</span> Mis vehículos</button></nav><button class="signout" id="signOut" type="button">Cerrar sesión ↗</button></aside>
+</div></section>
+<section class="cuenta" hidden id="dashboardView"><div class="caja">
+<div class="cuenta-cabeza"><h1>Hola, <span id="greetingName">bienvenido</span></h1><p class="sm2-badge sm2-badge-ok"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>Correo confirmado</p></div>
+<div class="dashboard-grid">
+<aside class="dashboard-menu"><div class="mini-profile"><span class="avatar" id="avatar" aria-hidden="true">S</span><div><strong id="menuName">Mi cuenta</strong><small id="menuEmail"></small></div></div>
+<nav aria-label="Mi cuenta"><button class="active" data-section="resumen" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Resumen</button><button data-section="pedidos" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3zM4 7.3l8 4.4 8-4.4M12 11.7V21"/></svg>Mis compras<span class="cuenta-num" id="orderCount">—</span></button><button data-section="vehiculos" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Mis vehículos<span class="cuenta-num" id="vehicleCount">—</span></button><button data-section="perfil" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Mis datos</button></nav>
+<button class="enlace signout" id="signOut" type="button">Cerrar sesión</button></aside>
 <div class="dash-content">
 <p class="feedback dashboard-notice" id="dashboardNotice" role="status"></p>
-<section class="panel-view" data-panel="resumen"><div class="dash-section-title"><div><span class="section-kicker">TU ESPACIO</span><h2>Resumen de tu cuenta</h2></div><a class="mini-link" href="tienda.html">Visitar tienda →</a></div>
-<div class="stat-grid"><div class="stat-card"><span class="stat-icon">▤</span><span class="stat-label">Pedidos registrados</span><strong id="orderCount">—</strong><button data-goto="pedidos" type="button">Ver historial →</button></div><div class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Vehículos guardados</span><strong id="vehicleCount">—</strong><button data-goto="vehiculos" type="button">Administrar →</button></div><div class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Estado de cuenta</span><strong class="status-verified">Verificada</strong><button data-goto="perfil" type="button">Mis datos →</button></div></div>
-<div class="overview-grid"><div class="box-card"><h3>Últimas compras</h3><div id="recentOrders"><p class="muted">Cargando compras...</p></div><button class="text-button" data-goto="pedidos" type="button">Ir al historial →</button></div><div class="box-card colored-card"><span class="section-kicker">ESTAMOS PARA AYUDARTE</span><h3>¿Necesitas un repuesto?</h3><p>Cuéntanos qué necesita tu vehículo y buscaremos alternativas para cotizar.</p><a class="btn btn-primary" href="index.html#cotizar">Solicitar cotización →</a></div></div>
+<section class="panel-view" data-panel="resumen">
+<div class="cuenta-bloque"><div class="cuenta-bloque-cabeza"><h2>Últimas compras</h2><button class="enlace" data-goto="pedidos" type="button">Ver todas</button></div><div class="order-list" id="recentOrders"><p class="muted">Cargando compras…</p></div></div>
+<div class="cuenta-bloque"><div class="cuenta-bloque-cabeza"><h2>Tus vehículos</h2><button class="enlace" data-goto="vehiculos" type="button">Agregar o editar</button></div><div class="vehicle-list" id="recentVehicles"></div></div>
+<div class="cuenta-ayuda"><div><h2>¿Necesitas un repuesto?</h2><p>Búscalo en el catálogo o envíanos la patente y lo cotizamos por ti.</p></div><div class="sm2-actions"><a class="button button-primary" href="tienda.html">Ver catálogo</a><a class="button button-outline" href="index.html#cotizar">Solicitar cotización</a></div></div>
 </section>
-<section class="panel-view" data-panel="pedidos" hidden=""><div class="dash-section-title"><div><span class="section-kicker">HISTORIAL</span><h2>Mis compras</h2></div></div><p class="muted">Aquí verás los pedidos confirmados y asociados a tu cuenta. Los carritos y solicitudes enviadas por correo no se registran automáticamente.</p><div class="order-list" id="orderList"><div class="empty-state">Cargando pedidos...</div></div></section>
-<section class="panel-view" data-panel="perfil" hidden=""><div class="dash-section-title"><div><span class="section-kicker">INFORMACIÓN PERSONAL</span><h2>Mis datos</h2></div></div><div class="box-card"><form id="profileForm" method="post" action="#" data-sm-js-form><div class="form-grid"><div class="field"><label for="profileName">Nombre y apellido *</label><input autocomplete="name" id="profileName" maxlength="120" name="full_name" required=""/></div><div class="field"><label for="profileEmail">Correo verificado</label><input autocomplete="email" id="profileEmail" readonly="" type="email"/></div><div class="field"><label for="profilePhone">Teléfono</label><input autocomplete="tel" id="profilePhone" maxlength="40" name="phone" placeholder="+56 9 ..."/></div><div class="field"><label for="profileCompany">Empresa (opcional)</label><input id="profileCompany" maxlength="120" name="company_name" placeholder="Nombre de tu empresa"/></div><div class="field"><label for="profileTown">Comuna</label><input id="profileTown" maxlength="120" name="comuna" placeholder="Ej. Santiago"/></div><div class="field"><label for="profileAddress">Dirección de despacho (opcional)</label><input autocomplete="street-address" id="profileAddress" maxlength="250" name="shipping_address" placeholder="Calle, número, oficina..."/></div></div><p class="fineprint">Estos datos quedan en tu cuenta para agilizar tus próximas solicitudes. La dirección guardada no genera por sí sola un despacho.</p><button class="btn btn-primary" id="saveProfile" type="submit" disabled data-sm-js-enable>Guardar mis datos</button><p class="feedback" id="profileStatus" role="status"></p></form></div></section>
-<section class="panel-view" data-panel="vehiculos" hidden=""><div class="dash-section-title"><div><span class="section-kicker">TU FLOTA</span><h2>Mis vehículos</h2></div></div><div class="box-card"><h3>Agregar vehículo</h3><p class="muted">Guarda los datos básicos para tenerlos disponibles cuando necesites cotizar.</p><form id="vehicleForm" method="post" action="#" data-sm-js-form><div class="form-grid"><div class="field"><label for="vehicleNick">Nombre o apodo</label><input id="vehicleNick" maxlength="80" placeholder="Ej. Camión 1"/></div><div class="field"><label for="vehicleBrand">Marca *</label><input id="vehicleBrand" maxlength="80" placeholder="Ej. Volvo" required=""/></div><div class="field"><label for="vehicleModel">Modelo *</label><input id="vehicleModel" maxlength="100" placeholder="Ej. FH" required=""/></div><div class="field"><label for="vehicleYear">Año</label><input id="vehicleYear" max="2100" min="1950" placeholder="2022" type="number"/></div><div class="field"><label for="vehiclePlate">Patente (opcional)</label><input id="vehiclePlate" maxlength="20" placeholder="Patente"/></div></div><button class="btn btn-primary" id="saveVehicle" type="submit" disabled data-sm-js-enable>Guardar vehículo</button><p class="feedback" id="vehicleStatus" role="status"></p></form></div><div class="vehicle-list" id="vehicleList"></div></section>
+<section class="panel-view" data-panel="pedidos" hidden><h2>Mis compras</h2><p class="muted">Aquí ves los pedidos confirmados y asociados a tu cuenta. Los carritos y las solicitudes enviadas por correo no se registran automáticamente.</p><div class="order-list" id="orderList"><div class="empty-state">Cargando pedidos…</div></div></section>
+<section class="panel-view" data-panel="vehiculos" hidden><h2>Mis vehículos</h2><div class="vehicle-list" id="vehicleList"></div>
+<div class="cuenta-bloque"><h3>Agregar un vehículo</h3><p class="muted">Escribe la patente y completamos marca, modelo y año cuando los encontramos.</p><form id="vehicleForm" method="post" action="#" data-sm-js-form>
+<div class="field vehiculo-patente"><label for="vehiclePlate">Patente (opcional)</label><span class="placa"><input id="vehiclePlate" maxlength="8" placeholder="BBBB12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="vehicleLookup"/><span aria-hidden="true">CHILE</span></span><p class="patente-estado" id="vehicleLookup" role="status"></p></div>
+<div class="form-grid"><div class="field"><label for="vehicleBrand">Marca *</label><input id="vehicleBrand" maxlength="80" placeholder="Ej.: Volvo" required/></div><div class="field"><label for="vehicleModel">Modelo *</label><input id="vehicleModel" maxlength="100" placeholder="Ej.: FH" required/></div><div class="field"><label for="vehicleYear">Año</label><input id="vehicleYear" max="2100" min="1950" placeholder="2022" type="number"/></div><div class="field"><label for="vehicleNick">Nombre o apodo</label><input id="vehicleNick" maxlength="80" placeholder="Ej.: Camión 1"/></div></div>
+<button class="button button-primary" id="saveVehicle" type="submit" disabled data-sm-js-enable>Guardar vehículo</button><p class="feedback" id="vehicleStatus" role="status"></p></form></div></section>
+<section class="panel-view" data-panel="perfil" hidden><h2>Mis datos</h2><form id="profileForm" method="post" action="#" data-sm-js-form><div class="form-grid"><div class="field"><label for="profileName">Nombre y apellido *</label><input autocomplete="name" id="profileName" maxlength="120" name="full_name" required/></div><div class="field"><label for="profileEmail">Correo verificado</label><input autocomplete="email" id="profileEmail" readonly type="email"/></div><div class="field"><label for="profilePhone">Teléfono</label><input autocomplete="tel" id="profilePhone" maxlength="40" name="phone" placeholder="+56 9 ..."/></div><div class="field"><label for="profileCompany">Empresa (opcional)</label><input id="profileCompany" maxlength="120" name="company_name" placeholder="Nombre de tu empresa"/></div><div class="field"><label for="profileTown">Comuna</label><input id="profileTown" maxlength="120" name="comuna" placeholder="Ej.: Santiago"/></div><div class="field"><label for="profileAddress">Dirección de despacho (opcional)</label><input autocomplete="street-address" id="profileAddress" maxlength="250" name="shipping_address" placeholder="Calle, número, oficina..."/></div></div><p class="muted">Estos datos quedan en tu cuenta para agilizar tus próximas solicitudes. La dirección guardada no genera por sí sola un despacho.</p><button class="button button-primary" id="saveProfile" type="submit" disabled data-sm-js-enable>Guardar mis datos</button><p class="feedback" id="profileStatus" role="status"></p></form></section>
 </div>
 </div>
-</section>
+</div></section>
 </main>
-<footer class="auth-footer"><div class="auth-container"><span>© <span id="authYear"></span> SOLUCAR MÁS · Soluciones automotrices.</span><a href="index.html#contacto">Contacto</a></div><a class="sm-account-privacy" href="informacion-comercial.html#privacidad">Privacidad y condiciones comerciales</a></footer>
-<!-- SOLUCAR MÁS: apartado de administrador visible solo para cuenta autorizada -->
+<!-- parcial:pie -->
+<footer class="pie"><div class="caja">
+<div class="pie-grid">
+<div class="pie-marca"><a href="index.html" aria-label="Ir al inicio de Solucar Más"><img src="logo-oscuro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258" loading="lazy"/></a><p>Repuestos para autos, vehículos de transporte y flotas. Si no está en el catálogo, lo buscamos por ti.</p></div>
+<nav aria-label="Comprar"><h2>Comprar</h2><a href="tienda.html">Catálogo</a><a href="repuestos.html">Repuestos por sistema</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#soluciones">Talleres y flotas</a></nav>
+<nav aria-label="Información"><h2>Información</h2><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="cuenta.html">Mi cuenta y mis pedidos</a></nav>
+<div class="pie-contacto"><h2>Atención directa</h2><a class="pie-fono" href="tel:+56922524480">+56 9 2252 4480</a><a href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer" data-wa-source="pie">Escribir por WhatsApp</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></div>
+</div>
+<div class="pie-legal"><span>© <span id="year">2026</span> Solucar Más. Todos los derechos reservados.</span><span>Disponibilidad y compatibilidad por confirmar. Las imágenes pueden ser referenciales.</span></div>
+</div></footer>
+<!-- /parcial:pie -->
+<!-- parcial:compra -->
+<div class="dialog-backdrop" id="dialogBackdrop" aria-hidden="true"></div>
+<aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-label="Carrito de compras" aria-hidden="true">
+<div class="panel-header"><h2>Tu carrito</h2><button class="boton-cerrar" id="cartClose" type="button" data-icon="x" aria-label="Cerrar carrito"></button></div>
+<div class="cart-main-view" id="cartMain"><div class="cart-items" id="cartItems"></div>
+<div class="cart-footer"><div class="cart-total"><span>Subtotal</span><span id="cartTotal">$0</span></div>
+<p>Antes de pagar eliges retiro en tienda, Blue Express o despacho en la Región Metropolitana, y ves el total. Verifica la compatibilidad de las piezas.</p>
+<button class="button button-primary cart-pagar" id="checkoutStart" type="button">Continuar al pago</button>
+<a class="cart-seguir" href="tienda.html">Seguir mirando productos</a></div></div></aside>
+<dialog class="ficha sm-product-dialog" id="productDetail" aria-labelledby="productDetailTitle">
+<div class="ficha-foto"><button class="boton-cerrar" id="productDetailClose" type="button" data-icon="x" aria-label="Cerrar detalle de producto"></button><img id="productDetailPhoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Imagen del producto seleccionado" width="640" height="640"/><span class="celda-nota" id="productDetailNote" hidden></span></div>
+<div class="ficha-datos">
+<p class="ficha-categoria" id="productDetailCategory"></p>
+<h2 id="productDetailTitle">Detalle del producto</h2>
+<p class="ficha-codigo" id="productDetailCode"></p>
+<div class="ficha-estado" id="productDetailStatus" aria-live="polite"></div>
+<div class="ficha-vehiculo" id="productDetailVehicle"></div>
+<p class="ficha-descripcion" id="productDetailDescription"></p>
+<div class="ficha-paquete" id="productPackage" aria-live="polite" hidden></div>
+<ul class="ficha-entrega"><li><strong>Retiro en tienda</strong> gratis, previa coordinación</li><li><strong>Despacho en la RM</strong> por $3.990</li><li><strong>Blue Express</strong> según destino</li></ul>
+<div class="ficha-consultas"><button class="button button-outline" id="productDetailCompat" type="button">Consultar compatibilidad</button><a class="button button-outline" id="productDetailQuote" href="index.html#cotizar">Cotizar con mi patente</a></div>
+<div class="ficha-extras"><button id="productDetailFav" type="button" aria-pressed="false">Guardar en favoritos</button><button id="productDetailCompare" type="button" aria-pressed="false">Comparar</button><button id="productDetailShare" type="button">Compartir</button><a id="productDetailWhatsapp" href="https://wa.me/56922524480" target="_blank" rel="noopener noreferrer" data-wa-source="ficha">Preguntar por WhatsApp</a></div>
+<p class="ficha-aviso">La imagen puede ser referencial. Confirma compatibilidad y disponibilidad antes de pagar.</p>
+</div>
+<div class="ficha-compra"><strong id="productDetailPrice"></strong><div class="ficha-accion" id="productDetailAction"><button class="button button-primary" id="productDetailAdd" type="button">Agregar al carrito</button></div></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="floating-top" id="backTop" type="button" data-icon="up" aria-label="Volver arriba"></button>
+<!-- /parcial:compra -->
+<!-- Apartado de administrador, visible solo para la cuenta autorizada -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 /* SOLUCAR MÁS | Acceso visual al panel administrativo desde Mi cuenta.
@@ -193,9 +175,8 @@ document.addEventListener('DOMContentLoaded', () => {
     button.id = 'solucarAdminMenu';
     button.type = 'button';
     button.dataset.section = 'administracion';
-    const glyph = document.createElement('span');
-    glyph.textContent = '⚙';
-    button.append(glyph, document.createTextNode(' Administración'));
+    button.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+    button.append('Administración');
     button.setAttribute('aria-label', 'Abrir sección de administración');
 
     const panel = document.createElement('section');
@@ -204,14 +185,9 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.dataset.panel = 'administracion';
     panel.hidden = true;
     panel.innerHTML = `
-      <div class="dash-section-title">
-        <div><span class="section-kicker">ACCESO AUTORIZADO</span><h2>Administración</h2></div>
-      </div>
-      <div class="box-card">
-        <h3>Gestión de productos</h3>
-        <p class="muted">Administra los precios, fotografías, categorías y visibilidad de los productos de SOLUCAR MÁS.</p>
-        <a class="btn btn-primary" href="administracion.html">Abrir panel de productos →</a>
-      </div>`;
+      <h2>Administración</h2>
+      <p class="muted">Acceso autorizado. Administra los precios, fotografías, categorías y visibilidad de los productos de Solucar Más.</p>
+      <div class="sm2-actions"><a class="button button-primary" href="administracion.html">Abrir panel de productos</a></div>`;
     nav.append(button);
     content.append(panel);
 
@@ -260,4 +236,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 </script>
-<script defer src="solucar-ui.js?v=menu-compartido-1"></script></body></html>
+<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230"></script><script defer src="solucar-v2.js?v=20261230"></script><script defer src="app.js?v=20261230"></script><script defer src="catalogo.js?v=20261230"></script><script defer src="blue-express.js?v=20261217env3"></script><script defer src="cuenta.js?v=20261230"></script><script defer src="solucar-ui.js?v=20261230"></script>
+</body></html>

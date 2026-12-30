@@ -1,5 +1,5 @@
 /* SOLUCAR MÁS · Módulo compartido v2 (2026-12-06)
-   Mi vehículo, barra inferior móvil, WhatsApp contextual, historial de búsqueda,
+   Patente y «mi vehículo», barra inferior móvil, WhatsApp contextual, historial de búsqueda,
    favoritos, comparador y bus de analítica sin rastreadores.
    No reemplaza app.js: lo complementa. Todo es opcional y degrada con elegancia. */
 (() => {
@@ -66,6 +66,41 @@
     }
   };
   const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
+
+  /* ---------- Identificar el vehículo con la patente ----------
+     Usa la función opcional «vehiculo-patente» (AutoRiesgo). Si no está publicada o no encuentra datos,
+     se guarda solo la patente: con ella igual se puede cotizar. Nunca trae datos del propietario. */
+  const plateCache = new Map();
+  async function lookupPlate(p) {
+    if (plateCache.has(p)) return plateCache.get(p);
+    const cfg = window.SOLUCAR_AUTH_CONFIG || {};
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url || '') || !cfg.publishableKey) return { down: true };
+    try {
+      const r = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/vehiculo-patente', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.publishableKey },
+        body: JSON.stringify({ patente: p }), signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
+      });
+      const d = await r.json().catch(() => ({}));
+      const res = r.ok && d.ok && d.vehiculo ? { vehiculo: d.vehiculo } : r.status === 404 && !d.error ? { down: true } : r.status === 404 ? { notFound: true } : { temporary: true };
+      if (res.vehiculo || res.notFound) plateCache.set(p, res);
+      return res;
+    } catch { return { temporary: true }; }
+  }
+  /* Consulta y guarda «mi vehículo». valid() permite descartar la respuesta si el cliente cambió la patente. */
+  async function identify(p, { source = 'web', valid = () => true } = {}) {
+    track('plate_search', { source });
+    const prev = vehicle.get(), res = await lookupPlate(p);
+    if (!valid()) return null;
+    track('plate_lookup', { found: !!res.vehiculo, source });
+    if (res.vehiculo) {
+      const d = res.vehiculo;
+      vehicle.set({ plate: p, brand: d.marca || '', model: d.modelo || '', year: /^\d{4}$/.test(String(d.anio || '')) ? d.anio : null, engine: d.motor || '' });
+      return { found: true, plate: p, vehicle: vehicle.get(), message: 'Datos de referencia: no confirman por sí solos la compatibilidad de una pieza.' };
+    }
+    // Sin datos automáticos: se conserva lo que el cliente ya había indicado para esta misma patente.
+    vehicle.set({ ...(prev && prev.plate === p ? prev : {}), plate: p });
+    return { found: false, plate: p, vehicle: vehicle.get(), message: (res.notFound ? 'No encontramos datos técnicos para esta patente.' : 'No pudimos identificar el vehículo en este momento.') + ' Con la patente igual podemos cotizar.' };
+  }
 
   /* ---------- Analítica sin rastreadores (preparada) ----------
      Solo emite eventos internos. Si en el futuro se configura una herramienta,
@@ -181,6 +216,7 @@
     if (words.length > 1) push(words.sort((a, b) => b.length - a.length)[0]);
     return out.slice(0, 6);
   }
+  const isTerm = s => SYN.some(([canon]) => canon === s); // nombre de pieza conocido (no una variante mal escrita)
   const history = {
     list() { const h = read(KEYS.history, []); return Array.isArray(h) ? h.filter(x => typeof x === 'string').slice(0, 8) : []; },
     add(q) {
@@ -220,49 +256,75 @@
     clear() { write(KEYS.compare, [], sessionStorage); emit('sm:compare', []); }
   };
 
-  /* ---------- Diálogo «Mi vehículo» ---------- */
-  let vDialog;
-  function vehicleDialog() {
-    if (vDialog) return vDialog;
-    const v = vehicle.get() || {};
-    const f = (id, label, attrs) => el('label', { class: 'sm2-field', for: id }, el('span', { text: label }), el('input', { id, ...attrs }));
-    const status = el('p', { class: 'sm2-help', role: 'status', 'aria-live': 'polite' });
-    const accountBox = el('label', { class: 'sm2-check', hidden: true }, el('input', { type: 'checkbox', id: 'smVehAccount' }), el('span', { text: 'Guardar también en mi cuenta (podrás verlo en «Mis vehículos»).' }));
-    const form = el('form', { class: 'sm2-veh-form', method: 'dialog' },
-      el('div', { class: 'sm2-dialog-head' }, el('h2', { id: 'smVehTitle', text: 'Mi vehículo' }), el('button', { type: 'button', class: 'sm2-x', 'aria-label': 'Cerrar', text: '×', onclick: () => vDialog.close() })),
-      el('p', { class: 'sm2-help', text: 'Guardamos estos datos solo en este navegador para orientar tu búsqueda. No es obligatorio y puedes borrarlos cuando quieras.' }),
-      el('div', { class: 'sm2-grid2' },
-        f('smVehPlate', 'Patente (opcional)', { maxlength: 8, autocapitalize: 'characters', autocomplete: 'off', placeholder: 'Ej.: BBBB12', value: v.plate || '' }),
-        f('smVehBrand', 'Marca', { maxlength: 60, placeholder: 'Ej.: Toyota', value: v.brand || '', autocomplete: 'off', required: true }),
-        f('smVehModel', 'Modelo', { maxlength: 60, placeholder: 'Ej.: Yaris', value: v.model || '', autocomplete: 'off' }),
-        f('smVehYear', 'Año', { type: 'number', min: 1950, max: new Date().getFullYear() + 1, inputmode: 'numeric', placeholder: 'Ej.: 2019', value: v.year || '' }),
-        f('smVehEngine', 'Motor (opcional)', { maxlength: 60, placeholder: 'Ej.: 1.5 bencina', value: v.engine || '', autocomplete: 'off' })),
-      accountBox, status,
-      el('div', { class: 'sm2-actions' },
-        el('button', { type: 'submit', class: 'button button-primary', text: 'Guardar vehículo' }),
-        el('button', { type: 'button', class: 'button button-outline sm2-danger', text: 'Eliminar vehículo', onclick: () => { vehicle.clear(); vDialog.close(); toast('Vehículo eliminado de este navegador.'); } })));
-    const plateInput = form.querySelector('#smVehPlate');
-    plateInput.addEventListener('input', () => { const pos = plateInput.selectionStart; plateInput.value = plateInput.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); try { plateInput.setSelectionRange(pos, pos); } catch {} });
+  /* ---------- Patente: placa y formulario reutilizables ---------- */
+  const plateTag = v => v?.plate ? el('span', { class: 'placa placa-chica' }, el('b', { text: plate.pretty(v.plate) })) : null;
+  function plateField(input) { return el('span', { class: 'placa' }, input, el('span', { 'aria-hidden': 'true', text: 'CHILE' })); }
+  function onlyPlate(input) { input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); input.removeAttribute('aria-invalid'); }); }
+  function plateForm({ id, button = 'Identificar', label = 'Patente de tu vehículo', value = '', source = 'web', quiet = false, onDone } = {}) {
+    const input = el('input', { id, maxlength: 8, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', placeholder: 'BBBB12', value });
+    const go = el('button', { type: 'submit', class: 'button ' + (quiet ? 'button-outline' : 'button-primary'), text: button }), status = el('p', { class: 'patente-estado', role: 'status' });
+    const form = el('form', { class: 'patente-mini', novalidate: true }, el('label', { for: id, text: label }), el('div', { class: 'patente-fila' }, plateField(input), go), status);
+    onlyPlate(input);
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const data = { plate: plateInput.value, brand: form.querySelector('#smVehBrand').value, model: form.querySelector('#smVehModel').value, year: form.querySelector('#smVehYear').value, engine: form.querySelector('#smVehEngine').value };
-      const y = form.querySelector('#smVehYear');
-      if (data.plate && !plate.kind(plate.normalize(data.plate))) { status.textContent = 'Revisa la patente: usa 6 caracteres, por ejemplo BBBB12 o AB1234.'; plateInput.focus(); return; }
-      if (y.value && !y.checkValidity()) { status.textContent = 'Revisa el año.'; y.focus(); return; }
-      vehicle.set(data); track('vehicle_saved', { has_year: !!data.year });
-      if (form.querySelector('#smVehAccount').checked) await saveToAccount(vehicle.get(), status);
-      vDialog.close(); toast('Vehículo guardado: ' + vehicle.label());
+      const p = plate.normalize(input.value);
+      if (!/^[A-Z0-9]{6}$/.test(p)) { input.setAttribute('aria-invalid', 'true'); status.textContent = 'Escribe una patente chilena, como BBBB12 o AB1234.'; input.focus(); return; }
+      input.value = p; go.disabled = true; status.textContent = 'Identificando tu vehículo…';
+      const r = await identify(p, { source, valid: () => plate.normalize(input.value) === p });
+      go.disabled = false; if (!r) { status.textContent = ''; return; }
+      status.textContent = r.found ? '' : r.message; onDone?.(r);
     });
-    vDialog = el('dialog', { class: 'sm2-dialog', 'aria-labelledby': 'smVehTitle' }, form);
-    vDialog.addEventListener('click', e => { if (e.target === vDialog) vDialog.close(); });
-    document.body.append(vDialog);
-    accountSession().then(s => { if (s) accountBox.hidden = false; });
-    return vDialog;
+    return form;
   }
-  function openVehicle() {
-    const d = vehicleDialog(); const v = vehicle.get() || {};
-    for (const [id, val] of [['#smVehPlate', v.plate], ['#smVehBrand', v.brand], ['#smVehModel', v.model], ['#smVehYear', v.year], ['#smVehEngine', v.engine]]) d.querySelector(id).value = val || '';
-    d.showModal(); d.querySelector('#smVehBrand').focus();
+
+  /* ---------- Diálogo «Mi vehículo» ----------
+     La patente basta. Marca, modelo y año quedan como corrección opcional. */
+  let vDialog;
+  function openVehicle({ note = '', manual = false } = {}) {
+    if (!vDialog) {
+      vDialog = el('dialog', { class: 'sm2-dialog dialogo-vehiculo', 'aria-labelledby': 'smVehTitle' });
+      vDialog.addEventListener('click', e => { if (e.target === vDialog) vDialog.close(); });
+      document.body.append(vDialog);
+    }
+    paintVehicleDialog({ note, manual });
+    if (!vDialog.open) vDialog.showModal();
+    vDialog.querySelector(manual ? '#smVehBrand' : vehicle.get()?.brand ? '.button-primary' : '#smVehPlate')?.focus();
+  }
+  function paintVehicleDialog({ note = '', manual = false } = {}) {
+    const v = vehicle.get(), known = !!(v && (v.brand || v.model));
+    const head = el('div', { class: 'sm2-dialog-head' }, el('h2', { id: 'smVehTitle', text: 'Mi vehículo' }), el('button', { type: 'button', class: 'sm2-x', 'aria-label': 'Cerrar', onclick: () => vDialog.close() }, svg('close')));
+    const f = (id, label, attrs) => el('label', { class: 'sm2-field', for: id }, el('span', { text: label }), el('input', { id, autocomplete: 'off', ...attrs }));
+    const status = el('p', { class: 'form-status', role: 'status' });
+    const accountBox = el('label', { class: 'sm2-check', hidden: true }, el('input', { type: 'checkbox', id: 'smVehAccount' }), el('span', { text: 'Guardar también en mi cuenta' }));
+    const form = el('form', { class: 'sm2-veh-form', novalidate: true },
+      el('div', { class: 'sm2-grid2' },
+        f('smVehBrand', 'Marca', { maxlength: 60, placeholder: 'Ej.: Toyota', value: v?.brand || '' }),
+        f('smVehModel', 'Modelo', { maxlength: 60, placeholder: 'Ej.: Yaris', value: v?.model || '' }),
+        f('smVehYear', 'Año', { type: 'number', min: 1950, max: new Date().getFullYear() + 1, inputmode: 'numeric', placeholder: 'Ej.: 2019', value: v?.year || '' }),
+        f('smVehEngine', 'Motor (opcional)', { maxlength: 60, placeholder: 'Ej.: 1.5 bencina', value: v?.engine || '' })),
+      accountBox, status, el('button', { type: 'submit', class: 'button button-outline', text: 'Guardar estos datos' }));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const val = id => form.querySelector(id).value.trim(), y = form.querySelector('#smVehYear');
+      if (!val('#smVehBrand')) { status.textContent = 'Escribe la marca.'; form.querySelector('#smVehBrand').focus(); return; }
+      if (y.value && !y.checkValidity()) { status.textContent = 'Revisa el año.'; y.focus(); return; }
+      vehicle.set({ plate: v?.plate || '', brand: val('#smVehBrand'), model: val('#smVehModel'), year: y.value, engine: val('#smVehEngine') });
+      track('vehicle_saved', { has_year: !!y.value });
+      if (form.querySelector('#smVehAccount').checked) await saveToAccount(vehicle.get(), status);
+      paintVehicleDialog(); vDialog.querySelector('.button-primary')?.focus(); toast('Vehículo guardado: ' + vehicle.label());
+    });
+    const edit = el('details', { class: 'vehiculo-corregir', open: manual || (!!note && !known) }, el('summary', { text: known ? 'Corregir los datos' : v?.plate ? 'Indicar marca y modelo (opcional)' : 'No tengo la patente a mano' }), form);
+    const quote = el('a', { class: 'button ' + (known ? 'button-outline' : 'button-primary'), href: 'index.html#cotizar', text: 'Cotizar con mi patente', onclick: () => vDialog.close() });
+    const drop = el('button', { type: 'button', class: 'enlace', text: 'Quitar vehículo', onclick: () => { vehicle.clear(); vDialog.close(); toast('Quitamos el vehículo de este navegador.'); } });
+    const again = plateForm({ id: 'smVehPlate', source: 'vehiculo', button: 'Identificar', quiet: !!v, label: known ? 'Usar otra patente' : 'Escribe tu patente', value: known ? '' : v?.plate || '',
+      onDone: r => { paintVehicleDialog({ note: r.found ? '' : r.message }); vDialog.querySelector(r.found ? '.button-primary' : '#smVehPlate')?.focus(); } });
+    vDialog.replaceChildren(...[head,
+      v ? el('div', { class: 'vehiculo-actual' }, plateTag(v), known ? el('strong', { text: vehicle.label(v) }) : null, note ? el('p', { text: note }) : null) : null,
+      known ? el('div', { class: 'sm2-actions' }, el('a', { class: 'button button-primary', href: 'tienda.html?vehiculo=1', text: 'Ver repuestos para mi vehículo' }), quote) : null,
+      again, known ? null : el('p', { class: 'sm2-help', text: 'Con la patente identificamos marca, modelo y año. Nunca mostramos datos del propietario.' }),
+      !known && v?.plate ? el('div', { class: 'sm2-actions' }, quote) : null,
+      edit, el('p', { class: 'sm2-help vehiculo-pie' }, 'Se guarda solo en este navegador. ', v ? drop : null)].filter(Boolean));
+    accountSession().then(ses => { if (ses) accountBox.hidden = false; });
   }
   let client = null;
   function supa() {
@@ -286,24 +348,20 @@
     } catch (e) { if (status) status.textContent = e.message || 'No se pudo guardar en tu cuenta; quedó guardado en este navegador.'; }
   }
 
-  /* ---------- Barra «Mi vehículo» ---------- */
+  /* ---------- «Mi vehículo» siempre a la vista: botón del buscador y panel de la tienda ---------- */
   function renderVehicleBars() {
-    const v = vehicle.get();
+    const v = vehicle.get(), known = !!(v && (v.brand || v.model));
+    for (const b of document.querySelectorAll('[data-vehiculo-boton]')) {
+      const short = known ? [v.brand, v.model].filter(Boolean).join(' ') : v?.plate ? 'Patente guardada' : 'Agregar mi vehículo';
+      b.replaceChildren(v?.plate ? plateTag(v) : svg('car'), ' ', el('span', { class: 'cab-vehiculo-texto', text: short }));
+      b.classList.toggle('con-vehiculo', !!v); b.setAttribute('aria-label', v ? [v.plate && plate.pretty(v.plate), short].filter(Boolean).join(' ') + '. Cambiar mi vehículo' : 'Agregar mi vehículo');
+    }
     for (const bar of document.querySelectorAll('[data-sm-vehicle-bar]')) {
-      bar.replaceChildren();
-      if (v) {
-        bar.classList.add('has-vehicle');
-        bar.append(
-          el('span', { class: 'sm2-veh-icon', 'aria-hidden': 'true' }, svg('car')),
-          el('span', { class: 'sm2-veh-text' }, el('small', { text: 'Estás buscando repuestos para tu vehículo' }), el('strong', { text: vehicle.label(v, true) })),
-          el('button', { type: 'button', class: 'sm2-link', text: 'Cambiar', onclick: openVehicle }));
-      } else {
-        bar.classList.remove('has-vehicle');
-        bar.append(
-          el('span', { class: 'sm2-veh-icon', 'aria-hidden': 'true' }, svg('car')),
-          el('span', { class: 'sm2-veh-text' }, el('strong', { text: 'Agrega tu vehículo' }), el('small', { text: 'Te ayudamos a orientar la búsqueda. Es opcional.' })),
-          el('button', { type: 'button', class: 'sm2-chip-btn', text: 'Agregar', onclick: openVehicle }));
-      }
+      bar.classList.toggle('con-vehiculo', !!v);
+      if (v) bar.replaceChildren(plateTag(v) || svg('car'), el('strong', { text: known ? vehicle.label(v) : 'Patente guardada' }), el('button', { type: 'button', class: 'enlace', text: 'Cambiar', onclick: () => openVehicle() }));
+      else bar.replaceChildren( // en teléfono basta un botón: el formulario completo se abre encima
+        el('button', { type: 'button', class: 'mi-vehiculo-boton', onclick: () => openVehicle() }, svg('car'), 'Mi vehículo'),
+        plateForm({ id: 'barraPatente', source: 'tienda', button: 'Usar', quiet: true, label: 'Busca para tu vehículo', onDone: r => { if (!r.found) openVehicle({ note: r.message }); } }));
     }
   }
 
@@ -316,7 +374,8 @@
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
     car: '<path d="M5 16h14M3 16v-3l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
     heart: '<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z"/>',
-    compare: '<path d="M8 3v18M16 3v18M3 8h5M16 16h5"/>',
+    close: '<path d="m5 5 14 14M19 5 5 19"/>',
+    grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
     wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>'
   };
   const svg = (name, size = 22) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONS[name] || ''; return s; };
@@ -324,31 +383,27 @@
   /* ---------- Barra inferior móvil ---------- */
   function bottomNav() {
     const page = document.body.dataset.page;
-    if (!['home', 'store', 'info'].includes(page) || document.querySelector('.sm2-bottom-nav')) return;
-    const cartCount = () => { const c = read(KEYS.cart, {}); return Object.values(c && typeof c === 'object' ? c : {}).reduce((s, n) => s + (Number.isInteger(n) ? n : 0), 0); };
+    if (!['home', 'store', 'info', 'sistema', 'cuenta'].includes(page) || document.querySelector('.sm2-bottom-nav')) return;
+    const cartCount = () => { const c = read(KEYS.cart, {}); return Object.values(c && typeof c === 'object' ? c : {}).reduce((n, q) => n + (Number.isInteger(q) ? q : 0), 0); };
     const badge = el('span', { class: 'sm2-bn-badge', 'aria-hidden': 'true' });
-    const cartLabel = el('span', { class: 'sm2-sr' });
-    const paint = () => { const n = cartCount(); badge.textContent = n > 99 ? '99+' : String(n); badge.hidden = !n; cartLabel.textContent = n ? `, ${n} productos` : ', vacío'; };
+    const cartLabel = el('span', { class: 'solo-lector' });
+    const paint = () => { const n = cartCount(); badge.textContent = n > 99 ? '99+' : String(n); badge.hidden = !n; cartLabel.textContent = n ? `, ${n} ${n === 1 ? 'producto' : 'productos'}` : ', vacío'; };
     const item = (href, icon, label, current, extra) => el('a', { href, class: 'sm2-bn-item', 'aria-current': current ? 'page' : null }, svg(icon), el('span', { text: label }), ...(extra || []));
     const nav = el('nav', { class: 'sm2-bottom-nav', 'aria-label': 'Accesos rápidos' },
-      item('index.html', 'home', 'Inicio', page === 'home' && !location.hash),
-      item('tienda.html#buscar', 'search', 'Buscar', page === 'store'),
+      item('index.html', 'home', 'Inicio', page === 'home'),
+      item('tienda.html', 'grid', 'Catálogo', page === 'store'),
       item('index.html#cotizar', 'quote', 'Cotizar', false),
       item('#carrito', 'cart', 'Carrito', false, [badge, cartLabel]),
-      item('cuenta.html', 'user', 'Cuenta', false));
+      item('cuenta.html', 'user', 'Cuenta', page === 'cuenta'));
     nav.querySelector('a[href="#carrito"]').addEventListener('click', e => {
       e.preventDefault();
       const open = document.getElementById('cartOpen');
       if (open && document.getElementById('cartPanel')) open.click(); else location.href = 'tienda.html#carrito';
     });
-    nav.querySelector('a[href="tienda.html#buscar"]').addEventListener('click', e => {
-      const box = document.getElementById('storeSearch') || document.getElementById('heroSearch');
-      if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); box.focus({ preventScroll: true }); }
-    });
     document.body.append(nav); document.body.classList.add('sm2-has-bottom-nav');
     paint();
     addEventListener('storage', e => { if (e.key === KEYS.cart) paint(); });
-    const b = document.getElementById('cartBadge'); if (b) new MutationObserver(paint).observe(b, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('sm:cart', paint);
     // En móvil, la burbuja de WhatsApp se aparta mientras el cliente desplaza hacia abajo y vuelve al detenerse.
     let lastY = scrollY, idle;
     addEventListener('scroll', () => {
@@ -375,7 +430,10 @@
     t.addEventListener('click', () => { document.documentElement.classList.add('sm2-theme-anim'); setTimeout(() => document.documentElement.classList.remove('sm2-theme-anim'), 450); }, true);
   }
 
-  window.SM = { plate, vehicle, openVehicle, track, wa, searchCandidates, deaccent, history, favs, compare, toast, money, el, svg, read, write, supa, accountSession };
-  function init() { renderVehicleBars(); bottomNav(); smoothTheme(); document.addEventListener('sm:vehicle', renderVehicleBars); }
+  window.SM = { plate, vehicle, openVehicle, identify, lookupPlate, plateTag, plateForm, track, wa, searchCandidates, isTerm, deaccent, history, favs, compare, toast, money, el, svg, read, write, supa, accountSession };
+  function init() {
+    renderVehicleBars(); bottomNav(); smoothTheme(); document.addEventListener('sm:vehicle', renderVehicleBars);
+    document.addEventListener('click', e => { if (e.target.closest?.('[data-vehiculo-boton]')) openVehicle(); });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();

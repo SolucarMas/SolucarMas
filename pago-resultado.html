@@ -1,48 +1,58 @@
 <!DOCTYPE html>
-
-<html data-theme="light" lang="es">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="noindex,nofollow" name="robots"/>
-<meta name="referrer" content="no-referrer"/>
-<title>Resultado de tu pago | SOLUCAR MÁS</title>
-<meta content="Revisa la confirmación de tu pago de SOLUCAR MÁS mediante Transbank." name="description"/>
-<style>
-    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color-scheme:light;--bg:#f9f7fa;--surface:#fff;--text:#101e32;--muted:#65748a;--line:#e9e0e5;--accent:#cb1b3a}
-    [data-theme=dark]{color-scheme:dark;--bg:#130f19;--surface:#261d2a;--text:#f8faff;--muted:#aebbd0;--line:#50404c}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);line-height:1.55}header{background:#09233f;color:#fff;padding:20px 24px}header a{color:#fff;text-decoration:none;font-weight:900;letter-spacing:.08em}
-    main{min-height:80vh;display:grid;place-items:center;padding:40px 18px}.card{width:min(600px,100%);padding:38px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 15px 50px #00000012}
-    .stamp{font-size:.75rem;font-weight:900;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin:0 0 12px}h1{font-size:clamp(1.8rem,5vw,2.65rem);line-height:1.1;margin:0 0 15px;letter-spacing:-.05em}p{color:var(--muted)}.detail{margin:25px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.detail div{display:flex;justify-content:space-between;gap:16px;margin:8px 0;overflow-wrap:anywhere}.detail strong{word-break:break-all;text-align:right}
-    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:45px;padding:12px 18px;border-radius:12px;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text)}.primary{border:0;color:#fff;background:linear-gradient(110deg,#b5102b,#ed3955)}
-    .note{font-size:.83rem;color:var(--muted)}.status-approved{color:#087b50}.status-rejected{color:#d12448}.status-pending{color:#9c6412}
-    [hidden]{display:none!important}.receipt-items{margin:20px 0}.receipt-items h2,.progress h2{font-size:1.1rem;margin:0 0 10px}.receipt-line{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.receipt-line strong{white-space:nowrap}.progress{margin:24px 0}.progress ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.progress li{font-size:.78rem;color:var(--muted);border-top:3px solid var(--line);padding-top:8px}.progress li.done{border-color:#229469;color:var(--text);font-weight:700}.test-banner{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700}.success-icon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#16865920;color:#168659;font-size:30px;margin-bottom:14px}.card{width:min(680px,100%)}.detail strong{word-break:normal;overflow-wrap:anywhere}.primary{background:#09233f}.note a{color:inherit}
-    @media(max-width:520px){.card{padding:27px 20px}}
-  </style>
-<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/></head>
-<body>
-<header><a href="index.html">SOLUCAR MÁS</a></header>
-<main><section aria-live="polite" class="card">
-<div class="success-icon" id="successIcon" hidden aria-hidden="true">✓</div><p class="stamp">Transbank · Webpay Plus</p>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Resultado de tu pago | Solucar Más</title>
+<meta content="Revisa la confirmación de tu pago en Solucar Más mediante Transbank." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
+<script id="solucar-device-theme">(function(){
+  const key='solucar-theme';
+  const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function saved(){try{const x=localStorage.getItem(key);return x==='dark'||x==='light'?x:null}catch(e){return null}}
+  function apply(){document.documentElement.dataset.theme=saved()||(preference&&preference.matches?'dark':'light');}
+  apply();
+  if(preference){const change=()=>{if(!saved())apply()};
+    if(preference.addEventListener)preference.addEventListener('change',change);
+    else if(preference.addListener)preference.addListener(change);
+  }
+})();</script>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<meta content="noindex,nofollow" name="robots"/><meta name="referrer" content="no-referrer"/>
+</head>
+<body data-page="resultado">
+<!-- parcial:cabecera-simple -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab cab-simple" id="cabecera"><div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<nav class="cab-enlaces" aria-label="Navegación principal"><a href="tienda.html">Catálogo</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#contacto">Contacto</a><a href="tel:+56922524480">+56 9 2252 4480</a></nav>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"><svg class="tema-luna" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg><svg class="tema-sol" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<a class="cab-accion" id="accountOpen" href="cuenta.html" aria-label="Mi cuenta: iniciar sesión, crear cuenta o ver mis pedidos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="cab-txt" aria-hidden="true">Cuenta</span></a>
+</div></div></header>
+<!-- /parcial:cabecera-simple -->
+<main id="main" class="recibo"><section aria-live="polite" class="recibo-hoja" id="resultCard" data-kind="pending">
+<div class="recibo-sello" id="successIcon" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
 <h1 id="resultTitle">Verificando tu pago…</h1>
-<p id="resultMessage">Consultando el estado real del pedido con SOLUCAR MÁS. La página no confirma pagos basándose en la dirección del navegador.</p>
-<div class="detail" hidden="" id="receiptDetails">
+<p class="recibo-mensaje" id="resultMessage">Consultando el estado real del pedido con Solucar Más. La página no confirma pagos basándose en la dirección del navegador.</p>
+<p class="pay-alert" id="testBanner" hidden>Modo de integración: esta operación no corresponde a una compra real.</p>
+<div class="recibo-datos" hidden id="receiptDetails">
 <div><span>Orden</span><strong id="receiptOrder">—</strong></div>
 <div><span>Total del pedido</span><strong id="receiptAmount">—</strong></div>
 <div><span>Estado</span><strong id="receiptStatus">—</strong></div>
 </div>
-<p class="test-banner" id="testBanner" hidden>Modo de integración: esta operación no corresponde a una compra real.</p>
-<section class="receipt-items" id="receiptItems" hidden><h2>Resumen de tu pedido</h2><div id="receiptLines"></div></section>
-<section class="progress" id="receiptProgress" hidden><h2>Estado del pedido</h2><ol><li>Pago recibido</li><li>En preparación</li><li>Listo para despacho</li><li>Despachado</li><li>Entregado</li><li hidden>Entrega no concretada</li></ol></section>
-<p class="note" id="receiptAccount" hidden></p><p class="note" id="receiptMail" hidden></p>
-<p class="note">¿Tienes dudas? Escríbenos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a> e indica el número de orden. No vuelvas a pagar si el estado es incierto.</p>
-<div class="actions"><a class="btn primary" id="ordersLink" href="cuenta.html" hidden>Ver mis pedidos</a><a class="btn" href="index.html">Volver al inicio</a><a class="btn" href="tienda.html">Ir a la tienda</a><button class="btn" id="retryButton" type="button">Consultar nuevamente</button></div>
+<section class="recibo-lineas" id="receiptItems" hidden><h2>Resumen de tu pedido</h2><div id="receiptLines"></div></section>
+<section class="avance" id="receiptProgress" hidden><h2>Estado del pedido</h2><ol><li>Pago recibido</li><li>En preparación</li><li>Listo para despacho</li><li>Despachado</li><li>Entregado</li><li hidden>Entrega no concretada</li></ol></section>
+<p id="receiptAccount" hidden></p><p id="receiptMail" hidden></p>
+<div class="sm2-actions"><a class="button button-primary" id="ordersLink" href="cuenta.html" hidden>Ver mis pedidos</a><a class="button button-primary" id="payAgain" href="pago.html" hidden>Volver a intentar el pago</a><a class="button button-outline" href="tienda.html">Ir al catálogo</a><button class="button button-outline" id="retryButton" type="button">Consultar nuevamente</button></div>
+<p class="pay-help">¿Tienes dudas? Escríbenos a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a> e indica el número de orden. No vuelvas a pagar si el estado es incierto. Pago procesado por Transbank con Webpay Plus.</p>
 </section></main>
-<script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script>
+<!-- parcial:pie-simple -->
+<footer class="pie-simple"><div class="caja"><span>© <span id="year">2026</span> Solucar Más</span><nav aria-label="Información"><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></nav></div></footer>
+<!-- /parcial:pie-simple -->
+<script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="basico.js?v=20261230"></script>
 <script>
   (() => {
     'use strict';
-    try { const theme = localStorage.getItem('solucar-theme'); if (theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}
     const $ = s => document.querySelector(s);
     const id = new URLSearchParams(location.search).get('pedido') || '';
     const cfg = window.SOLUCAR_AUTH_CONFIG || {};
@@ -59,7 +69,7 @@
     };
     function message(title, detail, kind='pending') {
       $('#resultTitle').textContent = title;
-      $('#resultTitle').className = 'status-' + kind;
+      $('#resultCard').dataset.kind = kind;
       $('#resultMessage').textContent = detail;
     }
     function clearPurchasedCart(pedido) {
@@ -91,11 +101,13 @@
         const paid = data.estado === 'authorized';
         $('#testBanner').hidden = !data.prueba;
         $('#successIcon').hidden = !paid;
+        // Solo se ofrece reintentar cuando Transbank confirmó que no hubo cobro. El carrito sigue guardado.
+        $('#payAgain').hidden = !['rejected', 'aborted', 'failed'].includes(data.estado);
         $('#receiptItems').hidden = !Array.isArray(data.productos) || !data.productos.length;
         const root=$('#receiptLines');root.replaceChildren();
         for(const product of data.productos||[]){const row=document.createElement('div');row.className='receipt-line';const name=document.createElement('span');name.textContent=`${product.nombre} × ${product.cantidad}`;const price=document.createElement('strong');price.textContent=Number.isFinite(product.subtotal)?cash(product.subtotal):'';row.append(name,price);root.append(row);}
         if(data.descuento>0){const row=document.createElement('div');row.className='receipt-line';row.textContent='Descuento aplicado: −'+cash(data.descuento);root.append(row);}
-        if(deliveryText){const line=document.createElement('div');line.className='receipt-line';line.textContent=data.method==='retiro'?'Retiro en tienda · Gratis':(data.method==='blue'?'Blue Express · ':'Despacho Solucar Más · ')+cash(data.shipping);root.append(line);}
+        if(deliveryText){const line=document.createElement('div');line.className='receipt-line';line.textContent=data.method==='retiro'?'Retiro en tienda: gratis':(data.method==='blue'?'Blue Express: ':'Despacho Solucar Más: ')+cash(data.shipping);root.append(line);}
         if(data.method==='retiro'){const nodes=$('#receiptProgress').querySelectorAll('li');nodes[2].textContent='Listo para retiro';nodes[3].hidden=true;}
         $('#receiptProgress').hidden = !paid || !data.despacho;
         const steps=['Pago recibido','En preparación','Listo para despacho','Despachado','Entregado','Entrega no concretada'];
@@ -110,7 +122,7 @@
           try { sessionStorage.removeItem('sm-envio-v1'); } catch {}
         }
       } catch (error) {
-        for(const id of ['receiptDetails','receiptItems','receiptProgress','receiptAccount','receiptMail','ordersLink','successIcon','testBanner'])$('#'+id).hidden=true;
+        for(const id of ['receiptDetails','receiptItems','receiptProgress','receiptAccount','receiptMail','ordersLink','successIcon','testBanner','payAgain'])$('#'+id).hidden=true;
         message('No se pudo verificar el resultado', 'No podemos asegurar que la transacción haya sido aprobada. ' + (error.message || '') + ' Consulta con la tienda antes de volver a pagar.', 'pending');
       }
     }
@@ -118,5 +130,4 @@
     load();
   })();
   </script>
-</body>
-</html>
+</body></html>

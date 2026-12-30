@@ -54,67 +54,60 @@
     for(const town of towns){const o=document.createElement('option');o.value=town;dl.append(o)}
     input.setAttribute('list',dl.id);input.parentNode.append(dl);
   }
+  /* Menú: banda azul en computador y panel lateral en teléfono. «Categorías» se despliega en ambos. */
   function enhanceSiteNavigation() {
-    const header = document.querySelector('.sm-site-header');
-    const nav = header?.querySelector('#mainNav');
-    const toggle = header?.querySelector('#menuToggle');
+    const nav = document.querySelector('#mainNav'), toggle = document.querySelector('#menuToggle');
     if (!nav || !toggle) return;
+    const mobile = window.matchMedia('(max-width: 999px)');
+    const links = [...nav.querySelectorAll('.barra-fila > a[href]')];
+    const catBtn = nav.querySelector('#catMenuBtn'), catMenu = nav.querySelector('#catMenu'), closeBtn = nav.querySelector('#menuClose'), veil = document.querySelector('#menuVelo');
 
-    const mobile = window.matchMedia('(max-width: 850px)');
-    const links = [...nav.querySelectorAll('a[href]')];
+    const setCategories = open => {
+      if (!catBtn || !catMenu) return;
+      catBtn.setAttribute('aria-expanded', String(open)); catMenu.hidden = !open;
+      if (open) document.dispatchEvent(new CustomEvent('sm:menu'));
+    };
+    const categoriesOpen = () => catBtn?.getAttribute('aria-expanded') === 'true';
     const setOpen = open => {
-      nav.classList.toggle('open', open);
+      nav.classList.toggle('open', open); veil?.classList.toggle('open', open);
       nav.inert = mobile.matches && !open;
+      document.body.style.overflow = mobile.matches && open ? 'hidden' : '';
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      if (!open) setCategories(false);
     };
     const isOpen = () => mobile.matches && nav.classList.contains('open');
-    const close = (returnFocus = false) => {
-      setOpen(false);
-      if (returnFocus) toggle.focus({ preventScroll: true });
-    };
+    const close = (returnFocus = false) => { setOpen(false); if (returnFocus) toggle.focus({ preventScroll: true }); };
+
     const path = url => url.pathname.replace(/\/index\.html$/, '/');
     const markCurrentLink = () => {
-      const current = new URL(window.location.href);
-      const currentPath = path(current);
-      const local = links.filter(link => path(new URL(link.href)) === currentPath);
-      if (!local.length) return;
-      const active = local.find(link => new URL(link.href).hash === current.hash)
-        || local.find(link => !new URL(link.href).hash);
+      const current = new URL(window.location.href), local = links.filter(link => path(new URL(link.href)) === path(current));
+      const active = local.find(link => new URL(link.href).hash === current.hash) || local.find(link => !new URL(link.href).hash);
       for (const link of links) {
-        link.classList.toggle('active', link === active);
         if (link === active) link.setAttribute('aria-current', new URL(link.href).hash ? 'location' : 'page');
         else link.removeAttribute('aria-current');
       }
     };
 
-    nav.addEventListener('click', event => {
-      if (mobile.matches && event.target.closest('a[href]')) close();
-    });
-    toggle.addEventListener('click', () => {
-      if (!mobile.matches) return;
-      const open = !isOpen();
-      setOpen(open);
-      if (open) links[0]?.focus({ preventScroll: true });
-    });
+    toggle.addEventListener('click', () => { if (!mobile.matches) return; const open = !isOpen(); setOpen(open); if (open) closeBtn?.focus({ preventScroll: true }); });
+    closeBtn?.addEventListener('click', () => close(true));
+    veil?.addEventListener('click', () => close(true));
+    catBtn?.addEventListener('click', () => setCategories(!categoriesOpen()));
+    nav.addEventListener('click', event => { if (event.target.closest('a[href]')) { if (mobile.matches) close(); else setCategories(false); } });
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !isOpen()) return;
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
+      if (event.key !== 'Escape') return;
+      if (isOpen()) { event.preventDefault(); event.stopPropagation(); close(true); }
+      else if (!mobile.matches && categoriesOpen()) { event.preventDefault(); event.stopPropagation(); setCategories(false); catBtn.focus({ preventScroll: true }); }
     }, true);
-    document.addEventListener('click', event => {
-      if (isOpen() && !nav.contains(event.target) && !toggle.contains(event.target)) {
-        close(nav.contains(document.activeElement));
-      }
-    });
-    document.addEventListener('focusin', event => {
-      if (isOpen() && !nav.contains(event.target) && !toggle.contains(event.target)) close();
-    });
-    mobile.addEventListener('change', () => close());
+    const leave = event => {
+      if (nav.contains(event.target)) { if (!mobile.matches && categoriesOpen() && !catMenu.contains(event.target) && !catBtn.contains(event.target)) setCategories(false); return; }
+      if (toggle.contains(event.target)) return;
+      if (isOpen()) close(); else if (!mobile.matches && categoriesOpen()) setCategories(false);
+    };
+    document.addEventListener('pointerdown', leave); document.addEventListener('focusin', leave);
+    mobile.addEventListener('change', () => { setCategories(false); close(); });
     window.addEventListener('hashchange', markCurrentLink);
-    close();
-    markCurrentLink();
+    close(); markCurrentLink();
   }
   function init(){addVisibilityButtons();enhanceProfilePhone();addTownSuggestions();enhanceSiteNavigation()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

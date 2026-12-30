@@ -1,66 +1,50 @@
-<!doctype html>
-<html lang="es" data-theme="light">
-<head>
-  <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#1565e8">
-  <meta name="description" content="Confirmación de recepción de cotizaciones en SOLUCAR MÁS.">
-  <title>Cotización recibida | SOLUCAR MÁS</title>
-  <script>
-    (function(){
-      try {
-        const saved=localStorage.getItem('solucar-theme');
-        document.documentElement.dataset.theme=saved==='dark'||saved!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-      }catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
-    })();
-  </script>
-  <style>
-    :root{color-scheme:light;--bg:#edf3fa;--card:#fff;--ink:#0d1b2d;--muted:#536477;--line:#d9e3ef;--accent:#1565e8;--accent-hover:#0f57c7;--accent-soft:#e9f2ff;--accent-ink:#0f57c7;--shadow:0 24px 70px rgba(13,39,78,.10)}
-    html[data-theme="dark"]{color-scheme:dark;--bg:#081321;--card:#142136;--ink:#f1f6ff;--muted:#b3c5d8;--line:#2a4059;--accent:#e33549;--accent-hover:#ff5265;--accent-soft:#382432;--accent-ink:#ff7080;--shadow:0 26px 70px rgba(0,0,0,.27)}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
-    .shell{width:min(1120px,calc(100% - 36px));margin:0 auto}
-    header{border-bottom:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px rgba(12,28,48,.06)}
-    .brand{display:inline-flex;align-items:center;min-height:94px}
-    .brand img{display:block;width:185px;max-width:58vw;height:78px;object-fit:contain}
-    
-    main{width:min(760px,calc(100% - 32px));margin:auto;flex:1;display:grid;place-items:center;padding:38px 0 76px}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:25px;box-shadow:var(--shadow);padding:clamp(28px,6vw,66px) clamp(22px,5vw,55px);width:100%;text-align:center}
-    .symbol{width:86px;height:86px;display:grid;place-items:center;margin:0 auto 27px;background:var(--accent-soft);color:var(--accent);border-radius:50%}
-    .symbol svg{width:47px;height:47px}
-    h1{font-size:clamp(2rem,5vw,3.55rem);font-weight:850;letter-spacing:-.052em;line-height:1.13;margin:0 auto 23px;max-width:650px}
-    .lead{color:var(--muted);line-height:1.7;font-size:clamp(1rem,2vw,1.16rem);max-width:560px;margin:0 auto 22px}
-    .reference{display:inline-flex;align-items:center;gap:9px;margin:3px auto 29px;padding:13px 19px;background:var(--accent-soft);border-radius:11px;color:var(--ink);font-weight:750;font-size:.94rem;max-width:100%;overflow-wrap:anywhere}
-    .reference strong{color:var(--accent-ink)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:224px;min-height:55px;padding:14px 27px;background:var(--accent);color:white;font-size:1rem;font-weight:800;border-radius:11px;text-decoration:none;transition:background .2s,transform .2s}
-    .btn:hover{background:var(--accent-hover);transform:translateY(-1px)}
-    .muted{font-size:.82rem;color:var(--muted);margin:19px 0 0}
-    .spinner{height:39px;width:39px;border-radius:50%;border:4px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    footer{padding:19px 15px;text-align:center;border-top:1px solid var(--line);color:var(--muted);font-size:.79rem}
-    @media(max-width:520px){.brand{min-height:75px}.brand img{height:65px;width:155px}.panel{border-radius:18px}.symbol{height:72px;width:72px}.symbol svg{width:39px;height:39px}.btn{width:100%}}
-    [hidden]{display:none!important}
-  </style>
+<!DOCTYPE html>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Cotización recibida | Solucar Más</title>
+<meta content="Confirmación de recepción de cotizaciones en Solucar Más." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
+<script id="solucar-device-theme">(function(){
+  const key='solucar-theme';
+  const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function saved(){try{const x=localStorage.getItem(key);return x==='dark'||x==='light'?x:null}catch(e){return null}}
+  function apply(){document.documentElement.dataset.theme=saved()||(preference&&preference.matches?'dark':'light');}
+  apply();
+  if(preference){const change=()=>{if(!saved())apply()};
+    if(preference.addEventListener)preference.addEventListener('change',change);
+    else if(preference.addListener)preference.addListener(change);
+  }
+})();</script>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<meta content="noindex, nofollow" name="robots"/>
 </head>
-<body>
-  <header><div class="shell"><a class="brand" href="index.html" aria-label="Ir al inicio de SOLUCAR MÁS"><img src="logo-claro.png" id="receiptLogo" alt="SOLUCAR MÁS"></a></div></header>
-  <main>
-    <section class="panel" aria-live="polite">
-      <div class="symbol" aria-hidden="true" id="symbol"><span class="spinner"></span></div>
-      <h1 id="heading">Estamos enviando tu cotización…</h1>
-      <p class="lead" id="message">Estamos comprobando la recepción de tu solicitud. No cierres esta pestaña todavía.</p>
-      <p id="reference" class="reference" hidden></p>
-      <a href="index.html" class="btn" id="backHome" hidden>Volver al inicio <span aria-hidden="true">→</span></a>
-      <p class="muted" id="note">La confirmación aparecerá cuando el servidor responda correctamente.</p>
-    </section>
-  </main>
-  <footer>© SOLUCAR MÁS · Soluciones automotrices</footer>
-  <script>
+<body data-page="recibida">
+<!-- parcial:cabecera-simple -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab cab-simple" id="cabecera"><div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<nav class="cab-enlaces" aria-label="Navegación principal"><a href="tienda.html">Catálogo</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#contacto">Contacto</a><a href="tel:+56922524480">+56 9 2252 4480</a></nav>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"><svg class="tema-luna" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg><svg class="tema-sol" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<a class="cab-accion" id="accountOpen" href="cuenta.html" aria-label="Mi cuenta: iniciar sesión, crear cuenta o ver mis pedidos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="cab-txt" aria-hidden="true">Cuenta</span></a>
+</div></div></header>
+<!-- /parcial:cabecera-simple -->
+<main id="main" class="recibo"><section class="recibo-hoja" id="receiptCard" data-kind="pending" aria-live="polite">
+<div class="recibo-sello" aria-hidden="true" id="symbol"><span class="espera-giro"></span></div>
+<h1 id="heading">Estamos enviando tu cotización…</h1>
+<p class="recibo-mensaje" id="message">Estamos comprobando la recepción de tu solicitud. No cierres esta pestaña todavía.</p>
+<p id="reference" class="recibo-referencia" hidden></p>
+<p class="pay-help" id="note">La confirmación aparecerá cuando el servidor responda correctamente.</p>
+<div class="sm2-actions" id="backHome" hidden><a class="button button-primary" href="tienda.html">Ver el catálogo mientras tanto</a><a class="button button-outline" href="index.html">Volver al inicio</a></div>
+</section></main>
+<!-- parcial:pie-simple -->
+<footer class="pie-simple"><div class="caja"><span>© <span id="year">2026</span> Solucar Más</span><nav aria-label="Información"><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></nav></div></footer>
+<!-- /parcial:pie-simple -->
+<script defer src="basico.js?v=20261230"></script>
+<script>
     (function(){
       'use strict';
-      // Un solo elemento de imagen; se actualiza su archivo según el tema.
-      const receiptLogo=document.getElementById('receiptLogo');
-      if(receiptLogo && document.documentElement.dataset.theme==='dark')receiptLogo.src='logo-oscuro.png';
       const receiptKey='solucar-cotizacion-recibida-v20';
       const heading=document.getElementById('heading');
       const message=document.getElementById('message');
@@ -68,12 +52,13 @@
       const symbol=document.getElementById('symbol');
       const home=document.getElementById('backHome');
       const note=document.getElementById('note');
-      const check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.4 3.4L17 8.8"/></svg>';
+      const card=document.getElementById('receiptCard');
+      const check='<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
       function render(){
         if(location.hash!=='#recibida'){
           if(!window.opener){
             heading.textContent='Consulta el estado de tu cotización';
-            message.textContent='Esta pantalla aparece automáticamente después de que SOLUCAR MÁS confirma la recepción de una solicitud.';
+            message.textContent='Esta pantalla aparece automáticamente después de que Solucar Más confirma la recepción de una solicitud.';
             symbol.textContent='i';
             home.hidden=false;
             note.hidden=true;
@@ -90,8 +75,8 @@
           return;
         }
         heading.textContent='Tu cotización ha sido recibida';
-        message.textContent='¡Gracias por confiar en SOLUCAR MÁS! Recibimos correctamente tu solicitud y revisaremos los datos para responderte al correo que proporcionaste.';
-        symbol.innerHTML=check;
+        message.textContent='¡Gracias por confiar en Solucar Más! Recibimos correctamente tu solicitud y revisaremos los datos para responderte al correo que proporcionaste.';
+        symbol.innerHTML=check;card.dataset.kind='approved';
         if(receipt.reference){reference.hidden=false;reference.replaceChildren();const name=document.createElement('span');name.textContent='Número de solicitud:';const value=document.createElement('strong');value.textContent=receipt.reference;reference.append(name,value)}
         home.hidden=false;
         note.textContent='Este mensaje confirma la recepción de tu solicitud, no el precio ni la disponibilidad de los repuestos.';
@@ -101,5 +86,4 @@
       render();
     })();
   </script>
-</body>
-</html>
+</body></html>

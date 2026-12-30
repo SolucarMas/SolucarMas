@@ -1,160 +1,8 @@
 <!DOCTYPE html>
-
-<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en SOLUCAR MÁS." name="description"/><title>Pagar con Webpay Plus | SOLUCAR MÁS</title><link href="styles.css?v=solucar-system-theme-v11" rel="stylesheet"/><link href="pago.css?v=20261217env3" rel="stylesheet"/>
-<!-- SOLUCAR MÁS: diseño corporativo V9; estilos incorporados para evitar caché CSS antigua -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
-<style id="solucar-brand-v9">
-:root{color-scheme:light;--page:#fffafa;--surface:#fff;--surface2:#fff0f2;--ink:#111f35;--muted:#64748b;--line:#eddce0;--blue:#cf1735;--blue2:#e52743;--nav:#fff;--shadow:0 18px 55px rgba(17,42,83,.07);--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
-html[data-theme=dark]{color-scheme:dark;--page:#120d16;--surface:#211824;--surface2:#32202b;--ink:#f1f6ff;--muted:#99aec7;--line:#49303e;--nav:#1b131d;--shadow:0 22px 55px rgba(0,0,0,.2)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:98px}body{margin:0;background:var(--page);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.6;overflow-x:hidden;transition:background .35s,color .35s}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}svg{flex-shrink:0}h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{font-family:Manrope,'DM Sans',sans-serif;letter-spacing:-.055em;line-height:1.12}h1{font-size:clamp(2.75rem,6.2vw,5.9rem);font-weight:800}h2{font-size:clamp(2.1rem,4.5vw,3.8rem);font-weight:800}h3{font-size:1.32rem;font-weight:800}p{color:var(--muted)}.container{width:min(1190px,calc(100% - 44px));margin-inline:auto}.section{padding:105px 0}.section-tight{padding:70px 0}.eyebrow{display:inline-flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:800;color:var(--blue2);margin:0 0 18px}.eyebrow::before{content:'';height:2px;width:27px;background:currentColor}.blue-text{color:#d51a37}.text-gradient{background:linear-gradient(110deg,#ff7482,#d31536);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:1.06rem;max-width:640px}.section-heading{margin-bottom:40px}.section-heading p{max-width:600px}.button{border:0;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 22px;font-weight:800;font-size:.93rem;line-height:1.25;transition:transform .2s,box-shadow .2s,background .2s}.button:hover{transform:translateY(-2px)}.button-primary{color:white;background:linear-gradient(115deg,#b7102b,#ed3450);box-shadow:0 13px 34px rgba(194,24,53,.24)}.button-primary:hover{box-shadow:0 18px 40px rgba(194,24,53,.34)}.button-outline{color:var(--ink);background:var(--surface);border:1px solid var(--line)}.button-dark{background:#f5faff;color:#0c1b2c}.button-mini{padding:10px 14px;font-size:.8rem}.tag{border:1px solid rgba(236,61,89,.35);color:#ffd4d8;background:rgba(204,36,69,.15);border-radius:50px;padding:8px 13px;font-size:.78rem;font-weight:800;letter-spacing:.025em;display:inline-flex;gap:9px;align-items:center}.tag .dot{width:7px;height:7px;background:#ff7d88;border-radius:50%;box-shadow:0 0 15px #ef4057}
-.site-top{position:relative;z-index:35;background:#0a1e3b;color:#cbdffa;font-size:.76rem;font-weight:700}.top-inner{display:flex;align-items:center;justify-content:space-between;min-height:33px;gap:20px}.top-inner span{display:inline-flex;align-items:center;gap:8px}.top-inner a:hover{text-decoration:underline}.site-header{position:sticky;top:0;z-index:30;background:var(--nav);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);transition:background .3s,border .3s}.header-inner{height:84px;display:flex;align-items:center;gap:25px}.brand{display:inline-flex;align-items:center;flex-shrink:0}.brand img{height:55px;width:auto;max-width:225px}.logo-dark{display:none}html[data-theme=dark] .logo-dark{display:block}html[data-theme=dark] .logo-light{display:none}.main-nav{display:flex;gap:4px;margin-inline:auto;align-items:center}.main-nav a{white-space:nowrap;border-radius:11px;padding:10px 12px;font-size:.87rem;font-weight:800;color:var(--muted);transition:background .2s,color .2s}.main-nav a:hover{color:var(--ink);background:var(--surface2)}.main-nav a.active{background:rgba(201,30,61,.10);color:var(--blue2)}.header-actions{display:flex;align-items:center;gap:8px}.icon-button{width:41px;height:41px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--surface);position:relative}.icon-button:hover{border-color:var(--blue2)}.cart-badge{position:absolute;right:-6px;top:-7px;border:2px solid var(--nav);color:white;background:#ef4b54;border-radius:30px;min-width:20px;height:20px;display:grid;place-items:center;font-size:.65rem;font-weight:900;padding-inline:4px}.nav-toggle{display:none}.scroll-meter{height:3px;position:absolute;bottom:-2px;left:0;background:linear-gradient(90deg,#be1230,#ff6379);width:0;z-index:4}
-.hero{position:relative;overflow:hidden;background:#07192c;color:#fff;min-height:660px;display:flex;align-items:center;isolation:isolate}.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,17,32,.96) 2%,rgba(6,24,44,.89) 37%,rgba(7,23,42,.28) 100%),linear-gradient(0deg,rgba(5,17,32,.53),transparent 50%)}.hero-bg{position:absolute;inset:0;z-index:-2;background:#101f33}.hero-bg img{height:100%;width:100%;object-fit:cover;object-position:center}.hero-inner{padding:97px 0 110px}.hero h1{max-width:800px;margin:24px 0}.hero .hero-intro{font-size:1.07rem;max-width:570px;color:#c9d7eb;margin-bottom:30px}.hero-buttons{display:flex;flex-wrap:wrap;gap:12px}.hero .button-outline{background:rgba(255,255,255,.08);color:white;border-color:rgba(255,255,255,.28);backdrop-filter:blur(12px)}.hero-note{display:flex;gap:12px;align-items:center;margin-top:44px;color:#cfdeee;font-size:.81rem;font-weight:600}.hero-note .line{width:36px;height:1px;background:#f48b97}.hero-corner{position:absolute;right:5%;bottom:35px;z-index:1;color:#d4eafa;background:rgba(4,20,39,.55);padding:13px 17px;border:1px solid rgba(255,255,255,.2);border-radius:14px;backdrop-filter:blur(10px);font-size:.78rem}.hero-corner strong{display:block;font-size:1rem;color:white}.intro-strip{position:relative;margin-top:-1px;background:var(--surface);border-bottom:1px solid var(--line)}.intro-grid{display:grid;grid-template-columns:repeat(3,1fr)}.intro-item{padding:29px 28px;display:flex;align-items:center;gap:17px}.intro-item+.intro-item{border-left:1px solid var(--line)}.intro-item svg{color:var(--blue2)}.intro-item strong{display:block;font-weight:800;letter-spacing:-.015em}.intro-item small{display:block;color:var(--muted);line-height:1.4}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:75px;align-items:center}.photo-frame{position:relative;border-radius:27px;overflow:hidden;min-height:420px;background:#1a3553}.photo-frame img{height:100%;width:100%;position:absolute;inset:0;object-fit:cover}.photo-label{position:absolute;bottom:19px;left:19px;right:19px;padding:15px 18px;display:flex;gap:13px;align-items:center;border-radius:14px;color:white;background:rgba(5,20,37,.76);backdrop-filter:blur(12px);font-size:.82rem}.photo-label strong{display:block;font-size:.93rem}.check-list{margin:27px 0 30px;padding:0;list-style:none;display:grid;gap:13px}.check-list li{display:flex;align-items:flex-start;gap:10px;font-size:.97rem;font-weight:600}.check-list svg{color:#df2542;margin-top:3px}.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service-card,.surface-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:31px;box-shadow:var(--shadow)}.service-card{transition:transform .28s var(--ease),border .25s}.service-card:hover{transform:translateY(-7px);border-color:rgba(42,144,255,.45)}.service-icon{background:var(--surface2);width:59px;height:59px;border-radius:15px;display:grid;place-items:center;color:var(--blue2);margin-bottom:30px}.service-card h3{margin-bottom:13px}.service-card p{font-size:.92rem;margin-bottom:0}.service-no{font-size:.75rem;font-weight:900;color:var(--muted);display:block;margin-top:28px}.section-soft{background:var(--surface2)}.process{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.process-step{padding:24px 12px 20px 0;position:relative}.process-step::after{content:'';height:1px;background:var(--line);position:absolute;top:47px;left:78px;right:4px}.process-step:last-child::after{display:none}.step-no{height:50px;width:50px;display:grid;place-items:center;border:1px solid rgba(27,118,240,.25);border-radius:14px;color:var(--blue2);background:var(--surface);font-weight:900;margin-bottom:25px}.process-step h3{font-size:1.1rem;margin-bottom:9px}.process-step p{font-size:.91rem}.feature-banner{border-radius:26px;background:#071c33;color:#fff;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;position:relative;min-height:345px}.feature-banner .banner-text{padding:56px;position:relative;z-index:1}.feature-banner h2{font-size:clamp(2rem,3.8vw,3.3rem);margin:0 0 19px}.feature-banner p{color:#b9cde7}.banner-photo{position:relative;min-height:310px}.banner-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071c33,transparent 45%)}.banner-photo img{height:100%;width:100%;object-fit:cover;position:absolute;inset:0}.muted-info{font-size:.81rem;color:var(--muted)}.quote-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:55px;align-items:start}.quote-aside{position:sticky;top:130px}.quote-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:31px;box-shadow:var(--shadow)}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-weight:800;font-size:.83rem}.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--page);padding:13px 14px;border-radius:12px;color:var(--ink);width:100%;outline:none;transition:border .2s,box-shadow .2s}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(26,121,235,.12)}.field textarea{resize:vertical;min-height:115px}.form-actions{margin-top:23px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}.form-help{font-size:.78rem;color:var(--muted);margin:11px 0 0}.form-status{font-size:.82rem;font-weight:700;margin-top:12px}.footer{background:#07182b;color:#eaf5ff;padding:63px 0 24px}.footer .logo-light{display:none}.footer .logo-dark{display:block}.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:55px}.footer h4{margin:7px 0 18px;letter-spacing:.0em;font-size:.9rem}.footer a{display:block;font-size:.86rem;color:#b5c6dd;margin:9px 0}.footer a:hover{color:white}.footer p{color:#adbed4;font-size:.89rem;max-width:330px}.footer-bottom{border-top:1px solid rgba(255,255,255,.13);margin-top:44px;padding-top:22px;display:flex;gap:20px;align-items:center;justify-content:space-between;font-size:.78rem;color:#a9bdd5}
-.page-hero{background:#0b2039;color:white;padding:85px 0 72px;position:relative;overflow:hidden}.page-hero::after{content:'';width:580px;height:580px;background:radial-gradient(circle,rgba(28,133,255,.24),transparent 70%);position:absolute;right:-170px;top:-210px;pointer-events:none}.page-hero .container{position:relative;z-index:1}.page-hero h1{font-size:clamp(2.65rem,5.5vw,4.75rem);max-width:750px;margin:0 0 20px}.page-hero p{color:#c1d4e9;max-width:620px;margin:0}.store-info{background:var(--surface);border-bottom:1px solid var(--line);padding:17px 0;color:var(--muted);font-size:.8rem}.store-info .container{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.store-info span{display:flex;align-items:center;gap:8px}.store-bar{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:27px;flex-wrap:wrap}.search-filter{display:flex;gap:10px;flex-wrap:wrap}.searchbox{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;gap:9px;align-items:center;min-width:250px}.searchbox input{border:0;background:transparent;outline:0;width:100%;color:var(--ink);font-size:.86rem}.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:27px}.filter-chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:9px 16px;font-weight:800;color:var(--muted);font-size:.82rem}.filter-chip[aria-pressed=true]{border-color:var(--blue2);color:white;background:var(--blue)}.products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px}.product-card{background:var(--surface);border-radius:19px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .25s,border-color .25s}.product-card:hover{transform:translateY(-5px);border-color:#df2542}.product-image{height:208px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#e8f6ff 0,#ddeaf7 39%,#c9dbec 100%);position:relative;overflow:hidden}.product-image svg{width:115px;height:115px;color:#873d4c;filter:drop-shadow(0 15px 16px rgba(25,70,109,.12))}.product-image img{width:100%;height:100%;object-fit:cover}.product-image .product-label{position:absolute;top:12px;left:12px;background:#fff;color:#b91a36;padding:5px 10px;font-size:.66rem;border-radius:99px;font-weight:900}.product-content{padding:20px;flex:1;display:flex;flex-direction:column}.product-category{font-size:.7rem;font-weight:900;letter-spacing:.13em;color:var(--blue2);text-transform:uppercase}.product-content h3{font-size:1.04rem;letter-spacing:-.02em;line-height:1.4;margin:8px 0}.product-sub{color:var(--muted);font-size:.77rem;line-height:1.5}.product-bottom{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:end;gap:12px}.product-price{font-weight:900;font-size:1.25rem;letter-spacing:-.04em}.product-price small{display:block;color:var(--muted);font-size:.65rem;font-weight:600;letter-spacing:0}.add-product{width:42px;height:42px;border:0;border-radius:12px;background:var(--blue);color:white;font-size:1.4rem;display:grid;place-items:center}.add-product:hover{background:#a51330}.no-results{padding:40px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted)}.store-bottom{margin-top:66px;padding:32px;background:var(--surface);border-radius:22px;border:1px solid var(--line)}.store-bottom h2{font-size:1.55rem;margin:0 0 10px}.store-bottom p{margin-bottom:0;font-size:.9rem}
-.dialog-backdrop{position:fixed;inset:0;z-index:80;background:rgba(1,10,24,.72);opacity:0;pointer-events:none;transition:opacity .27s}.dialog-backdrop.open{opacity:1;pointer-events:auto}.cart-panel{position:fixed;right:0;top:0;bottom:0;width:min(460px,100%);z-index:81;background:var(--surface);transform:translateX(103%);transition:transform .35s var(--ease);display:flex;flex-direction:column;box-shadow:-15px 0 45px rgba(0,0,0,.16)}.cart-panel.open{transform:translateX(0)}.panel-header{padding:23px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-header h2{font-size:1.35rem;margin:0}.cart-items{padding:22px 24px;flex:1;overflow-y:auto}.cart-line{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:17px 0}.cart-line strong{font-size:.89rem;line-height:1.3;display:block}.cart-line small{color:var(--muted)}.quantity{display:flex;align-items:center;gap:12px;margin-top:10px}.quantity button{background:var(--surface2);color:var(--ink);border:1px solid var(--line);height:29px;width:29px;border-radius:8px}.qty-no{font-weight:800}.line-total{text-align:right;font-weight:900;font-size:.91rem}.remove-item{border:0;background:none;color:#e25761;font-size:.7rem;font-weight:800;margin-top:15px}.cart-footer{padding:23px 25px;border-top:1px solid var(--line)}.cart-total{display:flex;align-items:center;justify-content:space-between;font-size:1.17rem;font-weight:900}.cart-total span:last-child{font-size:1.4rem}.cart-footer p{font-size:.76rem;margin:10px 0 16px}.empty-cart{text-align:center;padding:38px 10px}.empty-cart svg{color:var(--blue2);margin:auto auto 20px}.empty-cart p{font-size:.91rem}.checkout-view{display:none}.checkout-view.active{display:block}.cart-main-view.hidden{display:none}.checkout-view .field{margin-top:13px}.checkout-view .form-actions{margin-top:18px}.checkout-view h3{font-size:1.12rem}.checkout-view .button{width:100%}.checkout-notice{background:var(--surface2);padding:11px 13px;border-radius:12px;font-size:.75rem;color:var(--muted);margin-top:13px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#122b4a;color:white;z-index:100;padding:13px 22px;border:1px solid #b55367;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-size:.88rem;font-weight:800;box-shadow:0 15px 30px rgba(0,0,0,.15)}.toast.show{opacity:1;transform:translate(-50%,0)}.legal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.legal-grid details{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:21px 23px}.legal-grid summary{cursor:pointer;font-weight:900}.legal-grid p{margin:12px 0 0;font-size:.89rem}.contact-panels{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}.contact-options{display:grid;gap:12px}.contact-options .surface-card{padding:23px}.contact-options h3{margin:0 0 9px;font-size:1.03rem}.contact-options p{margin:0;font-size:.9rem}.contact-options a{color:var(--blue2);font-weight:800;overflow-wrap:anywhere}.account-modal{position:fixed;inset:0;z-index:85;display:none;place-items:center;padding:22px}.account-modal.open{display:grid}.account-box{background:var(--surface);border-radius:22px;width:min(470px,100%);padding:30px;position:relative;box-shadow:0 30px 70px #0004}.account-box h2{font-size:1.7rem}.account-box p{font-size:.91rem}.account-box .close-account{position:absolute;right:15px;top:15px}.floating-top{position:fixed;bottom:24px;right:23px;z-index:25;border-radius:14px;background:var(--blue);color:#fff;border:0;width:45px;height:45px;display:grid;place-items:center;box-shadow:0 7px 20px #0002;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(10px)}.floating-top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
-.reveal{opacity:0;transform:translateY(38px);filter:blur(3px);transition:opacity .85s var(--ease),transform .85s var(--ease),filter .85s var(--ease)}.reveal.from-left{transform:translateX(-38px)}.reveal.from-right{transform:translateX(38px)}.reveal.in-view{opacity:1;transform:translate(0,0);filter:blur(0)}.delay-1{transition-delay:.07s}.delay-2{transition-delay:.14s}.delay-3{transition-delay:.21s}.delay-4{transition-delay:.28s}
-@media(max-width:1100px){.main-nav a{padding:9px 8px;font-size:.8rem}.header-inner{gap:12px}.brand img{height:47px;max-width:195px}.products-grid{grid-template-columns:repeat(3,1fr)}.split{gap:40px}.footer-grid{gap:28px}}
-@media(max-width:850px){.nav-toggle{display:inline-grid}.main-nav{display:none;position:absolute;top:84px;left:0;right:0;padding:16px 22px 22px;background:var(--nav);border-bottom:1px solid var(--line);box-shadow:var(--shadow);margin:0;flex-direction:column;align-items:stretch;gap:7px}.main-nav.open{display:flex}.main-nav a{font-size:.94rem;padding:13px}.header-inner{justify-content:space-between}.split,.quote-wrap,.contact-panels{grid-template-columns:1fr;gap:30px}.quote-aside{position:static}.intro-grid{grid-template-columns:1fr}.intro-item{padding:18px 0}.intro-item+.intro-item{border-left:0;border-top:1px solid var(--line)}.services{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:repeat(2,1fr)}.process-step::after{display:none}.feature-banner{grid-template-columns:1fr}.banner-photo{min-height:230px}.banner-photo::after{background:linear-gradient(0deg,#071c33,transparent 60%)}.feature-banner .banner-text{padding:35px}.footer-grid{grid-template-columns:repeat(2,1fr)}.hero{min-height:570px}.hero-corner{display:none}.hero-inner{padding:80px 0}}
-@media(max-width:580px){.container{width:min(100% - 32px,1190px)}.site-top{display:none}.header-inner{height:73px}.main-nav{top:73px}.brand img{height:45px;max-width:166px}.header-actions{gap:5px}.icon-button{width:39px;height:39px}.section{padding:72px 0}.section-tight{padding:55px 0}.hero h1{font-size:clamp(2.4rem,11vw,3.6rem)}.hero-inner{padding:65px 0 85px}.hero-note{margin-top:30px}.hero-buttons{flex-direction:column;align-items:stretch}.hero-buttons .button{text-align:center}.services,.process,.products-grid,.legal-grid{grid-template-columns:1fr}.photo-frame{min-height:300px}.quote-card,.service-card{padding:23px}.form-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:24px}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{align-items:flex-start;flex-direction:column}.page-hero{padding:70px 0 55px}.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product-image{height:140px}.product-image svg{width:82px;height:82px}.product-content{padding:13px}.product-content h3{font-size:.85rem}.product-price{font-size:1.04rem}.product-bottom{gap:3px}.add-product{height:35px;width:35px}.product-sub{font-size:.68rem}.searchbox{min-width:100%;width:100%}.store-bar{align-items:stretch}.search-filter{width:100%}.store-bottom{padding:23px}.page-hero h1{font-size:2.8rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}.reveal,.reveal.from-left,.reveal.from-right{opacity:1;transform:none;filter:none}}
-
-/* Panel flexible: el formulario no queda cortado en pantallas pequeñas. */
-#cartMain{display:flex;flex:1;flex-direction:column;min-height:0}#cartMain.hidden{display:none}#checkoutView.active{flex:1;min-height:0;overflow-y:auto}
-
-/* Logos vectoriales incrustados: visibles sin archivos externos */
-.brand svg{height:55px;width:auto;max-width:225px;display:block}
-.brand svg.logo-dark{display:none}
-html[data-theme="dark"] .brand svg.logo-light{display:none}
-html[data-theme="dark"] .brand svg.logo-dark{display:block}
-.footer .brand svg.logo-light{display:none}
-.footer .brand svg.logo-dark{display:block}
-@media(max-width:1100px){.brand svg{height:47px;max-width:195px}}
-@media(max-width:580px){.brand svg{height:45px;max-width:166px}}
-
-/* SOLUCAR MÁS · logo corporativo original con versiones día / noche */
-.brand img.logo-light,.brand img.logo-dark{width:74px;height:74px;max-width:none;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(2,28,65,.09))}
-.brand-name{display:flex;flex-direction:column;line-height:1.13;font-family:Manrope,'DM Sans',sans-serif;color:var(--ink)}
-.brand-name b{font-size:16px;letter-spacing:-.045em;font-weight:900;white-space:nowrap}
-.brand-name em{font-style:normal;color:#df2431}
-.brand-name small{letter-spacing:.11em;font-size:8px;font-weight:800;color:var(--muted)}
-.footer .brand img.logo-dark{display:block;width:86px;height:86px}
-.auth-nav-greeting{font-size:.76rem;white-space:nowrap;font-weight:800;margin-left:5px;color:var(--blue2)}
-#accountOpen{width:auto;min-width:41px;padding:0 9px;display:inline-flex;align-items:center;gap:4px}
-@media(max-width:1180px){.brand-name{display:none}.auth-nav-greeting{display:none}}
-@media(max-width:760px){.brand img.logo-light,.brand img.logo-dark{width:56px;height:56px}.auth-nav-greeting{display:none}}
-
-
-[hidden]{display:none!important}
-/* Actualización: logotipo aportado y acceso solo mediante icono de usuario */
-.site-header .header-inner{min-height:104px;height:auto}
-.site-header .brand{flex-shrink:0;line-height:0}
-.site-header .brand img.logo-light,.site-header .brand img.logo-dark{width:179px;height:auto;max-width:179px;object-fit:contain;filter:none}
-.site-header .brand-name{display:none!important}
-#accountOpen{width:43px;min-width:43px;height:43px;padding:0;display:inline-grid;place-items:center;gap:0}
-#accountOpen .auth-nav-greeting{display:none!important}
-#accountOpen:focus-visible,.icon-button:focus-visible,.main-nav a:focus-visible{outline:3px solid var(--blue2);outline-offset:3px}
-.footer .brand img.logo-dark{width:195px;height:auto;max-width:100%;filter:none}
-@media(max-width:1100px){.site-header .brand img.logo-light,.site-header .brand img.logo-dark{width:145px;max-width:145px}}
-@media(max-width:850px){.site-header .header-inner{min-height:92px}.main-nav{top:92px}}
-@media(max-width:580px){.site-header .brand img.logo-light,.site-header .brand img.logo-dark{width:133px;max-width:133px}.site-header .header-inner{min-height:84px}.main-nav{top:84px}.header-actions{gap:5px}.icon-button{width:39px;height:39px}#accountOpen{width:39px;min-width:39px;height:39px}}
-
-/* Medios de pago informativos: sin pasarela activa */
-.payment-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
-.payment-method-card{padding:25px;background:var(--surface);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
-.payment-method-card h3{margin:8px 0 12px}.payment-method-card p{margin:0}
-.payment-symbol{font-weight:800;color:var(--blue2);font-size:2rem}
-.payment-disclaimer{font-size:.86rem;margin:22px 0 0}
-#orderPayment{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px}
-@media(max-width:680px){.payment-method-grid{grid-template-columns:1fr}}
-
-/* SOLUCAR MÁS V5 — patente visible y fotografía de referencia */
-#quoteForm .plate-highlight{grid-column:1/-1;padding:17px 19px;border-radius:16px;background:linear-gradient(120deg,rgba(34,129,252,.12),rgba(42,151,255,.03));border:2px solid var(--blue2);box-shadow:0 10px 25px rgba(15,84,175,.06)}
-#quoteForm .plate-highlight label{color:var(--ink);letter-spacing:.05em;font-size:.87rem;font-weight:900}
-#quoteForm .plate-highlight input{font-size:1.2rem;letter-spacing:.13em;font-weight:800;text-transform:uppercase;min-height:54px}
-#quoteForm .plate-highlight small{display:block;line-height:1.45;margin-top:7px;color:var(--muted)}
-.product-image{position:relative;overflow:hidden}
-.product-image img{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:contain;padding:10px;background:#eff5fc;transition:transform .35s ease}
-.product-card:hover .product-image img{transform:scale(1.06)}
-.product-image .product-label{position:absolute;bottom:12px;left:12px;z-index:2}
-.feature-banner .banner-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
-@media(max-width:700px){#quoteForm .plate-highlight{padding:14px}}
-
-/* V6: cotizaciones claras e imágenes de catálogo */
-.quote-form-v6 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
-.quote-form-v6 .plate-highlight{grid-column:span 2;background:linear-gradient(110deg,rgba(33,121,230,.08),rgba(231,45,63,.05));padding:18px 18px 14px;border:1px solid #f15b72;border-radius:14px}
-.quote-form-v6 .plate-highlight label{font-weight:800;color:var(--ink)}
-.quote-form-v6 .plate-highlight input{text-transform:uppercase;font-weight:800;letter-spacing:.12em;border:2px solid #c61a35}
-.quote-form-v6 .plate-highlight small{display:block;margin-top:7px;color:var(--muted)}
-.quote-form-v6 .field.full{grid-column:1/-1}
-.quote-form-v6 #quoteStatus{padding-top:8px;font-weight:700}
-.product-image img{width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;background:linear-gradient(155deg,#f7f9fc,#e9eef5)}
-.product-label{font-size:.65rem;letter-spacing:.04em}
-@media(max-width:650px){.quote-form-v6 .form-grid{grid-template-columns:1fr}.quote-form-v6 .plate-highlight{grid-column:1}}
-
-/* V7: productos y mensajes de cotizaciones */
-.product-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;padding:9px;background:#fff}
-.product-image{overflow:hidden;background:#fff;min-height:175px}
-.form-status.is-error{color:#bd2537;font-weight:700}
-.form-status.is-success{color:#147c54;font-weight:700}
-.plate-highlight{border:1px solid #ea7887;border-radius:14px;padding:12px;background:rgba(225,36,67,.06)}
-
-/* Corrección final: la etiqueta no debe ocupar una segunda celda del grid junto a la fotografía. */
-.product-card .product-image{display:block!important;position:relative;height:208px!important;overflow:hidden;background:#fff}
-.product-card .product-image>img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:center;padding:8px;background:#fff}
-.product-card .product-image>.product-label{position:absolute!important;top:10px!important;left:10px!important;bottom:auto!important;width:auto;height:auto;display:inline-block;padding:4px 8px;z-index:1;border-radius:8px;background:rgba(255,255,255,.92)}
-@media(max-width:700px){.product-card .product-image{height:170px!important}}
-
-/* Identidad V8 — rojo y blanco, con azul marino reservado al logo */
-:root{--blue:#cf1735;--blue2:#e52743}
-html[data-theme="dark"]{--blue:#ff6a81;--blue2:#ff8497}
-.button-primary{background:linear-gradient(110deg,#b40e2a,#ec3652);box-shadow:0 12px 26px rgba(175,16,44,.22)}
-.button-primary:hover{box-shadow:0 16px 35px rgba(175,16,44,.32)}
-.text-gradient{background:linear-gradient(105deg,#ffb9c2,#f34865);-webkit-background-clip:text;background-clip:text;color:transparent}
-.blue-text{color:#d8213f}
-.site-header .main-nav a.active{background:#fff0f2;color:#b91030}
-html[data-theme=dark] .site-header .main-nav a.active{background:#462532;color:#ff8c9e}
-.plate-highlight{border-color:#f29aa6;background:#fff5f6}
-html[data-theme=dark] .plate-highlight{background:#3c2430;border-color:#ad4e64}
-:focus-visible{outline-color:#d92140}
-
-
-/* V9 — Identidad corporativa visible. Mantener la navegación y funcionalidades. */
-:root{--blue:#c81736;--blue2:#e52a48;--page:#fff9fa;--surface2:#fff0f2;--line:#eddce2}
-html[data-theme="dark"]{--blue:#ff7187;--blue2:#ff889b;--page:#110f18;--surface2:#34232e;--line:#47313c}
-/* Acciones de compra y cotización */
-.button-primary,.add-cart-button,.button-submit{background:linear-gradient(115deg,#bd102f,#e62c49)!important;border-color:#c81736!important;color:#fff!important}
-.button-primary:hover{background:linear-gradient(115deg,#9c0d27,#ce1839)!important}
-/* Elementos de navegación y categorías activas */
-.main-nav a.active,.filter-btn.active,.category-pill.active,.category-tab.active{background:#ffe8ed!important;color:#b4102f!important}
-html[data-theme="dark"] .main-nav a.active,html[data-theme="dark"] .filter-btn.active{background:#492330!important;color:#ff8da0!important}
-.blue-text,.eyebrow,.section-kicker{color:var(--blue2)!important}
-.text-gradient{background:linear-gradient(108deg,#ffb6c2,#fa3a5d)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.scroll-meter{background:linear-gradient(90deg,#b30e2d,#ee4360)!important}
-.product-card:hover{border-color:#d34b63}
-.product-image>.product-label{color:#b4102f!important}
-/* Mantener botones secundarios e íconos legibles */
-.icon-button:hover,.button-outline:hover{border-color:var(--blue2)!important}
-:focus-visible{outline-color:#cb1938}
-
-
-.payment-page{padding:44px 0 100px;min-height:calc(100vh - 160px)}
-.payment-back{display:inline-block;font-weight:800;color:var(--blue2);margin:6px 0 25px}.payment-back:hover{text-decoration:underline}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:42px}.step{font-weight:800;font-size:.79rem;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:50px;padding:8px 17px}.step.current{background:var(--blue);border-color:var(--blue);color:white}.step.done{color:var(--ink)}
-.payment-head{max-width:830px;margin-bottom:37px}.payment-head h1{font-size:clamp(2.3rem,4.5vw,4.4rem);margin:0 0 18px}.payment-head .lead{max-width:710px}
-.payment-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:25px;align-items:start}
-.pay-main{min-width:0}.pay-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px;margin-bottom:25px}.pay-card h2{font-size:1.6rem;margin-bottom:20px}.pay-num{color:var(--blue2);font-size:.75rem;font-weight:900;letter-spacing:.14em;margin:0 0 10px}
-.pay-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}.pay-fields .field{margin:0 0 5px}.pay-fields label{font-size:.85rem;font-weight:800;color:var(--ink);display:block;margin:0 0 7px}.pay-fields input,.pay-fields textarea{display:block;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--page);color:var(--ink)}.pay-fields input:focus,.pay-fields textarea:focus{outline:2px solid var(--blue2);outline-offset:1px}.pay-wide{grid-column:1/-1}
-.pay-options{display:grid;gap:12px;margin:22px 0}.pay-option{position:relative;display:flex;align-items:center;gap:16px;border:2px solid var(--line);padding:20px;border-radius:15px;cursor:pointer;background:var(--surface);transition:border-color .16s,background .16s}.pay-option:has(input:checked){border-color:var(--blue2);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}.pay-option:has(input:focus-visible){outline:3px solid var(--blue2);outline-offset:3px}.pay-option input{position:absolute;opacity:0;width:1px;height:1px}.pay-symbol{display:grid;place-items:center;width:49px;height:49px;flex-shrink:0;border-radius:13px;background:var(--surface2);font-size:1.7rem;color:var(--blue2);font-weight:900}.pay-option-body{flex:1;display:grid;gap:4px}.pay-option-body strong{font-weight:800;font-size:1rem;color:var(--ink)}.pay-option-body small{color:var(--muted);line-height:1.5}.pay-dot{width:20px;height:20px;border:2px solid var(--line);border-radius:50%;flex-shrink:0}.pay-option:has(input:checked) .pay-dot{border:6px solid var(--blue2);background:white}
-.pay-alert{padding:15px 17px;background:var(--surface2);border-radius:12px;border:1px solid var(--line);font-size:.84rem;line-height:1.6;color:var(--ink)}.pay-submit{width:100%;margin-top:12px}.pay-status{font-size:.87rem;line-height:1.7;color:var(--ink);margin:16px 0 0}.pay-help{font-size:.91rem;color:var(--muted);line-height:1.6}.pay-line{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.pay-line img{width:74px;height:64px;object-fit:contain;background:#e9f0f8;border-radius:9px}.pay-line strong{display:block;font-size:.84rem;line-height:1.35;color:var(--ink)}.pay-line small{display:block;color:var(--muted);font-size:.76rem;margin-top:4px}.pay-line b{color:var(--ink);font-size:.82rem;white-space:nowrap}.pay-total{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:20px 0;font-size:.92rem}.pay-total strong{font-size:1.5rem;color:var(--ink)}.pay-edit{color:var(--blue2);font-weight:800;font-size:.88rem}.pay-empty{background:var(--surface);border:1px solid var(--line);padding:40px;border-radius:18px;text-align:center}.pay-footer{border-top:1px solid var(--line);padding:30px 0;background:var(--nav);color:var(--muted);font-size:.82rem}
-[hidden]{display:none!important}@media(max-width:900px){.payment-layout{grid-template-columns:1fr}.pay-summary{order:-1}}@media(max-width:570px){.pay-card{padding:20px}.pay-fields{grid-template-columns:1fr}.pay-wide{grid-column:auto}.pay-line{grid-template-columns:60px minmax(0,1fr)}.pay-line img{width:60px}.pay-line b{grid-column:2}.steps{gap:5px}.step{font-size:.72rem;padding:7px 11px}}
-
-
-/* V9 — Pago independiente con acentos corporativos */
-.pay-option:has(input:checked){border-color:var(--blue)!important}
-.pay-num{color:var(--blue)!important}
-
-</style>
-<meta content="v9-rojo-blanco" name="solucar-version"/>
+<html data-theme="light" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Pagar con Webpay Plus | Solucar Más</title>
+<meta content="Revisa tu carrito y paga de forma segura con Webpay Plus de Transbank en Solucar Más." name="description"/>
+<meta content="#00183c" name="theme-color"/><meta content="catalogo-20261230" name="solucar-version"/>
 <script id="solucar-device-theme">(function(){
   const key='solucar-theme';
   const preference=window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -165,170 +13,83 @@ html[data-theme="dark"] .main-nav a.active,html[data-theme="dark"] .filter-btn.a
     if(preference.addEventListener)preference.addEventListener('change',change);
     else if(preference.addListener)preference.addListener(change);
   }
-})();</script><script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer="" src="pago.js?v=20261217rm24"></script>
-<!-- SOLUCAR MÁS V10: nuevo tema industrial, con colores fuertes y sin pasteles -->
-<style id="solucar-system-theme-v11">
-
-/* SOLUCAR MÁS V10 — ESTÉTICA INDUSTRIAL / ROJO INTENSO / GRIS ACERO.
-   Esta hoja se carga al final y sobreescribe V8/V9, sin tocar scripts. */
-:root{
- --page:#f1f3f6; --surface:#ffffff; --surface2:#e6eaf0;
- --ink:#111b29; --muted:#536170; --line:#ced5df; --nav:#ffffff;
- --blue:#c8102e; --blue2:#d5152b; --shadow:0 13px 34px rgba(10,22,37,.09);
- --radius:12px;
-}
-html[data-theme="dark"]{
- --page:#0b121b; --surface:#17212d; --surface2:#202d3b;
- --ink:#f4f6f8; --muted:#acbac9; --line:#354659; --nav:#111b27;
- --blue:#f02b44; --blue2:#ff4356; --shadow:0 15px 35px #0006;
-}
-body{background:var(--page)!important;color:var(--ink)}
-.site-top{background:#0a1624!important;color:#e6ebf2}
-.site-header{background:var(--nav)!important;border-bottom:3px solid #b81027!important;box-shadow:0 7px 25px #0a162412}
-.main-nav a{border-radius:7px!important}
-.main-nav a.active,.filter-chip[aria-pressed="true"],.filter-chip.active,
-.filter-btn.active,.category-pill.active,.category-tab.active{
- background:#bd122b!important;color:#fff!important;border-color:#bd122b!important;
- box-shadow:0 4px 14px #ba13272b!important
-}
-html[data-theme="dark"] .main-nav a.active,
-html[data-theme="dark"] .filter-chip[aria-pressed="true"],
-html[data-theme="dark"] .filter-btn.active{background:#c8102e!important;color:#fff!important}
-.main-nav a:not(.active):hover{background:var(--surface2)!important}
-.icon-button{border-radius:8px!important}
-.icon-button:hover{color:#c8102e!important;border-color:#c8102e!important}
-.scroll-meter{background:#d71931!important}
-.hero{background:#07111d!important}
-.hero::after{background:linear-gradient(90deg,rgba(5,13,23,.96) 0%,rgba(6,16,29,.9) 45%,rgba(6,16,29,.32) 100%)!important}
-.hero .text-gradient,.text-gradient{
- background:linear-gradient(115deg,#f73748 5%,#da142b 95%)!important;
- -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-}
-.blue-text,.eyebrow,.section-kicker,.auth-eyebrow{color:#be142c!important}
-html[data-theme="dark"] .blue-text,html[data-theme="dark"] .eyebrow{color:#ff4c60!important}
-.eyebrow::before{background:#d31630!important}
-.tag{background:#191f28!important;border-color:#e2384a!important;color:#fff!important}
-.tag .dot{background:#eb203a!important;box-shadow:0 0 13px #e01d3e!important}
-.button,.btn,.button-primary,.add-cart-button,.button-submit{border-radius:8px!important}
-.button-primary,.add-cart-button,.button-submit{
- background:#c8102e!important;border:1px solid #a40d24!important;color:white!important;
- box-shadow:0 8px 21px #a3102c35!important
-}
-.button-primary:hover,.add-cart-button:hover,.button-submit:hover{background:#a60924!important;box-shadow:0 10px 24px #a3102c40!important}
-.button-outline{border-color:#aeb8c4!important}
-.section-soft,.intro-strip{background:var(--surface2)!important}
-.service-card,.product-card,.quote-card,.info-card,.feature-card,.process-card{
- border-radius:11px!important;border-color:var(--line)!important;box-shadow:0 6px 22px #0c19250b
-}
-.service-card:hover,.product-card:hover{border-color:#c8102e!important}
-.product-card .product-image{background:#fff!important;border-bottom:1px solid #dee3eb}
-.product-card .product-image>.product-label{background:#fff!important;color:#a60e26!important;border:1px solid #d7dce5}
-.filter-chip{border-radius:8px!important;background:var(--surface)!important;color:var(--ink)!important}
-.filter-chip[aria-pressed="true"],.filter-chip.active{background:#bd122b!important;color:white!important}
-.quote-card .field input,.quote-card .field select,.quote-card .field textarea,
-input,select,textarea{border-radius:8px}
-.quote-form-v6 .plate-highlight,#quoteForm .plate-highlight,.plate-highlight{
- border:2px solid #bf122d!important;border-left:5px solid #bf122d!important;
- background:var(--surface2)!important;border-radius:9px!important
-}
-.quote-form-v6 .plate-highlight input{border-color:#ac1129!important}
-html[data-theme="dark"] .quote-form-v6 .plate-highlight,
-html[data-theme="dark"] #quoteForm .plate-highlight{background:#233142!important}
-.footer{background:#091522!important}
-.footer a:hover{color:#ff4c60}
-:focus-visible{outline:3px solid #d71936!important;outline-offset:3px}
-@media(max-width:760px){.header-inner{gap:10px}.hero{min-height:590px}}
-
-
-/* SOLUCAR MÁS V10 — pantalla de pago estilo industrial */
-.pay-card,.pay-option{border-radius:11px!important}
-.step{border-radius:7px!important;background:var(--surface2)!important}
-.step.current{background:#c8102e!important;color:white!important;border-color:#c8102e!important}
-.pay-option:has(input:checked){border-color:#c8102e!important;background:var(--surface2)!important}
-.pay-num,.payment-back{color:var(--blue2)!important}
-
-</style>
-<meta content="v10-industrial" name="solucar-version"/>
-<link href="tema-v15.css?v=15.1" rel="stylesheet"/><style>
-#paymentStatus{font-weight:700;margin-top:14px;min-height:1.5em}
-.pay-option:has(input:checked){border-color:#db2342!important;background:rgba(211,31,64,.06)}
-.pay-submit:disabled{cursor:not-allowed;opacity:.65}
-</style><style id="solucar-pago-admin-v2">
-.phone-combo{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface);min-height:48px}
-.phone-combo:focus-within{outline:2px solid var(--blue2);outline-offset:1px}
-.pay-fields .phone-combo select{width:118px;min-width:100px;max-width:130px;padding:10px 6px;background:var(--surface2);border:0;border-right:1px solid var(--line);color:var(--ink);border-radius:0;cursor:pointer}
-.pay-fields .phone-combo input{flex:1;min-width:0;border:0;outline:0;background:transparent;border-radius:0}
-.payment-single{display:flex;gap:16px;align-items:center;padding:22px;margin:22px 0;background:var(--surface2);border:2px solid var(--blue2);border-radius:12px}
-.payment-single .pay-option-body strong{font-size:1.04rem}.payment-single .pay-dot{margin-left:auto;border:6px solid var(--blue2);background:white}
-.pay-contact{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
-.pay-contact>strong{color:var(--ink)}.pay-contact p{margin:5px 0 12px;font-size:.85rem}
-.pay-contact-actions{display:flex;flex-wrap:wrap;gap:10px}.pay-contact-actions a{display:inline-flex;align-items:center;padding:10px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:800;font-size:.88rem}
-.pay-contact-actions a:hover{border-color:var(--blue2)}
-</style>
-<style id="solucar-checkout-toolbar-fix">
-/* Iconos propios: no dependen de un cargador de iconos de otra página. */
-.site-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-shrink:0;min-width:max-content}
-.site-header .header-actions .icon-button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:43px;min-width:43px;height:43px;padding:0;border-radius:11px;line-height:1;background:var(--surface,#17212d);border:1px solid var(--line,#354659);color:var(--ink,#f4f6f8);vertical-align:middle}
-.site-header .header-actions .icon-button .sm-header-icon{width:21px;height:21px;display:block;flex:none;stroke:currentColor;opacity:1;visibility:visible}
-.site-header .header-actions .icon-button:hover{border-color:var(--blue2,#f02b44);color:var(--blue2,#f02b44)}
-.site-header .header-actions .icon-button:focus-visible{outline:2px solid var(--blue2,#f02b44);outline-offset:3px}
-.site-header .header-actions .cart-badge{position:absolute;top:-8px;right:-7px;z-index:2}
-/* El botón móvil se oculta en escritorio y se activa cuando colapsa la navegación. */
-.site-header .header-actions .nav-toggle{display:none}
-@media(max-width:850px){.site-header .header-actions .nav-toggle{display:inline-flex}}
-@media(max-width:580px){.site-header .header-actions{gap:6px}.site-header .header-actions .icon-button{width:39px;min-width:39px;height:39px}}
-</style>
-<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/><link href="mejoras-20261105.css?v=1" rel="stylesheet"/><meta content="noindex,nofollow" name="robots"/><link rel="stylesheet" href="whatsapp-flotante.css?v=20261207"/><style>#discountLine[hidden]{display:none!important}html[data-theme="dark"] #orderPhoneCountry{background:#1e2b3a!important;color:#f2f6fc!important;color-scheme:dark}</style><link href="solucar-v2.css?v=20261206b" rel="stylesheet"/><link href="solucar-ui.css?v=menu-compartido-1" rel="stylesheet"/><link href="pulido-v3.css?v=20261208" rel="stylesheet"/></head><body data-page="checkout"><div class="site-top"><div class="container top-inner"><span>● Soluciones para vehículos de trabajo y flotas</span><span><a href="index.html#contacto">Atención y cotizaciones</a>  ·  <a href="informacion-comercial.html#despachos">Despachos y devoluciones</a></span></div></div><header class="site-header sm-site-header"><div class="scroll-meter" id="scrollMeter"></div><div class="container header-inner"><a aria-label="Ir al inicio de SOLUCAR MÁS" class="brand" href="index.html"><img alt="SOLUCAR MÁS, soluciones automotrices" class="logo-light" decoding="async" src="logo-claro.png"/><img alt="" class="logo-dark" decoding="async" src="logo-oscuro.png"/></a><nav aria-label="Navegación principal" class="main-nav" id="mainNav"><a href="index.html">Inicio</a><a href="index.html#cotizar">Cotizar</a><a href="tienda.html" aria-current="location">Tienda</a><a href="index.html#soluciones">Talleres y flotas</a><a href="index.html#contacto">Contactos</a></nav><div class="header-actions"><button aria-label="Cambiar entre modo claro y oscuro" class="icon-button" id="themeToggle" title="Cambiar tema" type="button"><svg aria-hidden="true" class="sm-header-icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><path d="M20.98 13a9 9 0 0 1-9.98-9.98A9 9 0 1 0 20.98 13Z"></path></svg></button><button aria-label="Iniciar sesión, crear cuenta o ver mi perfil" class="icon-button" data-account-url="cuenta.html" id="accountOpen" title="Iniciar sesión o crear cuenta" type="button"><svg aria-hidden="true" class="sm-header-icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></button><button aria-label="Abrir carrito de compras" class="icon-button" id="cartOpen" title="Ver carrito" type="button"><svg aria-hidden="true" class="sm-header-icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.5 14h12l2-10H6"></path></svg><span aria-hidden="true" class="cart-badge" data-count="0" id="cartBadge">0</span></button><button aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú" class="icon-button nav-toggle" id="menuToggle" type="button"><svg aria-hidden="true" class="sm-header-icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></div></header>
-<main class="payment-page"><div class="container">
-<a class="payment-back" href="tienda.html">← Volver a la tienda</a>
-<div class="payment-head"><h1>Tu pedido</h1></div>
-<div class="pay-empty" hidden="" id="emptyPaymentCart"><h2>Tu carrito está vacío</h2><p>Agrega algún producto desde la tienda antes de continuar.</p><a class="button button-primary" href="tienda.html">Ir a la tienda</a></div>
-<div class="pay-empty sm2-pay-state" id="catalogState" data-state="loading" aria-live="polite"><h2 id="catalogStateTitle">Verificando tu pedido…</h2><p id="catalogStateText">Estamos consultando los precios vigentes de los productos de tu carrito.</p><div class="sm2-actions"><button type="button" class="button button-primary" id="catalogRetry" hidden>Reintentar ahora</button><a class="button button-outline" href="tienda.html" id="catalogBack" hidden>Volver a la tienda</a></div></div>
+})();</script>
+<link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
+<link href="sitio.css?v=20261230" rel="stylesheet"/>
+<link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/>
+<meta content="noindex,nofollow" name="robots"/>
+<script src="supabase-config.js?v=webpay-20261104"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230"></script><script defer src="pago.js?v=20261230"></script>
+</head>
+<body data-page="checkout">
+<!-- parcial:cabecera-simple -->
+<a class="salto" href="#main">Saltar al contenido</a>
+<header class="cab cab-simple" id="cabecera"><div class="caja cab-fila">
+<a class="cab-logo" href="index.html" aria-label="Ir al inicio de Solucar Más"><img class="logo-light" src="logo-claro.png" alt="Solucar Más, soluciones automotrices" width="428" height="258"/><img class="logo-dark" src="logo-oscuro.png" alt="" width="428" height="258"/></a>
+<nav class="cab-enlaces" aria-label="Navegación principal"><a href="tienda.html">Catálogo</a><a href="index.html#cotizar">Cotizar por patente</a><a href="index.html#contacto">Contacto</a><a href="tel:+56922524480">+56 9 2252 4480</a></nav>
+<div class="cab-acciones">
+<button class="cab-accion cab-tema" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro"><svg class="tema-luna" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg><svg class="tema-sol" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<a class="cab-accion" id="accountOpen" href="cuenta.html" aria-label="Mi cuenta: iniciar sesión, crear cuenta o ver mis pedidos"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="cab-txt" aria-hidden="true">Cuenta</span></a>
+</div></div></header>
+<!-- /parcial:cabecera-simple -->
+<main id="main" class="pago"><div class="caja">
+<a class="volver" href="tienda.html">Volver al catálogo</a>
+<h1>Tu pedido</h1>
+<div class="aviso-pagina" hidden id="emptyPaymentCart"><h2>Tu carrito está vacío</h2><p>Agrega algún producto desde el catálogo antes de continuar.</p><div class="sm2-actions"><a class="button button-primary" href="tienda.html">Ir al catálogo</a></div></div>
+<div class="aviso-pagina" id="catalogState" data-state="loading" aria-live="polite"><h2 id="catalogStateTitle">Verificando tu pedido…</h2><p id="catalogStateText">Estamos consultando los precios vigentes de los productos de tu carrito.</p><div class="sm2-actions"><button type="button" class="button button-primary" id="catalogRetry" hidden>Reintentar ahora</button><a class="button button-outline" href="tienda.html" id="catalogBack" hidden>Volver al catálogo</a></div></div>
 <div id="paymentContent" hidden>
-<form id="paymentForm" class="payment-layout" method="post" action="#" data-sm-js-form>
-<section class="pay-main" aria-label="Datos y entrega">
-<article class="pay-card"><h2>Tus datos</h2><p class="pay-help" id="checkoutAccount">Compra como invitado o <a href="cuenta.html">inicia sesión</a> para guardar el pedido.</p><div class="pay-fields"><div class="field"><label for="orderName">Nombre y apellido *</label><input autocomplete="name" id="orderName" maxlength="100" name="nombre" placeholder="Tu nombre completo" required=""/></div><div class="field"><label for="orderEmail">Correo electrónico *</label><input autocomplete="email" id="orderEmail" name="correo" placeholder="correo@ejemplo.cl" required="" type="email"/></div><div class="field pay-wide"><label for="orderPhone">Teléfono *</label><div class="phone-combo"><select aria-label="Código telefónico de país" id="orderPhoneCountry"><option selected="" value="+56">🇨🇱 +56</option><option value="+54">🇦🇷 +54</option><option value="+591">🇧🇴 +591</option><option value="+55">🇧🇷 +55</option><option value="+57">🇨🇴 +57</option><option value="+593">🇪🇨 +593</option><option value="+595">🇵🇾 +595</option><option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option><option value="+58">🇻🇪 +58</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option></select><input autocomplete="tel-national" id="orderPhone" name="telefono" placeholder="9 1234 5678" required="" type="tel"/></div></div></div></article>
-
-<article class="pay-card" id="shippingCard">
-  <h2 id="deliveryHeading">¿Cómo quieres recibir tu pedido?</h2>
-  <div id="shippingOptions" role="radiogroup" aria-labelledby="deliveryHeading">
-    <label><input type="radio" id="shipPickup" name="metodo_envio" value="retiro" required checked/><span><b>Retiro en tienda</b><small>Solucar Más · Previa coordinación</small></span><strong>Gratis</strong></label>
-    <label><input type="radio" id="shipBlue" name="metodo_envio" value="blue"/><span><b>Blue Express</b><small>Envío a domicilio con seguimiento</small></span><strong id="blueCost">Según destino</strong></label>
-    <label><input type="radio" id="shipRM" name="metodo_envio" value="solucar_rm" disabled/><span><b>Despacho Solucar Más</b><small id="rmHours">Entrega hoy o mañana · Solo RM</small></span><strong>$3.990</strong></label>
-  </div>
-  <p id="deliveryTerms" class="pay-help" role="status"></p>
-  <label id="collectBox" hidden><input type="checkbox" id="collect" /><span>Ya confirmé el costo con Solucar Más y elijo envío por pagar. Pagaré el flete directamente a Blue Express al recibir.</span></label>
-  <fieldset id="addressFields" hidden disabled><legend>Dirección de entrega</legend>
-  <div class="pay-fields"><div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option value="Aysén">Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div><div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required=""/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div><div class="field"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div><div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div><div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div></div>
-  <details id="extraDelivery"><summary>Otro destinatario o indicaciones (opcional)</summary>
-    <div class="pay-fields"><div class="field pay-wide"><label for="orderRecipient">Nombre de quien recibe (opcional)</label><input id="orderRecipient" name="receptor" placeholder="Si lo dejas vacío, usaremos tu nombre" maxlength="100"/></div><div class="field pay-wide"><label for="orderNotes">Indicaciones (opcional)</label><textarea id="orderNotes" maxlength="1200" name="notas" placeholder="Ej. Dejar en conserjería" rows="2"></textarea></div></div>
-  </details>
-  </fieldset>
-</article>
+<form id="paymentForm" class="pago-fila" method="post" action="#" data-sm-js-form>
+<section class="pago-datos" aria-label="Datos y entrega">
+<div class="pago-bloque"><h2><span class="quote-step-number" aria-hidden="true">1</span>Tus datos</h2>
+<p class="pay-help" id="checkoutAccount">Compra como invitado o <a href="cuenta.html">inicia sesión</a> para guardar el pedido.</p>
+<div class="pay-fields">
+<div class="field"><label for="orderName">Nombre y apellido *</label><input autocomplete="name" id="orderName" maxlength="100" name="nombre" placeholder="Tu nombre completo" required/></div>
+<div class="field"><label for="orderEmail">Correo electrónico *</label><input autocomplete="email" id="orderEmail" name="correo" placeholder="correo@ejemplo.cl" required type="email"/></div>
+<div class="field"><label for="orderPhone">Teléfono *</label><div class="quote-phone"><select aria-label="Código telefónico de país" id="orderPhoneCountry"><option selected="" value="+56">🇨🇱 +56</option><option value="+54">🇦🇷 +54</option><option value="+591">🇧🇴 +591</option><option value="+55">🇧🇷 +55</option><option value="+57">🇨🇴 +57</option><option value="+593">🇪🇨 +593</option><option value="+595">🇵🇾 +595</option><option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option><option value="+58">🇻🇪 +58</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option></select><input autocomplete="tel-national" id="orderPhone" name="telefono" placeholder="9 1234 5678" required type="tel"/></div></div>
+</div></div>
+<div class="pago-bloque" id="shippingCard"><h2 id="deliveryHeading"><span class="quote-step-number" aria-hidden="true">2</span>¿Cómo quieres recibir tu pedido?</h2>
+<div class="entregas" id="shippingOptions" role="radiogroup" aria-labelledby="deliveryHeading">
+<label><input type="radio" id="shipPickup" name="metodo_envio" value="retiro" required checked/><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v9h16v-9M3 9.5 5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9.5 20v-5h5v5"/></svg><span><b>Retiro en tienda</b><small>Solucar Más, previa coordinación</small></span><strong>Gratis</strong></label>
+<label><input type="radio" id="shipBlue" name="metodo_envio" value="blue"/><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3zM4 7.3l8 4.4 8-4.4M12 11.7V21M8 5.2l8 4.4"/></svg><span><b>Blue Express</b><small>Envío a domicilio con seguimiento</small></span><strong id="blueCost">Según destino</strong></label>
+<label><input type="radio" id="shipRM" name="metodo_envio" value="solucar_rm" disabled/><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6H14v11H2.5zM14 10h4.2l3.3 3.2V17H14z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Despacho Solucar Más</b><small id="rmHours">Entrega hoy o mañana, solo RM</small></span><strong>$3.990</strong></label>
+</div>
+<p id="deliveryTerms" class="pay-help" role="status"></p>
+<label class="pago-acepta" id="collectBox" hidden><input type="checkbox" id="collect"/><span>Ya confirmé el costo con Solucar Más y elijo envío por pagar. Pagaré el flete directamente a Blue Express al recibir.</span></label>
+<fieldset id="addressFields" hidden disabled><legend>Dirección de entrega</legend>
+<div class="pay-fields">
+<div class="field"><label for="orderRegion">Región *</label><select id="orderRegion" name="region" required autocomplete="address-level1"><option value="">Selecciona tu región</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>Libertador General Bernardo O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option value="Aysén">Aysén del General Carlos Ibáñez del Campo</option><option>Magallanes y de la Antártica Chilena</option></select></div>
+<div class="field"><label for="orderTown">Comuna *</label><input id="orderTown" autocomplete="address-level2" list="comunasPago" aria-describedby="townHelp" maxlength="120" name="comuna" placeholder="Busca tu comuna" required/><datalist id="comunasPago"></datalist><small class="pay-help" id="townHelp" aria-live="polite">Elige una comuna con reparto.</small></div>
+<div class="field pay-wide"><label for="orderStreet">Calle o avenida *</label><input id="orderStreet" name="calle" required maxlength="160" autocomplete="address-line1"/></div>
+<div class="field"><label for="orderNumber">Número *</label><input id="orderNumber" name="numero" required maxlength="30"/></div>
+<div class="field"><label for="orderUnit">Depto. o casa (opcional)</label><input id="orderUnit" name="unidad" maxlength="80" autocomplete="address-line2"/></div>
+</div>
+<details id="extraDelivery"><summary>Otro destinatario o indicaciones (opcional)</summary>
+<div class="pay-fields"><div class="field pay-wide"><label for="orderRecipient">Nombre de quien recibe (opcional)</label><input id="orderRecipient" name="receptor" placeholder="Si lo dejas vacío, usaremos tu nombre" maxlength="100"/></div><div class="field pay-wide"><label for="orderNotes">Indicaciones (opcional)</label><textarea id="orderNotes" maxlength="1200" name="notas" placeholder="Ej.: dejar en conserjería" rows="2"></textarea></div></div>
+</details>
+</fieldset></div>
 </section>
-<aside aria-label="Resumen de compra" class="pay-card pay-summary"><h2>Resumen</h2><div id="paymentItems"></div><div class="pay-total" id="subtotalLine"><span>Subtotal de productos</span><strong id="paymentTotal">$0</strong></div><div class="pay-total" id="discountLine" hidden><span>Descuento</span><strong id="discountValue"></strong></div>
-<details class="discount-box"><summary>¿Tienes un cupón de descuento?</summary><div class="field"><label for="orderCoupon">Cupón de descuento (opcional)</label><input id="orderCoupon" maxlength="30" autocomplete="off" placeholder="Código promocional"/><button type="button" class="button" id="applyCoupon">Aplicar cupón</button><p id="couponStatus" role="status" class="pay-help"></p></div></details>
+<aside aria-label="Resumen de compra" class="pago-resumen">
+<div class="pago-resumen-cabeza"><h2><span class="quote-step-number" aria-hidden="true">3</span>Revisa y paga</h2><a class="enlace" href="tienda.html#carrito">Editar carrito</a></div>
+<div class="pago-items" id="paymentItems"></div>
+<div class="pay-total" id="subtotalLine"><span>Subtotal de productos</span><strong id="paymentTotal">$0</strong></div>
+<div class="pay-total" id="discountLine" hidden><span>Descuento</span><strong id="discountValue"></strong></div>
 <div class="pay-total" id="feeLine"><span id="feeLabel">Entrega</span><strong id="feeAmount">Por calcular</strong></div>
-<div class="pay-total" aria-live="polite"><span id="totalCaption">Total en Webpay</span><strong id="finalTotal">$0</strong></div>
-
+<details class="discount-box"><summary>¿Tienes un cupón de descuento?</summary><div class="cupon"><label class="solo-lector" for="orderCoupon">Cupón de descuento (opcional)</label><input id="orderCoupon" maxlength="30" autocomplete="off" placeholder="Código promocional"/><button type="button" class="button button-outline" id="applyCoupon">Aplicar cupón</button><p id="couponStatus" role="status" class="pay-help"></p></div></details>
+<div class="pay-total pago-final" aria-live="polite"><span id="totalCaption">Total en Webpay</span><strong id="finalTotal">$0</strong></div>
 <p class="pay-help" id="shippingPayment">Confirma cómo quieres recibir tu pedido.</p>
-<p class="pay-alert" id="testMode" hidden>Webpay está en modo de prueba. No se harán cobros ni envíos reales.</p><div class="webpay-info">
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
-  <div><strong>Webpay Plus</strong><small>Débito, crédito o prepago</small></div>
-</div>
+<p class="pay-alert" id="testMode" hidden>Webpay está en modo de prueba. No se harán cobros ni envíos reales.</p>
 <input name="medio_pago" type="hidden" value="Webpay Plus"/>
-<label class="sm-checkout-consent"><input id="purchaseConsent" name="acepta_condiciones" required type="checkbox"/>
-<span>Revisé mi pedido y acepto las <a href="informacion-comercial.html" target="_blank" rel="noopener noreferrer">condiciones de compra y privacidad</a>.</span></label>
-<div id="paymentNotice" role="status">
-  <span id="noticeText">Verificando disponibilidad…</span>
-  <button type="button" id="retryDelivery" hidden>Reintentar</button>
-</div>
-<button class="button button-primary pay-submit" type="submit" disabled aria-describedby="shippingPayment paymentNotice">Pagar con Webpay →</button>
+<label class="pago-acepta" data-sin-burbuja><input id="purchaseConsent" name="acepta_condiciones" required type="checkbox"/><span>Revisé mi pedido y acepto las <a href="informacion-comercial.html" target="_blank" rel="noopener noreferrer">condiciones de compra y privacidad</a>.</span></label>
+<div class="pay-alert" id="paymentNotice" role="status"><span id="noticeText">Verificando disponibilidad…</span> <button type="button" class="enlace" id="retryDelivery" hidden>Reintentar</button></div>
+<button class="button button-primary pay-submit" data-sin-burbuja type="submit" disabled aria-describedby="shippingPayment paymentNotice">Pagar con Webpay</button>
 <p aria-live="polite" class="pay-status" id="paymentStatus" role="status"></p>
-<div class="checkout-links"><a class="pay-edit" href="tienda.html">Editar carrito</a>
-<a id="shippingChat" target="_blank" rel="noopener noreferrer" href="https://wa.me/56922524480">Consultar por WhatsApp</a></div>
+<div class="webpay-info"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><p><strong>Webpay Plus de Transbank</strong><small>Débito, crédito o prepago. Aquí no escribes los datos de tu tarjeta.</small></p></div>
+<a class="enlace" id="shippingChat" target="_blank" rel="noopener noreferrer" href="https://wa.me/56922524480">¿Dudas? Consultar por WhatsApp</a>
 </aside>
 </form>
 </div>
-</div></main><footer class="pay-footer"><div class="container">SOLUCAR MÁS · Soluciones automotrices · <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></div></footer>
-<script defer src="whatsapp-flotante.js?v=20261107-4"></script><script defer src="solucar-ui.js?v=menu-compartido-1"></script><script defer src="pago-v2.js?v=20261217simple1"></script></body></html>
+</div></main>
+<!-- parcial:pie-simple -->
+<footer class="pie-simple"><div class="caja"><span>© <span id="year">2026</span> Solucar Más</span><nav aria-label="Información"><a href="informacion-comercial.html#despachos">Despachos y retiro</a><a href="informacion-comercial.html#garantias">Cambios y garantías</a><a href="informacion-comercial.html">Condiciones de compra y privacidad</a><a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a></nav></div></footer>
+<!-- /parcial:pie-simple -->
+<script defer src="basico.js?v=20261230"></script><script defer src="whatsapp-flotante.js?v=20261230"></script><script defer src="pago-v2.js?v=20261217simple1"></script>
+</body></html>

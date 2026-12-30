@@ -1,4 +1,4 @@
-/* SOLUCAR MÁS · WhatsApp flotante V4 (2026-11-07).
+/* SOLUCAR MÁS · WhatsApp flotante V5 (2026-12-30).
    Una sola burbuja en estado minimizado: logo nítido, centrado y arrastrable. */
 (function () {
   'use strict';
@@ -66,13 +66,15 @@
     if (wasPlaced) putAt(middleX - widget.offsetWidth / 2, middleY - widget.offsetHeight / 2);
   }
 
-  try {
-    const saved = sessionStorage.getItem(key);
-    const compactPage = ['home', 'store'].includes(document.body.dataset.page);
-    if (saved === '1' || (saved === null && compactPage)) {
-      widget.classList.add('sm-wa-collapsed');
-    }
-  } catch (_) { /* almacenamiento deshabilitado */ }
+  // Parte minimizado donde se compra y en pantallas chicas, para no tapar productos.
+  // En el pago siempre parte minimizado: nada debe cubrir el total ni el botón «Pagar».
+  const page = document.body.dataset.page;
+  const compactPage = ['home', 'store', 'sistema'].includes(page) || matchMedia('(max-width: 999px)').matches;
+  let saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (_) { /* almacenamiento deshabilitado */ }
+  if (page === 'checkout' || saved === '1' || (saved === null && compactPage)) {
+    widget.classList.add('sm-wa-collapsed');
+  }
   widget.addEventListener('animationend', (event) => {
     if (event.animationName === 'smWaEnter') widget.classList.add('sm-wa-entered');
   });
@@ -137,4 +139,32 @@
   widget.addEventListener('pointerup', finish);
   widget.addEventListener('pointercancel', finish);
   window.addEventListener('resize', keepOnScreen, { passive: true });
+
+  // La burbuja se hace a un lado mientras quede encima de algo marcado con data-sin-burbuja
+  // (la casilla de condiciones y el botón de pago).
+  const keepClear = Array.from(document.querySelectorAll('[data-sin-burbuja]'));
+  if (keepClear.length) {
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const left = widget.offsetLeft;
+      const top = widget.offsetTop;
+      const right = left + widget.offsetWidth;
+      const bottom = top + widget.offsetHeight;
+      const covers = keepClear.some((node) => {
+        const r = node.getBoundingClientRect();
+        return r.width > 0 && r.left < right && r.right > left && r.top < bottom && r.bottom > top;
+      });
+      widget.classList.toggle('sm-wa-aparte', covers && widget.classList.contains('sm-wa-collapsed'));
+    };
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
+    request();
+  }
 })();
