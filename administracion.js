@@ -76,6 +76,7 @@
     if(permissionError||allowed!==true){login.classList.remove('hidden');dashboard.classList.add('hidden');
       status('#loginStatus','Esta cuenta inició sesión, pero no tiene permisos de administración. Debe autorizarse su usuario en la tabla store_admins de Supabase.',true);return}
     login.classList.add('hidden');dashboard.classList.remove('hidden');$('#loggedUser').textContent=user.email||'Administrador';
+    window.SMAdminMR?.init(db);
     await Promise.all([loadProducts(),loadSales()]);
   }
   async function loadProducts(){
@@ -330,7 +331,7 @@
   $('#simulationMailStore').addEventListener('click',()=>sendSimulation('tienda'));
   $('#simulationMailBoth').addEventListener('click',()=>sendSimulation('ambos'));
   $('#refreshSales').addEventListener('click',loadSales);$('#salesFilter').addEventListener('change',drawSales);
-  $('#logoutBtn').addEventListener('click',async()=>{++salesGeneration;++adminGeneration;clearTimeout(adminDebounce);adminPage=0;products=[];$('#productList').replaceChildren();sales=[];$('#salesList').replaceChildren();$('#simulationEmail').value='contacto@solucarmas.cl';newSimulation();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
+  $('#logoutBtn').addEventListener('click',async()=>{window.SMAdminMR?.reset();++salesGeneration;++adminGeneration;clearTimeout(adminDebounce);adminPage=0;products=[];$('#productList').replaceChildren();sales=[];$('#salesList').replaceChildren();$('#simulationEmail').value='contacto@solucarmas.cl';newSimulation();await db.auth.signOut();dashboard.classList.add('hidden');login.classList.remove('hidden');status('#loginStatus','Sesión cerrada.');});
   $('#productCategory').addEventListener('change',syncCustomCategory);
   $('#productPrice').addEventListener('input',keepPriceFormatted);
   $('#adminSearch')?.addEventListener('input',()=>{clearTimeout(adminDebounce);++adminGeneration;$('#adminPrev').disabled=$('#adminNext').disabled=true;adminPage=0;adminDebounce=setTimeout(loadProducts,300);});
