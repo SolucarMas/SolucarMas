@@ -209,6 +209,7 @@ function paintSheetState(){
    const evidence=[r.brand+' '+r.model,r.year_from===r.year_to?r.year_from:r.year_from+'–'+r.year_to,r.engine==='*'?'Todos los motores':'Motor '+r.engine,r.version==='*'?'Todas las versiones':'Versión '+r.version,r.reference?'Ref. '+r.reference:''].filter(Boolean).join(' · ');
    res.append(mk('small',{text:evidence}),mk('small',{text:'Fuente · '+r.source}));
  }
+ if(v?.enginePending&&st.missing?.includes('motor'))res.append(mk('small',{text:'El dato recibido parece un número de serie. Si conoces el código de motor o la cilindrada, agrégalo a tu vehículo.'}));
  if(known&&st.missing?.length)res.append(btn('Completar '+st.missing.join(', '),manual));
  else if(known&&st.level==='revision')res.append(btn('Revisar datos del vehículo',manual));
  if(p.rulesError)res.append(btn('Reintentar consulta',()=>{p.rulesError=false;p.applications=null;checkSheet(p)}));

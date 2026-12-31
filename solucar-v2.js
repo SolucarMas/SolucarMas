@@ -49,14 +49,20 @@
 
   /* ---------- Mi vehículo ---------- */
   let vehicleRevision = 0;
+  // Algunos proveedores devuelven el número de serie como motor. No inferir el código por prefijo.
+  function motorData(v) {
+    const engine = clean(v.engine, 60);
+    const serial = /^(?=[A-Z0-9-]{10,}$)(?=.*[0-9]{5})[A-Z0-9-]+$/i.test(engine);
+    return { engine: serial ? '' : engine, enginePending: serial || (!engine && v.enginePending === true) };
+  }
   const vehicle = {
     get() {
       const v = read(KEYS.vehicle, null);
       if (!v || typeof v !== 'object') return null;
-      const out = { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: /^\d{4}$/.test(String(v.year)) ? Number(v.year) : null, engine: clean(v.engine, 60), version: clean(v.version, 60), fuel: clean(v.fuel, 60) };
+      const out = { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: /^\d{4}$/.test(String(v.year)) ? Number(v.year) : null, ...motorData(v), version: clean(v.version, 60), fuel: clean(v.fuel, 60) };
       return out.brand || out.model || out.plate ? out : null;
     },
-    set(v) { ++vehicleRevision; write(KEYS.vehicle, { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: v.year ? Number(v.year) : null, engine: clean(v.engine, 60), version: clean(v.version, 60), fuel: clean(v.fuel, 60), savedAt: Date.now() }); emit('sm:vehicle', vehicle.get()); },
+    set(v) { ++vehicleRevision; write(KEYS.vehicle, { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: v.year ? Number(v.year) : null, ...motorData(v), version: clean(v.version, 60), fuel: clean(v.fuel, 60), savedAt: Date.now() }); emit('sm:vehicle', vehicle.get()); },
     clear() { ++vehicleRevision; try { localStorage.removeItem(KEYS.vehicle); } catch {} emit('sm:vehicle', null); },
     label(v = vehicle.get(), withPlate = false) {
       if (!v) return '';
@@ -302,9 +308,10 @@
         f('smVehBrand', 'Marca', { maxlength: 60, placeholder: 'Ej.: Toyota', value: v?.brand || '' }),
         f('smVehModel', 'Modelo', { maxlength: 60, placeholder: 'Ej.: Yaris', value: v?.model || '' }),
         f('smVehYear', 'Año', { type: 'number', min: 1950, max: new Date().getFullYear() + 1, inputmode: 'numeric', placeholder: 'Ej.: 2019', value: v?.year || '' }),
-        f('smVehEngine', 'Motor (opcional)', { maxlength: 60, placeholder: 'Ej.: 1.5 bencina', value: v?.engine || '' }),
+        f('smVehEngine', 'Motor o cilindrada (opcional)', { maxlength: 60, placeholder: 'Ej. 1.5 bencina', value: v?.engine || '' }),
         f('smVehVersion', 'Versión (opcional)', { maxlength: 60, placeholder: 'Ej. GLX', value: v?.version || '' }),
         f('smVehFuel', 'Combustible (opcional)', { maxlength: 60, placeholder: 'Ej. Bencina', value: v?.fuel || '' })),
+      v?.enginePending ? el('p', { class: 'sm2-help', text: 'El dato recibido parece un número de serie. Ingresa el código de motor o la cilindrada que indica el fabricante.' }) : null,
       known && v?.plate ? el('p', { class: 'sm2-help', text: 'Si cambias la marca o el modelo, se desvinculará la patente. Revisa también el año, motor y versión.' }) : null,
       accountBox, status, el('button', { type: 'submit', class: 'button button-outline', text: 'Guardar estos datos' }));
     form.addEventListener('submit', async e => {
@@ -312,19 +319,22 @@
       const val = id => form.querySelector(id).value.trim(), y = form.querySelector('#smVehYear');
       if (!val('#smVehBrand')) { status.textContent = 'Escribe la marca.'; form.querySelector('#smVehBrand').focus(); return; }
       if (y.value && !y.checkValidity()) { status.textContent = 'Revisa el año.'; y.focus(); return; }
+      if (motorData({engine:val('#smVehEngine')}).enginePending) { status.textContent = 'Revisa el motor. Usa su código o cilindrada, sin el número de serie.'; form.querySelector('#smVehEngine').focus(); return; }
       const changed = (prior, key) => prior && prior.toLowerCase() !== val(key).toLowerCase();
       const other = changed(v?.brand, '#smVehBrand') || changed(v?.model, '#smVehModel');
       vehicle.set({ plate: other ? '' : v?.plate || '', brand: val('#smVehBrand'), model: val('#smVehModel'), year: y.value,
-        engine: val('#smVehEngine'), version: val('#smVehVersion'), fuel: val('#smVehFuel') });
+        engine: val('#smVehEngine'), enginePending: !other && v?.enginePending, version: val('#smVehVersion'), fuel: val('#smVehFuel') });
       track('vehicle_saved', { has_year: !!y.value });
       if (form.querySelector('#smVehAccount').checked) await saveToAccount(vehicle.get(), status);
-      paintVehicleDialog(); vDialog.querySelector('.button-primary')?.focus(); toast('Vehículo guardado: ' + vehicle.label());
+      if (document.querySelector('#productDetail[open]')) vDialog.close();
+      else { paintVehicleDialog(); vDialog.querySelector('.button-primary')?.focus(); }
+      toast('Vehículo guardado: ' + vehicle.label());
     });
     const edit = el('details', { class: 'vehiculo-corregir', open: manual || (!!note && !known) }, el('summary', { text: known ? 'Corregir los datos' : v?.plate ? 'Indicar marca y modelo (opcional)' : 'No tengo la patente a mano' }), form);
     const quote = el('a', { class: 'button ' + (known ? 'button-outline' : 'button-primary'), href: 'index.html#cotizar', text: 'Cotizar con mi patente', onclick: () => vDialog.close() });
     const drop = el('button', { type: 'button', class: 'enlace', text: 'Quitar vehículo', onclick: () => { vehicle.clear(); vDialog.close(); toast('Quitamos el vehículo de este navegador.'); } });
     const again = plateForm({ id: 'smVehPlate', source: 'vehiculo', button: 'Identificar', quiet: !!v, label: known ? 'Usar otra patente' : 'Escribe tu patente', value: known ? '' : v?.plate || '',
-      onDone: r => { paintVehicleDialog({ note: r.found ? '' : r.message }); vDialog.querySelector(r.found ? '.button-primary' : '#smVehPlate')?.focus(); } });
+      onDone: r => { if (r.found && document.querySelector('#productDetail[open]')) { vDialog.close(); return; } paintVehicleDialog({ note: r.found ? '' : r.message }); vDialog.querySelector(r.found ? '.button-primary' : '#smVehPlate')?.focus(); } });
     vDialog.replaceChildren(...[head,
       v ? el('div', { class: 'vehiculo-actual' }, plateTag(v), known ? el('strong', { text: vehicle.label(v) }) : null, note ? el('p', { text: note }) : null) : null,
       known ? el('div', { class: 'sm2-actions' }, el('a', { class: 'button button-primary', href: 'tienda.html?vehiculo=1', text: 'Ver repuestos para mi vehículo' }), quote) : null,
