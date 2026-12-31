@@ -20,13 +20,24 @@ assert.equal(img.urls('0033635')[1],'https://imagenes.mundorepuestos.com:9091/FO
 assert.equal(img.urls('../test').length,0);
 assert.equal(img.urls('000453S').length,4);
 assert.equal(new Set(parts.map(row=>img.urls(row.sku)[0])).size,904);
-document.createElement=()=>({append(c){this.child=c},classList:{add(){}},setAttribute(){}});
+document.createElement=()=>({append(c){this.child=c},classList:{add(){}},setAttribute(k,v){this[k]=v}});
 const note={},one=img.image(parts[0],{note});
 assert.equal(one.child.referrerPolicy,'no-referrer');
 assert.equal(one.child.loading,'lazy');
 one.child.onerror();
 assert(one.child.src.includes('0000000B.webp'));one.child.naturalWidth=one.child.naturalHeight=300;
 one.child.onload();assert.equal(note.textContent,undefined);
+assert.equal(one['data-tono'],'0');
+const data=fs.readFileSync(path.join(root,'tono-repuestos.png'));
+assert.equal(data.readUInt32BE(16),1489);
+assert.equal(data.readUInt32BE(20),1490);
+for(const width of [1489,1490,1491]){
+ const wrap=img.image(parts[2]);
+ Object.assign(wrap.child,{naturalWidth:width,naturalHeight:1490});
+ wrap.child.onload();assert.equal(wrap['data-tono'],'1');
+}
+assert.match(read('repuestos-mr.css'),/mix-blend-mode:color-burn/);
+assert(!read('imagenes-mr.js').includes('getImageData'));
 const empty=img.image(parts[1],{note});
 for(let i=0;i<4;i++)empty.child.onerror();
 assert.equal(empty.textContent,'Foto por confirmar');assert.equal(note.textContent,undefined);

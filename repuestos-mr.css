@@ -50,7 +50,23 @@
  .mr-options{gap:14px}.mr-pick{width:100%}#mrFamily{flex:1}
  .mr-heading p{font-size:.96rem}.mr-results-heading{scroll-margin-top:145px}
 }
-/* El encuadre conserva la foto y la marca de agua completas. */
+/* El ajuste se compone únicamente sobre la foto del proveedor. La matriz
+   representa la transmisión de la capa blanca (1 - opacidad). Color-burn
+   restituye el contraste de la pieza sin sustituir sus formas ni su texto.
+   Foto y matriz se escalan juntas, incluso durante la animación de la tarjeta. */
+.mr-swatch,.mr-thumb{isolation:isolate}
+.mr-thumb{display:block;position:relative;width:44px;height:44px;overflow:hidden;background:#fff}
+.mr-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+@supports (mix-blend-mode:color-burn){
+ :is(.mr-swatch,.mr-thumb)[data-tono="1"]::after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:url("tono-repuestos.png?v=1") center/100% 100% no-repeat;
+   mix-blend-mode:color-burn
+ }
+ :is(.mr-swatch,.mr-thumb)[data-tono="1"] img:is(.mr-original,[alt]){object-fit:fill}
+}
+.mr-item .mr-pic .mr-swatch img.mr-original{transform:none;transition:none}
+.mr-item .mr-pic .mr-swatch{transition:transform .35s var(--suave)}
 .mr-swatch{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1;overflow:hidden;flex:none;background:#fff}
 .mr-swatch img.mr-original{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;pointer-events:none}
 .mr-pic,.mr-large{background:#fff;border:1px solid var(--linea)}
@@ -63,7 +79,6 @@
 .mr-views:not(:has(button:nth-child(2))){display:none}
 .mr-views button{display:grid;place-items:center;width:54px;height:54px;background:white;border:1px solid var(--linea);border-radius:8px;padding:3px}
 .mr-views button[aria-pressed=true]{border:2px solid var(--enlace)}
-.mr-views img{width:100%;height:44px;object-fit:contain}
 .mr-detail[open]{display:flex;flex-direction:column;gap:11px}
 .mr-detail[open]>*{flex-shrink:0;min-width:0}
 .mr-detail .sm2-dialog-head{position:sticky;top:0;z-index:2;background:var(--superficie);margin:0;line-height:1.15;padding:6px 0}
@@ -87,7 +102,7 @@
 .mr-detail h3{font:700 1.45rem/1.2 var(--titulo)}
 .mr-cars li{font-size:.95rem;margin:4px 0;line-height:1.4}
 .sm2-suggest-item .mr-swatch{width:44px;flex-shrink:0;border-radius:7px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.mr-item:hover .mr-pic .mr-original{transform:scale(1.04)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.mr-item:hover .mr-pic .mr-swatch{transform:scale(1.04)}}
 @media(max-width:620px){
  .mr-nav a{flex:1 1 0;text-align:center;padding:10px 3px}
  .mr-nav #mrParts{flex:1.35 1 0}
