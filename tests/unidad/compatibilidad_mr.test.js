@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict');
+const C=require('../../compatibilidad.js'),M=require('../../manuales.js');
+const part={sku:'0033635',family:'frenos',name:'Juego de pastillas de freno',spec:'Delantero',applications:[['Chevrolet','SAIL 1400 LCU DOHC 16 VALV',2011,2017]]};
+const car={brand:'Chevrolet',model:'Sail',year:2015,engine:'LCU 1,4'};
+function check(update,expect,partData=part){
+ const p={mr:partData,quoteOnly:true},r=C.assess(p,{...car,...update,plate:'PRUEBA'});
+ assert.equal(r.level,expect,JSON.stringify([update,r]));
+ assert(!JSON.stringify(r).includes('PRUEBA'));
+}
+check({},'verificada');check({year:2011},'verificada');check({year:2017},'verificada');
+check({year:2018},'incompatible');check({year:0},'parcial');
+check({engine:''},'parcial');check({engine:'1.4'},'parcial');check({enginePending:true},'parcial');
+check({engine:'1.6'},'incompatible');check({engine:'LCU 1.6'},'incompatible');
+check({brand:'Otra'},'desconocida');check({model:'SAIL SPORT'},'parcial');
+check({model:'SAILR'},'desconocida');check({},'desconocida',{...part,applications:[]});
+check({year:2019},'verificada',{...part,applications:[...part.applications,['Chevrolet','Sail 1400 LCU',2018,2020]]});
+check({engine:'1.5 B15'},'verificada',{...part,applications:[...part.applications,['Chevrolet','Sail 1500 B15',2012,2017]]});
+assert(!C.matchMR(['BYD','F3R 1500 473Q',2015,2020],{brand:'BYD',model:'F3',year:2015}));
+assert(C.matchMR(['Mazda','CX5',2015,2020],{brand:'Mazda',model:'CX-5',year:2015}).exact);
+const porter={name:'Kit de embrague',sku:'0007133',family:'embrague-y-transmision',applications:[['Hyundai','PORTER',2012,2016],['Hyundai','PORTER',2016,2019]]};
+const v={brand:'Hyundai',model:'Porter',year:2018};
+check(v,'verificada',porter);check({...v,model:'Porter II'},'parcial',porter);
+check(v,'parcial',{...porter,name:'Batería',family:'baterias-para-auto'});
+const ad={brand:'Hyundai',model:'Elantra AD',year:2018};
+const manual={status:'ready',model:'Elantra AD',edition:'AD',url:'https://mail.hyundai.cl/page/assets/pdf/manual/elantra.pdf',checked_at:'2026-12-31',specs:{light:{layout:'ad',page:672,high:['H7',55],low:['HB3',60,'D5S',25],shared:['D8S',25]}}};
+const lamp={name:'Ampolleta halógena',family:'iluminacion',spec:'9005 · 12 V · 60 W',applications:[]};
+const light=p=>M.evaluate({mr:p},ad,'light',C.reviewMR(p,ad),manual);
+assert.equal(light(lamp).manual.question.compare('Baja A/B')[0],'parcial');
+assert.equal(light(lamp).manual.question.compare('Alta A/B/C')[0],'incompatible');
+assert.equal(light({...lamp,spec:'H4 · 12 V · 55 W'}).manual.question.compare('Alta A/B/C')[0],'incompatible');
+assert.equal(light({...lamp,spec:'9005 · 12 V · 65 W'}).manual.question.compare('Baja A/B')[0],'incompatible');
+assert.equal(light({...lamp,name:'Ampolleta LED'}).manual.question.compare('Baja A/B')[0],'revision');
+assert.equal(C.reviewMR(lamp,null).kind,'neutral');
+console.log('Compatibilidad MR, datos parciales, variantes de motor y posiciones del manual OK');

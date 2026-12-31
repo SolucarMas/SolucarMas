@@ -326,7 +326,7 @@
         engine: val('#smVehEngine'), enginePending: !other && v?.enginePending, version: val('#smVehVersion'), fuel: val('#smVehFuel') });
       track('vehicle_saved', { has_year: !!y.value });
       if (form.querySelector('#smVehAccount').checked) await saveToAccount(vehicle.get(), status);
-      if (document.querySelector('#productDetail[open]')) vDialog.close();
+      if (document.querySelector('#productDetail[open],.mr-detail[open]')) vDialog.close();
       else { paintVehicleDialog(); vDialog.querySelector('.button-primary')?.focus(); }
       toast('Vehículo guardado: ' + vehicle.label());
     });
@@ -334,7 +334,7 @@
     const quote = el('a', { class: 'button ' + (known ? 'button-outline' : 'button-primary'), href: 'index.html#cotizar', text: 'Cotizar con mi patente', onclick: () => vDialog.close() });
     const drop = el('button', { type: 'button', class: 'enlace', text: 'Quitar vehículo', onclick: () => { vehicle.clear(); vDialog.close(); toast('Quitamos el vehículo de este navegador.'); } });
     const again = plateForm({ id: 'smVehPlate', source: 'vehiculo', button: 'Identificar', quiet: !!v, label: known ? 'Usar otra patente' : 'Escribe tu patente', value: known ? '' : v?.plate || '',
-      onDone: r => { if (r.found && document.querySelector('#productDetail[open]')) { vDialog.close(); return; } paintVehicleDialog({ note: r.found ? '' : r.message }); vDialog.querySelector(r.found ? '.button-primary' : '#smVehPlate')?.focus(); } });
+      onDone: r => { if (r.found && document.querySelector('#productDetail[open],.mr-detail[open]')) { vDialog.close(); return; } paintVehicleDialog({ note: r.found ? '' : r.message }); vDialog.querySelector(r.found ? '.button-primary' : '#smVehPlate')?.focus(); } });
     vDialog.replaceChildren(...[head,
       v ? el('div', { class: 'vehiculo-actual' }, plateTag(v), known ? el('strong', { text: vehicle.label(v) }) : null, note ? el('p', { text: note }) : null) : null,
       known ? el('div', { class: 'sm2-actions' }, el('a', { class: 'button button-primary', href: 'tienda.html?vehiculo=1', text: 'Ver repuestos para mi vehículo' }), quote) : null,

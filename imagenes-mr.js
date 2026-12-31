@@ -1,172 +1,59 @@
-/* Ilustraciones por tipo de repuesto. Cada archivo agrupa 16 imágenes y se descarga una sola vez. */
+/* Fotografías de la ficha de Mundo Repuestos. Conservar el SKU, incluidos los ceros.
+   Al proveedor de fotos sólo se le pide la vista del artículo. */
 'use strict';
 window.SMImagenMR=(()=>{
- const positions={
- "Aceite": [-1,3],
- "Alternador": [-1,10],
- "Amortiguador": [-1,1],
- "Amortiguador de portalón": [2,12],
- "Amortiguador de ventana": [8,14],
- "Ampolleta halógena": [0,12],
- "Ampolleta LED": [0,13],
- "Árbol de levas": [4,0],
- "Articulación axial": [1,0],
- "Balancín de válvula": [4,1],
- "Bandeja de suspensión": [1,1],
- "Base de tapa de radiador": [3,0],
- "Base de termostato": [3,1],
- "Batería": [-1,8],
- "Biela de motor": [4,2],
- "Bieleta de barra estabilizadora": [1,2],
- "Bobina de encendido": [2,0],
- "Bomba cebadora para filtro de petróleo": [3,2],
- "Bomba de aceite": [3,3],
- "Bomba de agua": [3,4],
- "Bomba de bencina": [3,5],
- "Bomba de dirección": [3,6],
- "Bomba de embrague": [3,7],
- "Bomba de freno": [3,8],
- "Bomba de lavaparabrisas": [3,9],
- "Brazo auxiliar": [1,3],
- "Buje de bandeja": [1,4],
- "Buje de barra estabilizadora": [1,5],
- "Bujía": [-1,5],
- "Bulbo de presión de aceite": [6,1],
- "Cable de embrague": [7,0],
- "Cable de freno de mano": [7,1],
- "Cazoleta de amortiguador": [1,6],
- "Chapa de contacto": [2,5],
- "Cigüeñal": [4,3],
- "Cilindro de chapa de contacto": [2,6],
- "Cilindro de embrague": [0,7],
- "Cilindro de freno": [7,2],
- "Cinta espiral de airbag": [2,7],
- "Conjunto de motor": [-1,9],
- "Correa de distribución": [5,0],
- "Correa PK": [5,1],
- "Cremallera de dirección": [1,7],
- "Cruceta de cardán": [5,2],
- "Culata": [4,4],
- "Depósito auxiliar de radiador": [3,10],
- "Depósito de lavaparabrisas": [3,11],
- "Disco de freno": [0,1],
- "Distribuidor": [2,1],
- "Eje palier": [5,3],
- "Emblema": [2,15],
- "Empaquetadura de culata": [-1,4],
- "Empaquetadura de múltiple de admisión": [4,5],
- "Empaquetadura de múltiple de escape": [4,6],
- "Empaquetadura de tapa de válvulas": [4,7],
- "Enfriador de aceite": [5,4],
- "Espejo exterior": [-1,12],
- "Farol de parachoques": [7,3],
- "Farol de punta": [7,4],
- "Farol lateral": [7,5],
- "Farol trasero": [7,6],
- "Filtro de aceite": [-1,2],
- "Filtro de aire": [0,8],
- "Filtro de bencina": [0,9],
- "Filtro de cabina": [0,10],
- "Filtro de petróleo": [0,11],
- "Fuelle de cremallera de dirección": [1,8],
- "Fuelle de junta homocinética": [1,9],
- "Guía de válvula": [4,8],
- "Horquilla de embrague": [0,6],
- "Interruptor de chapa de contacto": [2,8],
- "Interruptor de freno": [2,9],
- "Interruptor de luces de emergencia": [2,10],
- "Inyector": [-1,11],
- "Juego de anillos": [4,9],
- "Juego de cables de bujía": [2,2],
- "Juego de empaquetaduras de motor": [4,10],
- "Juego de metales axiales": [4,11],
- "Juego de metales de bancada": [4,12],
- "Juego de metales de biela": [4,13],
- "Juego de pastillas de freno": [0,0],
- "Juego de patines de freno": [0,2],
- "Juego de pernos de culata": [4,14],
- "Juego de pistones": [4,15],
- "Juego de retenes de válvulas": [7,7],
- "Juego de sellos para inyector": [7,8],
- "Juego de válvulas de admisión": [5,5],
- "Juego de válvulas de escape": [5,6],
- "Juego de válvulas de escape antimagnéticas": [5,6],
- "Junta homocinética": [1,10],
- "Kit de distribución": [5,7],
- "Kit de distribución con cadena": [5,8],
- "Kit de embrague": [0,4],
- "Máscara frontal": [7,9],
- "Maza de rueda": [1,11],
- "Metal de bancada": [8,12],
- "Metal de biela": [8,13],
- "Módulo de encendido": [2,3],
- "Motor de partida": [2,4],
- "Neblinero": [7,10],
- "Óptico": [-1,7],
- "Perno regulador": [7,11],
- "Piñón de árbol de levas": [5,9],
- "Plumilla limpiaparabrisas": [0,14],
- "Polea del tensor": [5,10],
- "Radiador de aire acondicionado": [3,12],
- "Radiador de calefacción": [3,13],
- "Radiador de motor": [3,14],
- "Relé de luces": [2,11],
- "Resistencia de calefacción": [2,14],
- "Resorte espiral": [1,12],
- "Retén": [7,12],
- "Retén de válvula": [7,13],
- "Rodamiento": [1,13],
- "Rodamiento de cardán": [5,11],
- "Rodamiento de embrague": [0,5],
- "Rodamiento tensor de correa": [5,12],
- "Rótula inferior": [1,14],
- "Sello de agua": [7,14],
- "Sensor de dirección hidráulica": [6,0],
- "Sensor de filtro": [6,2],
- "Sensor de nivel": [6,3],
- "Sensor de oxígeno": [6,4],
- "Sensor de rotación": [6,5],
- "Sensor de temperatura": [6,6],
- "Sensor TPS": [6,7],
- "Silicona de sellado Ultra": [8,15],
- "Silicona negra": [6,11],
- "Soporte de caja de cambios": [5,13],
- "Soporte de motor": [5,14],
- "Tambor de freno": [0,3],
- "Tapa de aceite": [6,13],
- "Tapa de radiador": [6,14],
- "Tapa de válvula": [7,15],
- "Tapón de cárter": [6,15],
- "Telecomando": [2,13],
- "Tensor de correa de accesorios": [5,15],
- "Tercera luz de freno": [6,12],
- "Terminal de dirección": [1,15],
- "Termostato": [3,15],
- "Válvula de control de aceite": [6,8],
- "Válvula PCV": [6,9],
- "Válvula solenoide": [6,10]
-};
- const names=new Map(Object.entries(positions).map(([k,v])=>[k.toLocaleLowerCase('es-CL'),v]));
- function lookup(p){
-   const name=p.name.trim().toLocaleLowerCase('es-CL');
-   const spec=String(p.spec||'').toUpperCase().trim();
-   let loc=names.get(name);
-   if(name==='aceite'){
-     if(/^ATF\b/.test(spec))loc=[8,2];
-     else if(/\b20[09],0 L$/.test(spec))loc=[8,0];
-     else if(/\b20,0 L$/.test(spec))loc=[8,1];
-     else if(/\b4,0 L$/.test(spec))loc=[8,3];
-     else if(/\b1,0 L$/.test(spec))loc=[0,15];
-   }
-   if(name==='ampolleta halógena'){
-     const i=({H1:4,H11:5,'9005':6,'9006':6,H27:7})[spec.split(' ')[0]];
-     if(Number.isInteger(i))loc=[8,i];
-   }
-   if(name==='filtro de aceite'&&/^HU\d/.test(spec))loc=[8,8];
-   if(name==='amortiguador'&&/^TRASERO\b/.test(spec))loc=[8,11];
-   if(name==='batería'&&/^(12 V · )?(44|54)AH/.test(spec))loc=[8,10];
-   if(!loc)return ['familias-mr.webp',window.SMFamiliasMR?.find(f=>f[0]===p.family)?.[2]??9];
-   return [loc[0]<0?'familias-mr.webp':'mr-piezas-'+loc[0]+'.webp',loc[1]];
+ const source='https://imagenes.mundorepuestos.com:9091/FOTOGRAFIAS_B2C/producto/200webp/';
+ const views=['B','C','D','A'];
+ const urls=sku=>/^[0-9A-Z]{7}$/.test(String(sku))?views.map(k=>source+sku+k+'.webp?3'):[];
+ const preferred=new Map();
+ function image(p,{gallery=false,note}={}){
+   const wrap=document.createElement('span');wrap.className='mr-swatch';
+   const sources=urls(p.sku),first=preferred.get(p.sku);
+   if(sources.includes(first))sources.unshift(...sources.splice(sources.indexOf(first),1));
+   const setNote=t=>{if(note){note.textContent=t;note.hidden=!t}};
+   setNote('');
+   const label=p.name+' · '+p.brand+' · MR '+p.sku;
+   const missing=()=>{
+     wrap.classList.add('mr-missing');wrap.textContent='Foto por confirmar';
+     wrap.setAttribute('aria-label','Foto pendiente de '+label);
+   };
+   if(!sources.length){missing();return wrap}
+   const img=document.createElement('img');
+   img.className='mr-original';img.alt=label;img.referrerPolicy='no-referrer';
+   img.loading=gallery?'eager':'lazy';img.decoding='async';
+   wrap.append(img);
+   const failed=()=>{
+     if(sources.length)img.src=sources.shift();
+     else{preferred.delete(p.sku);missing()}
+   };
+   img.onerror=failed;
+   img.onload=()=>{
+     if(img.naturalWidth<45||img.naturalHeight<45){failed();return}
+     img.onload=null;img.onerror=null;
+     preferred.set(p.sku,img.src);setNote('Mundo Repuestos');
+     if(!gallery||!sources.length||!wrap.isConnected)return;
+     const strip=document.createElement('div');strip.className='mr-views';
+     strip.setAttribute('role','group');strip.setAttribute('aria-label','Otras vistas de la misma pieza');
+     function add(photo){
+       const btn=document.createElement('button');btn.type='button';
+       btn.setAttribute('aria-label','Foto '+(strip.children.length+1)+' de '+label);
+       btn.setAttribute('aria-pressed',String(!strip.children.length));
+       btn.addEventListener('click',()=>{
+         for(const b of strip.children)b.setAttribute('aria-pressed',String(btn===b));
+         img.src=photo.src;
+       });
+       photo.alt='';btn.append(photo);strip.append(btn);
+     }
+     add(img.cloneNode());
+     wrap.parentElement.after(strip);
+     for(const src of sources){
+       const alt=document.createElement('img');alt.referrerPolicy='no-referrer';alt.decoding='async';
+       alt.onload=()=>{if(alt.naturalWidth>=45&&alt.naturalHeight>=45&&strip.isConnected)add(alt)};
+       alt.src=src;
+     }
+   };
+   img.src=sources.shift();
+   return wrap;
  }
- return {lookup};
+ return {image,urls};
 })();

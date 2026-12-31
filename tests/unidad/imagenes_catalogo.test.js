@@ -16,15 +16,21 @@ ctx.catalogRequest=async (route,q)=>{
 };
 for(const f of ['familias-mr.js','imagenes-mr.js','repuestos-mr.js','catalogo.js'])vm.runInNewContext(read(f),ctx,{filename:f});
 const img=ctx.window.SMImagenMR;
-for(const [,name] of read('imagenes-mr.js').matchAll(/^ "([^"]+)":\s*\[/gm)){
- const [file,idx]=img.lookup({name,spec:''});
- assert(fs.existsSync(path.join(root,file)),file);assert(idx>=0&&idx<16,name);
-}
-assert.equal(img.lookup({name:'Aceite',spec:'15W-40 · 200,0 L'})[1],0);
-assert.notDeepEqual(img.lookup({name:'Ampolleta halógena',spec:'H1 · 12 V'}),img.lookup({name:'Ampolleta halógena',spec:'H11 · 12 V'}));
-assert.notEqual(img.lookup({name:'Disco de freno'})[1],img.lookup({name:'Juego de pastillas de freno'})[1]);
-assert.notDeepEqual(img.lookup({name:'Filtro de aceite'}),img.lookup({name:'Filtro de aire'}));
-assert.notDeepEqual(img.lookup({name:'Aceite',spec:'5W-30 · 1,0 L'}),img.lookup({name:'Aceite',spec:'5W-30 · 5,0 L'}));
+assert.equal(img.urls('0033635')[0],'https://imagenes.mundorepuestos.com:9091/FOTOGRAFIAS_B2C/producto/200webp/0033635B.webp?3');
+assert.equal(img.urls('../test').length,0);
+assert.equal(img.urls('000453S').length,4);
+assert.equal(new Set(parts.map(row=>img.urls(row.sku)[0])).size,904);
+document.createElement=()=>({append(c){this.child=c},classList:{add(){}},setAttribute(){}});
+const note={},one=img.image(parts[0],{note});
+assert.equal(one.child.referrerPolicy,'no-referrer');
+assert.equal(one.child.loading,'lazy');
+one.child.onerror();
+assert(one.child.src.includes('0000000C.webp'));one.child.naturalWidth=one.child.naturalHeight=300;
+one.child.onload();assert.equal(note.textContent,'Mundo Repuestos');
+const empty=img.image(parts[1],{note});
+for(let i=0;i<4;i++)empty.child.onerror();
+assert.equal(empty.textContent,'Foto por confirmar');assert.equal(note.textContent,'');
+assert(!read('repuestos-mr.js').includes('Imagen referencial · IA'));
 (async()=>{
  const rows=[];
  for(let page=0;page<76;page++){
@@ -38,5 +44,5 @@ assert.notDeepEqual(img.lookup({name:'Aceite',spec:'5W-30 · 1,0 L'}),img.lookup
  assert.equal(rows.filter(p=>!p.quoteOnly).length,20);
  location.search='?catalogo=compra';
  assert.equal((await ctx.searchCatalog({})).total,20);
- console.log('Portada, 924 fichas sin duplicados, compra directa e ilustraciones OK');
+ console.log('Portada, 924 fichas sin duplicados, compra directa y fotos por SKU OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

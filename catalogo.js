@@ -20,7 +20,7 @@ function fitYearFeedback(){
  if(m){m.textContent=c.yearInvalid?'Año fuera de rango: no se usará para verificar compatibilidad.':'';m.hidden=!c.yearInvalid}
 }
 function compatState(p){
- if(!p||p.quoteOnly)return null;
+ if(!p||(p.quoteOnly&&!p.mr))return null;
  const v=window.SM?.vehicle.get();
  return window.SMCompat?.assess(p,v)||{kind:'unknown',level:'desconocida',text:'Por confirmar',hint:'No pudimos iniciar la revisión. Consúltanos antes de comprar.'};
 }
@@ -223,6 +223,7 @@ function refreshManual(retry=false){
      if(!item||!tag)continue;
      const state=compatState(item);if(state)tag.replaceWith(badge(state));
    }
+   if(window.SMMR)document.dispatchEvent(new CustomEvent('sm:manual',{detail:{}}));
    if(sheetProduct)paintSheetState();
    if($('#cartPanel')?.classList.contains('open'))renderCart();
  };
@@ -390,7 +391,7 @@ function setupSystemShelf(){
    const my=++serial;grid.setAttribute('aria-busy','true');
    try{
      let names=await loadCategories().catch(()=>[]);names=window.SMMR?.categories(names)||names;
-     const mine=wanted.flatMap(k=>names.filter(n=>window.SMIconos?.clave(n)===k)).slice(0,4);
+     const mine=names.filter(n=>wanted.includes(({Encendido:'bateria',Combustible:'motor'})[n]||window.SMIconos?.clave(n))).slice(0,4);
      let sets=(await Promise.all(mine.map(category=>searchCatalog({category}).then(r=>({r,category}))))).filter(x=>x.r.total);
      let href=sets.length===1?'tienda.html?categoria='+encodeURIComponent(sets[0].category):'tienda.html?q='+encodeURIComponent(query);
      if(!sets.length)sets=[{r:await searchCatalog({q:query}),category:''}];

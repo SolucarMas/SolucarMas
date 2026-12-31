@@ -19,6 +19,12 @@
  const key=v=>{const code=modelCode(v);return code?code.id+'/'+code.year:''};
  const results=new Map(),requests=new Map();
  function section(p,f){
+   if(p.mr){
+     const {name,spec,family}=p.mr;
+     if(family==='iluminacion'&&/^ampolleta (halogena|led)$/.test(norm(name).toLowerCase())&&/^(?:H\d{1,2}|900[56])\b/.test(norm(spec)))return 'light';
+     if(family==='lubricantes'&&norm(name)==='ACEITE')return norm(spec).match(/^(?:5W-30|15W-40)\b/)?.[0];
+     return;
+   }
    const name=norm(p.name);
    if(f==='light'&&p.id==='bulb'&&/\bH7\b/.test(name)&&!/\bLED\b/.test(name))return 'light';
    if(f==='oil'&&['oil-5w30','oil-15w40'].includes(p.id))return name.match(/\b(?:5W-30|15W-40)\b/)?.[0];
@@ -63,15 +69,46 @@
    if(!q||!part||!base||base.level==='superficie'||base.level==='revision')return base;
    const pending=base.level==='desconocida'||base.level==='parcial';
    if(!trusted(d,q)){
-     if(!pending)return base;
+     if(!pending||p.mr)return base;
      return {...base,manualError:d?.status==='unavailable',hint:d?.status==='unavailable'?'No pudimos consultar el manual. Puedes volver a intentarlo o comparar los datos a mano.':'No encontramos una edición inequívoca para ese modelo y año. Puedes comparar los datos a mano.'};
    }
    const spec=d.specs[part];
    const ad=q.id==='hy-elantra',adKnown=/\bAD\b/.test(norm(v.model)+' '+norm(v.version));
    const src={title:d.manufacturer+' · '+d.model,edition:d.edition,url:d.url,checked:d.checked_at};
-   if(!Number.isInteger(spec?.page)||spec.page<1||spec.page>1600)return pending?{...base,referenceOnly:src,hint:'El manual localizado no permite confirmar este dato automáticamente. Comprueba la versión o compara el dato a mano.'}:base;
+   if(!Number.isInteger(spec?.page)||spec.page<1||spec.page>1600)return p.mr?{...base,referenceOnly:src}:pending?{...base,referenceOnly:src,hint:'El manual localizado no permite confirmar este dato automáticamente. Comprueba la versión o compara el dato a mano.'}:base;
    const source={...src,url:d.url+'#page='+spec.page,page:spec.page};
    const result=(text,hint,rows=[],extra={})=>({...base,kind:'warn',level:'parcial',rule:undefined,missing:[],text,hint,manual:{source,rows,...extra}});
+   if(p.mr&&part==='light'){
+     // La tabla se refiere a los faros delanteros, no al resto de las luces.
+     const raw=norm(p.mr.spec).split(' ')[0],canonical=x=>({9005:'HB3',9006:'HB4'})[x]||x;
+     const type=canonical(raw),watts=Number(norm(p.mr.spec).match(/\b(\d{1,3})\s*W\b/)?.[1]);
+     const led=/\bLED\b/.test(norm(p.mr.name));
+     let positions=[];
+     if(ad&&spec.layout==='ad'&&spec.high?.[0]==='H7'&&spec.low?.[0]==='HB3'&&spec.low?.[2]==='D5S'&&spec.shared?.[0]==='D8S'){
+       positions=[['Alta A/B/C',...spec.high],['Baja A/B',...spec.low.slice(0,2)],['Baja C',...spec.low.slice(2)],['Alta y baja D',...spec.shared]];
+     }else if(!ad&&spec.layout==='halogen'&&Array.isArray(spec.low)&&Array.isArray(spec.high)){
+       positions=[['Baja',...spec.low],['Alta sin luz diurna',...spec.high.slice(0,2)],['Alta con luz diurna',...spec.high.slice(2)]];
+     }else if(!ad&&spec.layout==='led'){
+       return result('Faro LED de fábrica','El manual indica faros LED de fábrica. El tipo de conector de una ampolleta de recambio no acredita que sirva para ese conjunto óptico.',[['Faros originales','LED']]);
+     }
+     if(!positions.length||positions.some(([,c,w])=>typeof c!=='string'||!Number.isInteger(w)||w<1))return base;
+     const rows=positions.map(([pos,c,w])=>[pos,c+' · '+w+' W']);
+     const listed=positions.filter(([,c])=>canonical(c)===type);
+     const compatible=listed.filter(([,c,w])=>!led&&w===watts);
+     const name=raw===type?type:raw+' ('+type+')';
+     const compare=pos=>{
+       const [,code,w]=positions.find(r=>r[0]===pos);
+       if(ad&&!adKnown)return ['revision','Confirma si tu vehículo es de la serie AD. En esa serie se indica '+code+' de '+w+' W.'];
+       if(canonical(code)!==type)return ['incompatible','No compatible para esa posición. El manual indica '+code+' y esta ampolleta es '+name+'.'];
+       if(led||!watts)return ['revision','Coincide el código, pero hay que revisar la tecnología de la luz y su potencia.'];
+       if(w!==watts)return ['incompatible','La potencia no coincide. El manual indica '+w+' W y esta ampolleta es de '+watts+' W.'];
+       return ['parcial','Coinciden el tipo y los '+w+' W. Confirma que llevas el faro seleccionado y el mismo voltaje.'];
+     };
+     const hint=compatible.length?'Coinciden tipo y potencia en '+compatible.map(r=>r[0]).join(', ')+'. Verifica el faro instalado y el voltaje.':
+       listed.length?'Coincide el tipo '+name+'. Verifica la potencia y la tecnología de la luz.':'La '+name+' no figura en las posiciones de la tabla. Esta comparación solo cubre los faros indicados.';
+     return result(ad&&!adKnown?'Verifica la serie AD':compatible.length?'Coincide para una posición':'Revisar tipo de faro',
+       (ad&&!adKnown?'Datos de la serie AD. ':'')+hint,rows,{question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}});
+   }
    let out;
    if(part==='light'&&ad&&spec.layout==='ad'){
      const {high,low,shared}=spec;

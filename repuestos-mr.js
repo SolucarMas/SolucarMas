@@ -8,13 +8,16 @@ window.SMMR = (()=>{
  const request=p=>catalogRequest('rpc/sm_mr_search',p);
  const button=(txt,cls,fn)=>{const b=element('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b};
  const quote=(txt,label='Cotizar este repuesto')=>{const a=element('a','button button-primary',label);a.href='index.html?repuesto='+encodeURIComponent(txt.slice(0,160))+'#cotizar';return a};
- const tiles=[['Embragues',4,'embrague'],['Amortiguadores',15,'amortiguador'],['Filtros',6],['Lubricantes',11],['Empaquetaduras',12,'empaquetadura',4],['Bujías',5,'bujía'],['Frenos',7],['Iluminación',9],['Baterías',1],['Motor',12],['Eléctricos',3],['Combustible',14],['Carrocería',2],['Accesorios',0],['Limpieza',10],['Herramientas',8]];
+ const tiles=[
+   ['Embragues',4,'0007133','embrague'],['Amortiguadores',15,'0000364','amortiguador'],['Filtros',6,'0001671'],
+   ['Lubricantes',11,'0021625'],['Empaquetaduras',12,'0001321','empaquetadura'],['Bujías',5,'9945185','bujía'],
+   ['Frenos',7,'0033635'],['Iluminación',9,'8002038'],['Baterías',1,'0000708'],['Motor',12,'0009670'],
+   ['Eléctricos',3,'0006618'],['Combustible',14,'0014776'],['Carrocería',2,'1701767'],['Accesorios',0,'9960164'],
+   ['Selladores y adhesivos',13,'0016871'],['Encendido',5,'0001103'],['Embrague y transmisión',4,'9952300'],['Suspensión y dirección',15,'0018438']
+ ];
  const titleCase=t=>t[0].toUpperCase()+t.slice(1);
  const vehicle=()=>window.SM?.vehicle.get(), known=v=>!!(v?.brand&&v?.model);
  const args=v=>known(v)?{make:v.brand,model:v.model,yr:Number(v.year)||0}:{};
- function matches(a,v){
-   return known(v)&&clean(a[0])===clean(v.brand)&&(' '+clean(a[1])+' ').includes(' '+clean(v.model)+' ')&&(!v.year||(a[2]<=v.year&&v.year<=a[3]));
- }
  const carLabel=a=>a[0]+' '+a[1]+' · '+(a[2]===a[3]?a[2]:a[2]+'–'+a[3]);
  const title=p=>p.name+' · '+p.brand;
  const bySku=p=>'MR '+p.sku+' · '+title(p)+(p.spec?' · '+p.spec:'');
@@ -42,43 +45,84 @@ window.SMMR = (()=>{
      id:'mr-'+p.sku,name:p.name,category:findFamily(p)?.[1]||'Repuestos',price_clp:null,quote_only:true,mr:p
    }))};
  }
- function imageFor(p){
-   const art=window.SMImagenMR.lookup(p);
-   const wrap=element('span','mr-swatch');
-   const img=element('img','mr-sprite');
-   img.loading='lazy';img.decoding='async';img.alt='Imagen referencial de '+p.name.toLowerCase();
-   const set=([file,idx])=>{
-     img.style.left=(-100*(idx%4))+'%';img.style.top=(-100*Math.floor(idx/4))+'%';
-     img.src=file;
-   };
-   img.addEventListener('error',()=>{set(['familias-mr.webp',findFamily(p)?.[2]??9])},{once:true});
-   set(art);wrap.append(img);return wrap;
+ function imageFor(p,note,gallery=false){
+   return window.SMImagenMR.image(p,{gallery,note});
  }
+ const score=(a,v)=>window.SMCompat?.matchMR(a,v)?.rank??-100;
+ const review=(p,v)=>window.SMCompat?.reviewMR(p,v)||{kind:'neutral',text:'Ver ficha',hint:'Solicita una revisión al cotizar.'};
+ const cards=new WeakMap();
  function showPart(p){
-   const v=vehicle(),apps=(p.applications||[]).slice().sort((a,b)=>Number(matches(b,v))-Number(matches(a,v)));
-   open(p,apps,v);
- }
- function open(p,apps,v){
    const d=element('dialog','sm2-dialog mr-detail');
    d.setAttribute('aria-labelledby','mrPartName');
-   const head=element('div','sm2-dialog-head'), h=element('h2','',p.name);h.id='mrPartName';
+   const head=element('div','sm2-dialog-head'),h=element('h2','',p.name);h.id='mrPartName';
    head.append(h,button('Cerrar','enlace',()=>d.close()));d.append(head);
-   const picture=element('div','mr-large');picture.append(imageFor(p),element('span','celda-nota','Imagen referencial · IA'));d.append(picture);
+   const picture=element('div','mr-large'),note=element('span','celda-nota');
+   picture.append(imageFor(p,note,true),note);d.append(picture);
    d.append(element('strong','',p.brand+' · MR '+p.sku),element('p','mr-muted',[findFamily(p)?.[1],p.spec].filter(Boolean).join(' · ')));
-   const n=apps.filter(a=>matches(a,v)).length;
-   if(known(v))d.append(element('p','mr-info',n?'Hay coincidencia con los datos generales de tu vehículo. Verifica motor, versión y código de pieza antes de pedirlo.':'No encontramos tu vehículo entre las aplicaciones registradas. Podemos revisar el código al cotizar.'));
-   d.append(element('h3','',apps.length?'Vehículos de referencia ('+num(apps.length)+')':'Aplicaciones por confirmar'));
-   const ul=element('ul','mr-cars');
-   for(const app of apps)ul.append(element('li',matches(app,v)?'mr-same':'',carLabel(app)));
-   if(apps.length)d.append(ul);
-   d.append(element('p','mr-muted','Fuente · Mundo Repuestos. Solucar Más confirmará compatibilidad, precio y disponibilidad.'),quote(bySku(p)));
-   d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+   const assistant=element('section','mr-assistant'),appsBlock=element('details','mr-apps');
+   assistant.setAttribute('aria-label','Compatibilidad con mi vehículo');
+   d.append(assistant,appsBlock,quote(bySku(p)),element('p','mr-muted','Fuente · Mundo Repuestos. Al cotizar, Solucar Más revisará la pieza, el precio y la disponibilidad.'));
+   function update(){
+     const v=vehicle(),st=review(p,v),active=known(v);
+     const heading=element('div','fit-cabecera');
+     heading.append(element('strong','','¿Le sirve a tu vehículo?'),element('span','fit-ia','Asistente IA'));
+     const answer=element('div','mr-answer');answer.dataset.kind=st.kind;answer.setAttribute('role','status');
+     answer.append(element('strong','',st.text),element('p','',st.hint));
+     if(st.app)answer.append(element('small','','Ficha MR · '+carLabel(st.app)));
+     if(typeof manualEvidence==='function')manualEvidence(answer,st);
+     assistant.replaceChildren(heading);
+     if(active)assistant.append(element('p','mr-vehicle',window.SM.vehicle.label(v)));
+     assistant.append(answer);
+     const question=st.manual?.question;
+     if(question){
+       const box=element('div','fit-opciones'),feedback=element('p','fit-respuesta');feedback.hidden=true;
+       feedback.setAttribute('role','status');
+       for(const choice of question.choices){
+         const b=button(choice,'',()=>{
+           for(const option of box.children)option.setAttribute('aria-pressed',String(option===b));
+           const [level,message]=question.compare(choice);
+           feedback.hidden=false;feedback.dataset.estado=level;feedback.textContent=message;
+         });
+         b.setAttribute('aria-pressed','false');box.append(b);
+       }
+       assistant.append(element('strong','',question.label),box,feedback);
+     }
+     const controls=element('div','mr-actions');
+     if(window.SM){
+       controls.append(button(active?'Completar o editar datos':'Ingresar patente',active?'enlace':'button button-primary',()=>window.SM.openVehicle({manual:active})));
+       controls.append(button(active?'Cambiar vehículo':'Ingresar datos a mano','enlace',()=>window.SM.openVehicle({manual:!active})));
+     }
+     assistant.append(controls);
+     const apps=(p.applications||[]).slice().sort((a,b)=>score(b,v)-score(a,v));
+     const ul=element('ul','mr-cars');
+     for(const a of apps)ul.append(element('li',a===st.app&&st.kind==='ok'?'mr-same':'',carLabel(a)));
+     appsBlock.replaceChildren(element('summary','',apps.length?'Vehículos de referencia ('+num(apps.length)+')':'Aplicaciones por confirmar'));
+     if(apps.length)appsBlock.append(ul);
+   }
+   update();
+   const events=['sm:vehicle','sm:manual'];
+   for(const event of events)document.addEventListener(event,update);
+   d.addEventListener('close',()=>{for(const event of events)document.removeEventListener(event,update);d.remove()},{once:true});
+   document.body.append(d);d.showModal();
  }
+ function paintCard(btn,p,v){
+   const st=review(p,v);
+   btn.textContent=st.text;btn.dataset.kind=st.kind;btn.title=st.hint;
+   btn.setAttribute('aria-label',st.text+' · '+bySku(p));
+ }
+ function repaint(){
+   const v=vehicle();
+   for(const btn of document.querySelectorAll('.mr-item .mr-more')){
+     const p=cards.get(btn);if(p)paintCard(btn,p,v);
+   }
+ }
+ document.addEventListener('sm:manual',repaint);
+ document.addEventListener('sm:vehicle',repaint);
  function card(p,v,level='h3',standalone=false){
-   const apps=p.applications||[],match=apps.find(a=>matches(a,v));
+   const apps=p.applications||[],match=review(p,v).app;
    const item=element('article','celda product-card mr-item');item.dataset.id='mr-'+p.sku;
    const photo=element('div','celda-foto mr-pic');
-   photo.append(imageFor(p),element('span','celda-nota','Imagen referencial · IA'));
+   const note=element('span','celda-nota');photo.append(imageFor(p,note),note);
    const data=element('div','celda-datos'),name=element(level,'celda-titulo');
    const titleBtn=button(p.name,'celda-nombre',()=>showPart(p));
    titleBtn.setAttribute('aria-label','Ver ficha de '+bySku(p));name.append(titleBtn);
@@ -88,7 +132,7 @@ window.SMMR = (()=>{
      data.append(element('p','mr-car-line',carLabel(match||apps[0])));
    }
    const state=element('div','celda-estado');
-   state.append(button(match?'Revisar coincidencia':apps.length?'Ver ficha y vehículos':'Ver ficha','celda-compat mr-more',()=>showPart(p)));
+   const tag=button('','celda-compat mr-more',()=>showPart(p));cards.set(tag,p);paintCard(tag,p,v);state.append(tag);
    data.append(state);
    const foot=element('div','celda-pie'), action=element('div','celda-accion');
    const link=quote(bySku(p),'Cotizar');link.className='button button-outline accion-cotizar';
@@ -139,15 +183,15 @@ window.SMMR = (()=>{
    const renderIndex=indexTopics(family);
    const focusResults=()=>{el('mrResults').focus({preventScroll:true});el('mrResults').scrollIntoView({block:'start'})};
    const drawTiles=()=>{
-     const nodes=tiles.slice(0,expanded?tiles.length:6).map(([name,i,q='',pic])=>{
-       const [slug,,picture]=families[i],idx=pic??picture;
+     const nodes=tiles.slice(0,expanded?tiles.length:6).map(([name,i,sku,q=''])=>{
+       const [slug]=families[i];
        const b=button('','mr-tile',()=>{family.value=slug;input.value=q;load();focusResults()});
        b.setAttribute('aria-pressed',String(family.value===slug&&input.value===q));
        const art=element('span','mr-photo');art.setAttribute('aria-hidden','true');
-       art.style.backgroundPosition=(idx%4*100/3)+'% '+(Math.floor(idx/4)*100/3)+'%';
+       art.append(imageFor({sku,name,brand:'Mundo Repuestos'}));
        b.append(art,element('span','mr-label',name));return b;
      });el('mrTiles').replaceChildren(...nodes);
-     expand.setAttribute('aria-expanded',String(expanded));expand.textContent=expanded?'Ver menos categorías':'Ver las 16 categorías';
+     expand.setAttribute('aria-expanded',String(expanded));expand.textContent=expanded?'Ver menos categorías':'Ver las '+tiles.length+' categorías';
    };
    function sync(q,v){
      if(!known(v))only.checked=false;
@@ -185,7 +229,7 @@ window.SMMR = (()=>{
    }
    expand.addEventListener('click',()=>{expanded=!expanded;drawTiles()});
    family.addEventListener('change',()=>{input.value='';load()});only.addEventListener('change',()=>load());
-   document.addEventListener('sm:vehicle',()=>{only.checked=known(vehicle());load()});
+   document.addEventListener('sm:vehicle',()=>{if(!known(vehicle()))only.checked=false;load()});
    next.addEventListener('click',()=>load(true));
    el('mrReset').addEventListener('click',()=>{input.value='';family.value='';only.checked=false;load()});
    input.addEventListener('input',()=>{clearTimeout(timer);++serial;family.value='';timer=setTimeout(()=>load(),290)});
