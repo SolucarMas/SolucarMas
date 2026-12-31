@@ -8,7 +8,6 @@ const linkedQuotes=new Map();
 const cartProducts=new Map();
 let categoryNames=[],catalogTotal=0;
 const PAGE_SIZE=48;
-const PRODUCT_PHOTOS={"filter-oil":"foto-filter-oil.webp","filter-air":"foto-filter-air.webp","oil-5w30":"foto-oil-5w30.webp","oil-15w40":"foto-oil-15w40.webp","pads":"foto-pads.webp","bulb":"foto-bulb.webp","wipers":"foto-wipers.webp","coolant":"foto-coolant.webp"};
 const icons={
 moon:'<path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 2h3l3 14h14l2-10H5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="m5 5 14 14M19 5 5 19"/>',arrow:'<path d="M5 12h14m-7-7 7 7-7 7"/>',up:'<path d="m5 14 7-7 7 7M12 7v14"/>',bag:'<path d="M4 7h16l-1 14H5L4 7Zm4 0V6a4 4 0 0 1 8 0v1"/>',truck:'<path d="M3 5h11v12H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',package:'<path d="m12 2 9 5-9 5-9-5 9-5Zm-9 5v10l9 5 9-5V7M12 12v10"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/>',shield:'<path d="m12 2 8 4v6c0 5-3 8-8 10-5-2-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/>',filter:'<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M8 8h8M8 12h8M8 16h8"/>',oil:'<path d="M8 3h8v3H8zM7 6h10l2 4v11H5V10l2-4Z"/><path d="M8 13h8M12 10v7"/>',brake:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',light:'<path d="M9 18h6m-5 3h4M8 15a7 7 0 1 1 8 0l-1 3H9l-1-3Z"/>',wiper:'<path d="M3 19c7-13 11-13 18 0M5 17l14-9"/>'};
 const $=sel=>document.querySelector(sel);
@@ -19,7 +18,7 @@ function categoryPicture(category){
  const drawing=window.SMIconos?window.SMIconos.svg(category,200).replace('<svg ','<svg x="100" y="100" ').replace(' class="ico-rep"','').replace('currentColor','#00183c'):'';
  return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><style>.tr{stroke:#cc0c14}.rr{fill:#cc0c14;stroke:#cc0c14}</style>'+drawing+'</svg>');
 }
-const hasPhoto=p=>!p.quoteOnly&&!!(p.imagePath||PRODUCT_PHOTOS[p.id]);
+const hasPhoto=p=>!p.quoteOnly&&!!(p.imagePath||window.SMIconos?.fotoLocal?.(p.id));
 function photoForProduct(p){
  if(p.quoteOnly){
    return categoryPicture(p.category);
@@ -29,12 +28,12 @@ function photoForProduct(p){
  if(p.imagePath && /^[a-zA-Z0-9_./-]{1,240}$/.test(p.imagePath) && config.url){
    return config.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+p.imagePath.split('/').map(encodeURIComponent).join('/');
  }
- return PRODUCT_PHOTOS[p.id]||categoryPicture(p.category);
+ return window.SMIconos?.fotoLocal?.(p.id)||categoryPicture(p.category);
 }
 let categoriesPromise=null;
 function loadCategories(){
  if(categoriesPromise)return categoriesPromise;
- const key='solucar-categorias-v1';
+ const key='solucar-categorias-v2';
  try{const c=JSON.parse(sessionStorage.getItem(key)||'null');if(c&&Date.now()-c.at<600000&&Array.isArray(c.list)&&c.list.length){categoryNames=c.list;return categoriesPromise=Promise.resolve(c.list)}}catch{}
  return categoriesPromise=catalogRequest('rpc/sm_categories_public_v2',{}).then(cats=>{
    if(!Array.isArray(cats))throw Error('Categorías inválidas');

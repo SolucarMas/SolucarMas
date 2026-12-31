@@ -10,7 +10,12 @@
   const db=window.supabase.createClient(conf.url,conf.publishableKey,{auth:{autoRefreshToken:true,persistSession:true}});
   let products=[],editing=null,originalImage=null,sales=[],salesGeneration=0,editorToken=0;
   let adminPage=0,adminTotal=0,adminGeneration=0,adminDebounce;
-  const publicPhoto=path=>path ? conf.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+path.split('/').map(encodeURIComponent).join('/') : '';
+  const publicPhoto=(path,id)=>path ? conf.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+path.split('/').map(encodeURIComponent).join('/') : window.SMIconos?.fotoLocal?.(id)||'';
+  function showCurrentPhoto(){
+    const preview=$('#productPreview'),src=publicPhoto(originalImage,editing);
+    if(src)preview.src=src;else preview.removeAttribute('src');
+    preview.classList.toggle('hidden',!src);
+  }
   const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
   // El campo de precio es texto para mostrar separadores de miles, pero se guarda un entero.
   const formatPrice=value=>{
@@ -92,7 +97,7 @@
     for(const p of visible){
       const item=document.createElement('article');item.className='item';
       const image=document.createElement('img');image.alt='Imagen de '+p.name;
-      image.src=publicPhoto(p.image_path)||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150"><rect width="180" height="150" fill="#e9edf2"/><text x="90" y="78" text-anchor="middle" font-family="Arial" font-size="14" fill="#55677b">Foto actual / referencia</text></svg>');
+      image.src=publicPhoto(p.image_path,p.id)||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150"><rect width="180" height="150" fill="#e9edf2"/><text x="90" y="78" text-anchor="middle" font-family="Arial" font-size="14" fill="#55677b">Foto actual / referencia</text></svg>');
       const details=document.createElement('div');
       const title=document.createElement('div');title.className='item-title';title.textContent=p.name;
       const meta=document.createElement('p');meta.className='item-meta';meta.textContent=`${p.category} · ${money(p.price_clp)} · ${p.active?'Visible':'Oculto'} · Stock: ${p.stock==null?'Sin configurar':p.stock}`;
@@ -226,7 +231,7 @@
     $('#productPrice').value=product?.price_clp==null ? '' : formatPrice(product.price_clp);
     $('#productDetails').value=product?.details||'';$('#productSort').value=product?.sort_order??(products.length+1)*10;
     $('#productActive').checked=product?.active??true;$('#productPhoto').value='';
-    const photo=$('#productPreview');photo.src=publicPhoto(originalImage)||'';photo.classList.toggle('hidden',!originalImage);
+    showCurrentPhoto();
     status('#editStatus','');$('#productEditor').classList.remove('hidden');$('#productEditor').scrollIntoView({behavior:'smooth',block:'start'});
   }
   async function save(event){
@@ -337,10 +342,10 @@
   $('#productForm').addEventListener('submit',save);
   $('#productPhoto').addEventListener('change',()=>{
     const file=$('#productPhoto').files[0],preview=$('#productPreview');
-    if(!file){preview.src=publicPhoto(originalImage)||'';preview.classList.toggle('hidden',!originalImage);return}
+    if(!file){showCurrentPhoto();return}
     if(!imageTypes.has(file.type)||file.size>5*1024*1024){status('#editStatus','Archivo inválido: usa JPG, PNG o WebP hasta 5 MB.',true);$('#productPhoto').value='';return}
     preview.src=URL.createObjectURL(file);preview.classList.remove('hidden');
   });
-  $('#resetPhotoBtn').addEventListener('click',()=>{$('#productPhoto').value='';const preview=$('#productPreview');preview.src=publicPhoto(originalImage)||'';preview.classList.toggle('hidden',!originalImage)});
+  $('#resetPhotoBtn').addEventListener('click',()=>{$('#productPhoto').value='';showCurrentPhoto()});
   await checkAccess();
 })();

@@ -161,11 +161,10 @@
   const whole=text=>{const s=document.createElement('span');s.className='sin-corte';s.textContent=text;return s;};
   const unbroken=name=>name.split(/(\s+)/).map(w=>/-/.test(w)&&/\d/.test(w)&&w.length<=17?whole(w):w);
   /* Miniatura del producto: ayuda a reconocer lo que se está pagando. No interviene en precios ni en el pago. */
-  const LOCAL_PHOTOS=new Set(['filter-oil','filter-air','oil-5w30','oil-15w40','pads','bulb','wipers','coolant']);
   function thumbnail(p){
     const box=document.createElement('span');box.className='pay-foto';
     const drawing=()=>{box.innerHTML=window.SMIconos?window.SMIconos.svg(p.category,40):''};
-    const src=/^[a-zA-Z0-9_./-]{1,240}$/.test(p.image||'')?config.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+p.image.split('/').map(encodeURIComponent).join('/'):LOCAL_PHOTOS.has(p.id)?'foto-'+p.id+'.webp':'';
+    const src=/^[a-zA-Z0-9_./-]{1,240}$/.test(p.image||'')?config.url.replace(/\/$/,'')+'/storage/v1/object/public/store-products/'+p.image.split('/').map(encodeURIComponent).join('/'):window.SMIconos?.fotoLocal?.(p.id)||'';
     if(!src){drawing();return box.firstChild?box:null;}
     const img=document.createElement('img');img.alt='';img.width=64;img.height=64;img.src=src;img.addEventListener('error',drawing,{once:true});box.append(img);return box;
   }
