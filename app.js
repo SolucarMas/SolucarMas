@@ -49,7 +49,7 @@ function categoryButton(name,pressed){
 }
 function refreshCategoryButtons(){
  for(const rail of document.querySelectorAll('.rubros')){
-   const current=rail.querySelector('[aria-pressed="true"]')?.dataset.category||'',names=['',...categoryNames];
+   const current=rail.querySelector('[aria-pressed="true"]')?.dataset.category||'',names=['',...(window.SMMR?.categories(categoryNames)||categoryNames)];
    rail.replaceChildren(...names.map(name=>categoryButton(name,name===current||(!names.includes(current)&&name===''))));
  }
 }

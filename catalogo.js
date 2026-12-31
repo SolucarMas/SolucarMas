@@ -64,7 +64,33 @@ function badge(s){
 const askWhatsApp=p=>{window.SM?.track('compatibility_request',{product_id:p.id});window.open(window.SM?window.SM.wa.url(compatMessage(p)):'https://wa.me/56922524480','_blank','noopener,noreferrer')};
 
 /* La búsqueda trae aplicaciones públicas del producto, sin incluir el vehículo del cliente. */
-async function searchCatalog({q='',category='',offset=0,fit=null}={}){
+// Los dos orígenes se paginan por separado. Las piezas MR solo abren fichas y cotizaciones.
+async function searchCatalog(opts={}){
+ const main=searchRetail(opts);
+ if(!window.SMMR||window.SMMR.retailOnly())return main;
+ const [retail,external]=await Promise.allSettled([main,window.SMMR.listing(opts)]);
+ if(external.status==='rejected'){
+   if(retail.status==='rejected'||opts.offset)throw external.reason;
+   return {...retail.value,partial:'No pudimos cargar los repuestos a pedido.'};
+ }
+ if(retail.status==='rejected'&&(!external.value.total||opts.offset))throw retail.reason;
+ const products=retail.value||{items:[],total:0},parts=external.value;
+ const items=[];
+ for(let i=0;i<Math.max(products.items.length,parts.items.length);i++){
+   if(products.items[i])items.push(products.items[i]);
+   if(parts.items[i])items.push(parts.items[i]);
+ }
+ return {items,total:products.total+parts.total,mrTotal:parts.total,partial:retail.status==='rejected'?'No pudimos cargar la compra directa.':''};
+}
+function listings(r){
+ return r.items.flatMap(row=>{
+   if(row.mr&&window.SMMR&&row.quote_only===true&&row.price_clp===null&&/^[A-Z0-9][A-Z0-9._/-]{1,47}$/.test(row.mr.sku)){
+     return [{id:row.id,name:row.name,category:row.category,quoteOnly:true,price:null,mr:row.mr}];
+   }
+   return validCatalogItem(row)?[mapProduct(row)]:[];
+ });
+}
+async function searchRetail({q='',category='',offset=0,fit=null}={}){
  const params={p_query:q,p_category:category,p_offset:offset,p_brand:fit?.brand||'',p_model:fit?.model||'',p_year:fit?.year||null,p_engine:fit?.engine||''};
  let r;
  try{r=await catalogRequest('rpc/sm_catalog_fitment_v4',params)}
@@ -98,6 +124,7 @@ function vistasEnvase(p,box,photo,note){
  box.append(grupo);seleccionar(0);
 }
 function productCell(p,level='h3'){
+ if(p.mr)return window.SMMR.card(p.mr,window.SM?.vehicle.get(),level);
  const cell=mk('article',{class:'celda product-card','data-id':p.id});
  const photo=mk('div',{class:'celda-foto'});
  if(hasPhoto(p)){
@@ -324,8 +351,8 @@ function setupShowcase(){
  const rank=p=>p.quoteOnly?2:hasPhoto(p)?0:1; // primero lo que tiene precio y foto; se respeta el orden del catálogo
  skeletons(grid,SHOWCASE_SIZE);
  function paint(r,category){
-   const items=remember(r.items.filter(validCatalogItem).map(mapProduct));
-   const shown=items.map((p,i)=>[rank(p),i,p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,SHOWCASE_SIZE).map(x=>x[2]);
+   const items=remember(listings(r));
+   const shown=(r.mrTotal?items:items.map((p,i)=>[rank(p),i,p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])).slice(0,SHOWCASE_SIZE);
    productList=items;for(const p of items)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);
    grid.replaceChildren(...stagger(shown.map(p=>productCell(p))));grid.setAttribute('aria-busy','false');
    const total=r.total.toLocaleString('es-CL'),plural=r.total===1?' producto':' productos';
@@ -362,13 +389,13 @@ function setupSystemShelf(){
  async function load(){
    const my=++serial;grid.setAttribute('aria-busy','true');
    try{
-     const names=await loadCategories().catch(()=>[]);
+     let names=await loadCategories().catch(()=>[]);names=window.SMMR?.categories(names)||names;
      const mine=wanted.flatMap(k=>names.filter(n=>window.SMIconos?.clave(n)===k)).slice(0,4);
      let sets=(await Promise.all(mine.map(category=>searchCatalog({category}).then(r=>({r,category}))))).filter(x=>x.r.total);
      let href=sets.length===1?'tienda.html?categoria='+encodeURIComponent(sets[0].category):'tienda.html?q='+encodeURIComponent(query);
      if(!sets.length)sets=[{r:await searchCatalog({q:query}),category:''}];
      if(my!==serial)return;
-     const lists=sets.map(({r})=>r.items.filter(validCatalogItem).map(mapProduct).sort((a,b)=>(a.quoteOnly?1:0)-(b.quoteOnly?1:0)));
+     const lists=sets.map(({r})=>listings(r));
      const mixed=[];for(let i=0;mixed.length<SHOWCASE_SIZE&&lists.some(l=>l[i]);i++)for(const l of lists)if(l[i]&&mixed.length<SHOWCASE_SIZE&&!mixed.some(p=>p.id===l[i].id))mixed.push(l[i]);
      const total=sets.reduce((n,{r})=>n+r.total,0);productList=remember(mixed);for(const p of mixed)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);
      grid.setAttribute('aria-busy','false');
@@ -392,7 +419,7 @@ function setupStore(){
  if(window.SMMR?.start())return;
  const grid=$('#productsGrid');if(!grid)return;
  const SM=window.SM,params=new URLSearchParams(location.search);
- let category=params.get('categoria')||'',requested=params.get('producto'),linkOpened=false,page=0,serial=0,debounce,usedQuery='';
+ let mrTotal,category=params.get('categoria')||'',requested=params.get('producto'),linkOpened=false,page=0,serial=0,debounce,usedQuery='';
  const search=$('#storeSearch'),next=$('#catalogNext'),moreBox=$('#catalogMoreBox'),sortSel=$('#sortSelect'),notice=$('#searchNotice'),count=$('#catalogCount'),empty=$('#noResults'),title=$('#catalogHeading'),rail=$('#productFilters');
  const fitOnly=$('#fitOnly'),fitRow=$('#fitOnlyRow'),fitText=$('#fitOnlyText');
  if(params.get('q'))search.value=params.get('q').slice(0,100);
@@ -421,10 +448,10 @@ function setupStore(){
    if(from&&!fitOnly.checked&&sortSel.value==='relevancia')grid.append(...stagger(list.slice(from).map(p=>productCell(p,'h2'))));
    else grid.replaceChildren(...stagger(list.map(p=>productCell(p,'h2'))));
    grid.setAttribute('aria-busy','false');
-   const q=search.value.trim();window.SMMR?.bridge(q);title.textContent=category||(q?'Resultados de búsqueda':'Catálogo');
+   const q=search.value.trim();window.SMMR?.bridge(q,mrTotal);title.textContent=category||(q?'Resultados de búsqueda':'Catálogo');
    count.textContent=(catalogTotal===1?'1 producto':catalogTotal.toLocaleString('es-CL')+' productos')+(usedQuery?' para «'+usedQuery+'»':'');
    if(fitOnly.checked)count.textContent=verified.length===1?'1 producto compatible':verified.length+' productos compatibles';
-   const seen=Math.min(catalogTotal,(page+1)*PAGE_SIZE);moreBox.hidden=seen>=catalogTotal;
+   const seen=productList.length;moreBox.hidden=fitOnly.checked||seen>=catalogTotal;
    $('#catalogPage').textContent='Viste '+seen.toLocaleString('es-CL')+' de '+catalogTotal.toLocaleString('es-CL')+' productos';
    $('#catalogBar').style.transform='scaleX('+(catalogTotal?seen/catalogTotal:1)+')';
    $('#sortNote').hidden=sortSel.value==='relevancia'||seen>=catalogTotal;
@@ -471,8 +498,9 @@ function setupStore(){
        if(!r.total&&category&&raw){const was=category,hit=await firstHit([raw,...similar],{category:''});if(!live())return;if(hit){r=hit.x;q=hit.alt;category='';markCategory();paintChips();say(`No hay resultados para «${raw}» en ${was}. Mostramos los de todo el catálogo.`)}}
      }
      const from=append?productList.length:0,seen=new Set(append?productList.map(p=>p.id):[]);
-     const items=remember(r.items.filter(validCatalogItem).map(mapProduct).filter(p=>!seen.has(p.id)));
-     catalogTotal=r.total;usedQuery=q;productList=append?[...productList,...items]:items;
+     const items=remember(listings(r).filter(p=>!seen.has(p.id)));
+     if(r.partial)say(r.partial,mk('button',{type:'button',class:'enlace',text:'Reintentar',onclick:()=>load()}));
+     mrTotal=r.mrTotal;catalogTotal=r.total;usedQuery=q;productList=append?[...productList,...items]:items;
      for(const p of productList)if(!p.quoteOnly&&cart[p.id])cartProducts.set(p.id,p);
      draw(from);if(append)grid.children[from]?.querySelector('.celda-nombre')?.focus({preventScroll:true});
      if(raw&&!append){SM?.track(catalogTotal?'search':'search_no_results',{query_length:raw.length,results:catalogTotal});if(catalogTotal)SM?.history.add(raw)}
@@ -520,19 +548,19 @@ function setupSuggestions(input,{onPick,onCategory,live}){
      if(g.clear)head.append(mk('button',{type:'button',tabindex:'-1',text:'Borrar',onmousedown:e=>{e.preventDefault();SM.history.clear();update()}}));list.append(head);
      for(const it of g.items){
        const li=mk('li',{id:list.id+'-'+items.length,role:'option',class:'sm2-suggest-item','aria-selected':'false',onmousedown:e=>{e.preventDefault();pick(it)}});
-       if(it.img)li.append(mk('img',{src:it.img,alt:'',width:44,height:44}));else if(it.icon&&window.SMIconos)li.append(mk('span',{class:'sug-ico',html:window.SMIconos.svg(it.icon,30)}));
+       if(it.mr)li.append(window.SMMR.imageFor(it.mr));else if(it.img)li.append(mk('img',{src:it.img,alt:'',width:44,height:44}));else if(it.icon&&window.SMIconos)li.append(mk('span',{class:'sug-ico',html:window.SMIconos.svg(it.icon,30)}));
        li.append(mk('span',{text:it.label}));if(it.meta)li.append(mk('small',{text:it.meta}));list.append(li);items.push(it);
      }
    }
    const show=items.length>0&&document.activeElement===input;list.hidden=!show;input.setAttribute('aria-expanded',String(show));active=-1;
  }
- function pick(it){close();if(it.plate){usePlate(it.plate);return}if(it.id){input.blur();SM.history.add(input.value.trim());openProduct(it.id);return}if(it.href){location.href=it.href;return}if(it.category)onCategory(it.category);else{SM.history.add(it.value);onPick(it.value)}}
+ function pick(it){close();if(it.mr){input.blur();window.SMMR.showPart(it.mr);return}if(it.plate){usePlate(it.plate);return}if(it.id){input.blur();SM.history.add(input.value.trim());openProduct(it.id);return}if(it.href){location.href=it.href;return}if(it.category)onCategory(it.category);else{SM.history.add(it.value);onPick(it.value)}}
  async function usePlate(p){input.value='';toast('Identificando el vehículo de la patente '+SM.plate.pretty(p)+'…');const r=await SM.identify(p);
    if(!r)return;if(r.found)location.href='tienda.html?vehiculo=1';else SM.openVehicle({note:r.message})}
  const plateOf=q=>{const p=SM.plate.normalize(q);return /^[a-z0-9 .\-·]{6,9}$/i.test(q)&&['nueva','antigua'].includes(SM.plate.kind(p))?p:''};
  async function update(){
    const q=input.value.trim(),nq=SM.deaccent(q).toLowerCase(),groups=[];
-   if(!cats.length)cats=categoryNames;
+   if(!cats.length&&categoryNames.length)cats=window.SMMR?.categories(categoryNames)||categoryNames;
    if(!q){groups.push({title:'Búsquedas recientes',clear:true,items:SM.history.list().slice(0,5).map(v=>({label:v,value:v}))},{title:'Categorías',items:cats.slice(0,8).map(c=>({label:c,category:c,icon:c}))});render(groups);return}
    const p=plateOf(q);if(p)groups.push({title:'¿Es una patente?',items:[{label:'Usar '+SM.plate.pretty(p)+' como mi vehículo',plate:p,icon:'carroceria'}]});
    if(!p)groups.push({title:'Sugerencias',items:SM.searchCandidates(q).slice(1).filter(a=>SM.isTerm(a)&&a!==nq).slice(0,2).map(a=>({label:a,value:a,meta:'Término relacionado',icon:a}))});
@@ -543,7 +571,7 @@ function setupSuggestions(input,{onPick,onCategory,live}){
    try{
      let r=await searchCatalog({q});if(!fresh())return;
      if(!r.items.length)for(const a of SM.searchCandidates(q).slice(1)){r=await searchCatalog({q:a});if(!fresh())return;if(r.items.length)break}
-     const prods=remember(r.items.filter(validCatalogItem).map(mapProduct)).slice(0,5).map(x=>({label:x.name,meta:x.quoteOnly?'A cotizar':money(x.price),img:photoForProduct(x),id:x.id}));
+     const prods=remember(listings(r)).slice(0,5).map(x=>x.mr?{label:x.name+' · '+x.mr.brand,meta:'MR '+x.mr.sku,mr:x.mr}:({label:x.name,meta:x.quoteOnly?'A cotizar':money(x.price),img:photoForProduct(x),id:x.id}));
      const quotes={label:'Buscar en repuestos a pedido',icon:'motor',href:'tienda.html?catalogo=repuestos&q='+encodeURIComponent(q)};
    const ask=new URL('index.html',location.href);ask.searchParams.set('repuesto',q.slice(0,120));ask.hash='cotizar';
      if(prods.length)render([...groups.filter(g=>g.title!=='Sugerencias'&&g.title!=='Categorías'&&g.title!=='Recientes'),{title:'Productos',items:[...prods,quotes,...(r.total>5?[{label:'Ver los '+r.total.toLocaleString('es-CL')+' resultados',value:q,icon:'*'}]:[])]},...groups.filter(g=>g.title==='Categorías')]);
@@ -630,7 +658,7 @@ function setupHeaderSearch(){
 }
 function setupCategoryMenu(){
  const box=$('#catMenuLista');if(!box)return;let done=false;
- const fill=()=>{if(done)return;done=true;loadCategories().then(cats=>{if(!cats.length)return;
+ const fill=()=>{if(done)return;done=true;loadCategories().then(cats=>{cats=window.SMMR?.categories(cats)||cats;if(!cats.length)return;
    const link=(name,href,label)=>mk('a',{href,html:window.SMIconos?window.SMIconos.svg(name,34):''},mk('span',{text:label||name}));
    box.replaceChildren(link('*','tienda.html','Todo el catálogo'),...cats.map(c=>link(c,'tienda.html?categoria='+encodeURIComponent(c))))}).catch(()=>{done=false})};
  document.addEventListener('sm:menu',fill);$('#catMenuBtn')?.addEventListener('pointerenter',fill,{once:true});

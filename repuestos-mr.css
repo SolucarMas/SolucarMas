@@ -29,15 +29,6 @@
 .mr-results-heading{scroll-margin-top:160px;outline:none;overflow-wrap:anywhere;margin-bottom:6px}
 .mr-results-heading h2{margin:0;font:700 clamp(1.6rem,2.2vw,2.1rem)/1.1 var(--titulo)}
 .mr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mr-card{display:flex;flex-direction:column;gap:14px;padding:clamp(14px,1.4vw,21px);border:1px solid var(--linea);background:var(--superficie);border-radius:var(--r2);overflow-wrap:anywhere}
-.mr-head{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--tinta-2);font-variant-numeric:tabular-nums}
-.mr-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--fondo-2);color:var(--enlace)}
-.mr-summary h3,.mr-detail h3{margin:4px 0;font:700 1.57rem/1.1 var(--titulo)}
-.mr-brand{font-weight:700;letter-spacing:.07em;font-size:13px;color:var(--enlace)}
-.mr-example{margin-top:auto;border-top:1px solid var(--linea);padding-top:12px}
-.mr-example small{color:var(--tinta-2);font-weight:600}
-.mr-example p,.mr-cars li{font-size:.94rem;line-height:1.38;margin:5px 0}
-.mr-open{text-align:left;align-self:flex-start}
 .mr-detail{background:var(--superficie);overflow-wrap:anywhere}
 .mr-cars{list-style:none;margin:0;padding:0;max-height:34dvh;overflow:auto}
 .mr-cars li{border-bottom:1px solid var(--linea);padding:10px 6px}
@@ -58,7 +49,29 @@
  .mr-nav{width:100%}.mr-nav a{padding:11px 7px;font-size:clamp(13px,3.7vw,16px);gap:5px;flex-grow:1}
  .mr-options{gap:14px}.mr-pick{width:100%}#mrFamily{flex:1}
  .mr-heading p{font-size:.96rem}.mr-results-heading{scroll-margin-top:145px}
- .mr-card{display:grid;grid-template-columns:1fr auto;gap:11px 8px;padding:17px}
- .mr-summary{grid-column:1;grid-row:1}.mr-head{grid-column:2;grid-row:1;flex-direction:column;gap:4px;font-size:12px;justify-content:start}
- .mr-example,.mr-open,.mr-card .button{grid-column:1/-1}.mr-summary h3{font-size:1.47rem}
+}
+/* Cada foto del mosaico se recorta en un marco cuadrado, también en las fichas. */
+.mr-swatch{display:block;position:relative;width:100%;aspect-ratio:1;overflow:hidden;flex:none;background:#fff}
+.mr-swatch img.mr-sprite{position:absolute;display:block;height:400%;width:400%;min-width:400%;max-width:none;max-height:none;object-fit:fill;mix-blend-mode:normal;transform:none;pointer-events:none}
+.mr-item:hover .mr-swatch img.mr-sprite{transform:none}
+.mr-pic .mr-swatch{width:79%;margin-block:-6% 4%;mix-blend-mode:multiply;transition:transform .35s var(--suave)}
+.mr-large{position:relative;display:grid;place-items:center;background:var(--vitrina);border-radius:var(--r2);padding:12px 0 26px}
+.mr-large .mr-swatch{width:min(75%,258px,31vh);mix-blend-mode:multiply}
+.mr-large .celda-nota{bottom:5px;left:7px}
+.mr-item .celda-categoria{white-space:normal;overflow-wrap:anywhere}
+.mr-item .celda-nota{font-size:clamp(.7rem,.83vw,.81rem);bottom:7px;left:7px}
+.mr-car-line{color:var(--tinta-2);font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
+.mr-item .mr-more{color:var(--enlace);text-align:left}
+.mr-detail h3{font:700 1.45rem/1.2 var(--titulo)}
+.mr-cars li{font-size:.95rem;margin:4px 0;line-height:1.4}
+.sm2-suggest-item .mr-swatch{width:44px;flex-shrink:0;border-radius:7px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.mr-item:hover .mr-pic .mr-swatch{transform:scale(1.06)}}
+@media(max-width:620px){
+ .mr-nav a{flex:1 1 0;text-align:center;padding:10px 3px}
+ .mr-nav #mrParts{flex:1.35 1 0}
+ .mr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .mr-item .celda-nota{font-size:.67rem;left:4px;bottom:4px;padding:2px 4px}
+ .mr-item .celda-accion,.mr-item .accion-cotizar{width:100%}
+ .mr-item .accion-cotizar{padding-inline:5px}
+ .mr-car-line{font-size:.82rem}
 }
