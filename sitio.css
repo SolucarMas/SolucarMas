@@ -247,7 +247,10 @@ img[src="foto-jet-lavado-en-seco-5l.webp"]{--silueta-jet:url("data:image/svg+xml
 img[src="foto-jet-desengrasante-5l.webp"]{--silueta-jet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 354 450'%3E%3Cpath fill-rule='evenodd' d='M34 116V86Q34 76 45 76H81Q89 76 89 87V110H104L121 80Q125 74 134 74L309 76Q320 76 322 87L330 133L317 390Q313 425 280 429L77 426Q43 424 33 389L31 143Q30 125 34 116Z M175 100H256Q277 101 267 120Q264 134 241 134H198Q173 135 165 116Q159 102 175 100Z'/%3E%3C/svg%3E")}
 img[src="foto-jet-silicona-5l.webp"]{--silueta-jet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 408 435'%3E%3Cpath fill-rule='evenodd' d='M41 85V55Q41 42 53 42H84Q94 42 94 54V79H113L130 50Q136 39 148 41L309 47Q330 44 334 57L348 113L334 354L335 381Q325 412 303 416L80 412Q44 409 36 378L37 121Q36 96 41 85Z M178 72L267 75Q286 75 277 94Q273 108 256 108H216Q177 107 178 72Z'/%3E%3C/svg%3E")}
 img[src^="foto-jet-"]{-webkit-mask:var(--silueta-jet,none) center/contain no-repeat;mask:var(--silueta-jet,none) center/contain no-repeat}
-.celda-foto:has(img[src^="foto-jet-"]),.celda-foto:has(img[src^="foto-motorlife-"]){padding:3% 4% 9%}
+/* Las fotos verticales no deben agrandar la fila de la cuadrícula ni tapar la nota. */
+.celda-foto img:is([src^="foto-jet-"],[src^="foto-motorlife-"]){position:absolute;left:4%;top:3%;width:92%;height:calc(96% - 29px);object-fit:contain}
+.ficha-foto img:is([src^="foto-jet-"],[src^="foto-motorlife-"]){position:absolute;inset:0;margin:auto;width:88%;height:min(84%,580px);object-fit:contain}
+.pay-foto:has(img:is([src^="foto-jet-"],[src^="foto-motorlife-"])){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .celda-foto{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:var(--r2);background:var(--vitrina);color:#00183c}
 .celda-foto img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s var(--suave)}
 .celda:hover .celda-foto img{transform:scale(1.06)}
