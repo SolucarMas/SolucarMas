@@ -107,7 +107,7 @@
    ['electrico','electrica','electricidad','electric'].includes(norm(v.fuel))&&['electrico','electric','bev','100% electrico'].includes(norm(v.engine));
  const result=(kind,level,text,hint,extra={})=>({kind,level,text,hint,...extra});
  const unknown=(hint,extra)=>result('unknown','desconocida','Por confirmar',hint,extra);
- function assess(p,v){
+ function assessCatalog(p,v){
    if(!p||p.quoteOnly)return null;
    const f=family(p.name),guide=guides[f]||guides.other;
    const surface=norm(p.category)==='limpieza'&&cleanFamilies[p.id]===f&&surfaces[f];
@@ -145,6 +145,10 @@
    }
    if(p.id==='pads'&&f==='pads'&&/delanteras/i.test(p.name))return {label:'¿Para qué eje buscas pastillas?',choices:['Delantero','Trasero'],compare:x=>x==='Trasero'?['incompatible','No compatible para el eje trasero. Estas pastillas son delanteras.']:['parcial','Coincide el eje delantero. Falta verificar la pinza y el código de la pastilla.']};
    return null;
+ }
+ function assess(p,v){
+   const state=assessCatalog(p,v);
+   return state&&root?.SMManual?root.SMManual.combine(p,v,family(p.name),state):state;
  }
  const api={assess,family,question};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;

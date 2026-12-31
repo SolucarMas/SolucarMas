@@ -824,3 +824,14 @@ html[data-theme=dark] .pay-foto .tr{stroke:#cc0c14}html[data-theme=dark] .pay-fo
  .mas-filtros summary{white-space:normal;text-align:center;line-height:1.2}
 }
 .cart-line-info .sm2-badge-ok{color:var(--ok)}.cart-line-info .sm2-badge-bad{color:var(--error)}.cart-line-info .sm2-badge-warn{color:var(--aviso)}
+
+/* Especificaciones consultadas en el manual */
+.manual-datos{display:grid;margin:3px 0;padding:0;border-block:1px solid var(--linea)}
+.manual-datos>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0}
+.manual-datos>div+div{border-top:1px solid var(--linea)}
+.manual-datos dt{font-size:.96rem;color:var(--tinta-2)}
+.manual-datos dd{margin:0;font-size:1rem;font-weight:650;text-align:right;max-width:62%}
+.manual-fuente{display:grid;gap:2px}
+.manual-link{justify-self:start;color:var(--enlace);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.manual-link:hover{text-decoration-thickness:2px}
+@media(max-width:420px){.manual-datos>div{gap:6px}.manual-datos :is(dt,dd){font-size:.95rem}}

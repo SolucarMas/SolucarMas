@@ -183,7 +183,39 @@ function openProduct(id,{focusVehicle=false}={}){
  document.title=p.name+' | Solucar Más';dialog.scrollTop=0;$('.ficha-datos')?.scrollTo?.(0,0);
  if(focusVehicle)setTimeout(()=>($('#productDetailVehicle input')||$('#productDetailVehicle button'))?.focus(),60);
 }
-/* La ficha se evalúa en el navegador. Sólo se descargan los datos del producto. */
+// Se solicita una vez por modelo y año. No enviar la patente al lector de manuales.
+let manualRevision=0;
+function refreshManual(retry=false){
+ const model=window.SMManual,v=window.SM?.vehicle.get(),rev=++manualRevision;
+ if(!model?.key(v))return;
+ const key=model.key(v);
+ const repaint=()=>{
+   if(rev!==manualRevision||key!==model.key(window.SM.vehicle.get()))return;
+   for(const el of document.querySelectorAll('.product-card[data-id]')){
+     const item=productById(el.dataset.id),tag=el.querySelector('.celda-estado [data-compat]');
+     if(!item||!tag)continue;
+     const state=compatState(item);if(state)tag.replaceWith(badge(state));
+   }
+   if(sheetProduct)paintSheetState();
+   if($('#cartPanel')?.classList.contains('open'))renderCart();
+ };
+ const work=model.load(v,retry);
+ if(retry)repaint();
+ work.then(repaint).catch(()=>{});
+}
+function manualEvidence(res,st){
+ const source=st.manual?.source||st.referenceOnly;
+ if(!source)return;
+ if(st.manual?.rows?.length){
+   const dl=mk('dl',{class:'manual-datos'});
+   for(const [name,value] of st.manual.rows)dl.append(mk('div',{},mk('dt',{text:name}),mk('dd',{text:value})));
+   res.append(dl);
+ }
+ const link=mk('a',{class:'manual-link',target:'_blank',href:source.url,rel:'noopener noreferrer',
+  text:source.title+(source.page?' · pág. '+source.page:' · Abrir manual')+' ↗'});
+ res.append(mk('div',{class:'manual-fuente'},link,mk('small',{text:source.edition})));
+}
+
 function paintSheetState(){
  const p=sheetProduct,box=$('#productDetailStatus'),veh=$('#productDetailVehicle');if(!p||!box||!veh)return;
  const av=availabilityText(p),SM=window.SM;box.replaceChildren();veh.replaceChildren();veh.hidden=!!p.quoteOnly;
@@ -204,6 +236,8 @@ function paintSheetState(){
  const res=mk('div',{class:'fit-resultado','aria-live':'polite','data-estado':st.level});
  if(st.kind!=='neutral')res.append(badge(st));
  res.append(mk('p',{text:st.hint}));
+ manualEvidence(res,st);
+ if(st.manualError)res.append(btn('Reintentar lectura del manual',()=>refreshManual(true)));
  if(st.rule){
    const r=st.rule;
    const evidence=[r.brand+' '+r.model,r.year_from===r.year_to?r.year_from:r.year_from+'–'+r.year_to,r.engine==='*'?'Todos los motores':'Motor '+r.engine,r.version==='*'?'Todas las versiones':'Versión '+r.version,r.reference?'Ref. '+r.reference:''].filter(Boolean).join(' · ');
@@ -214,7 +248,10 @@ function paintSheetState(){
  else if(known&&st.level==='revision')res.append(btn('Revisar datos del vehículo',manual));
  if(p.rulesError)res.append(btn('Reintentar consulta',()=>{p.rulesError=false;p.applications=null;checkSheet(p)}));
  veh.append(res);
- const question=window.SMCompat?.question(p);
+ const question=st.manualBusy?null:st.manual?st.manual.question:window.SMCompat?.question(p);
+ const noEdition=known&&v.year&&!st.manual&&!st.manualBusy&&!st.referenceOnly&&!st.manualError&&!st.rule&&
+   window.SMManual?.section(p,window.SMCompat?.family(p.name))&&!window.SMManual?.key(v);
+ if(noEdition)res.append(mk('small',{text:'Todavía no tenemos una edición oficial identificada para este modelo y año.'}));
  if(question&&['desconocida','parcial'].includes(st.level)){
    const answer=mk('p',{role:'status',class:'fit-respuesta',hidden:true});
    const group=mk('div',{class:'fit-opciones',role:'group','aria-label':question.label});
@@ -227,9 +264,11 @@ function paintSheetState(){
      }});
      group.append(b);
    }
-   veh.append(mk('div',{class:'fit-pregunta'},mk('strong',{text:question.label}),group,answer));
+   const block=mk('div',{class:'fit-pregunta'},mk('strong',{text:question.label}),group,answer);
+   if(known&&!st.manual&&(noEdition||st.referenceOnly||st.manualError))veh.append(mk('details',{class:'fit-metodo'},mk('summary',{text:'Comparar a mano'}),block));
+   else veh.append(block);
  }
- if(window.SMCompat)veh.append(mk('details',{class:'fit-metodo'},mk('summary',{text:'Cómo se revisa'}),mk('p',{text:'La IA reconoce el tipo de producto en tu navegador. Para confirmar compatibilidad, comparamos marca, modelo, año y los datos de motor y versión que exige la ficha técnica. Si faltan antecedentes, te indicamos qué revisar. La consulta de patente usa el servicio de identificación de Solucar Más.'})));
+ if(window.SMCompat)veh.append(mk('details',{class:'fit-metodo'},mk('summary',{text:'Cómo se revisa'}),mk('p',{text:'La IA identifica el producto en tu navegador. Comparamos tu vehículo con las fichas técnicas y, para los modelos disponibles, consultamos el manual del fabricante por modelo y año. El lector de manuales no recibe tu patente. Una coincidencia parcial no confirma la compra.'})));
  if(p.applications==null&&!p.rulesError)checkSheet(p);
 }
 async function checkSheet(p){
@@ -594,6 +633,8 @@ function setupCategoryMenu(){
    box.replaceChildren(link('*','tienda.html','Todo el catálogo'),...cats.map(c=>link(c,'tienda.html?categoria='+encodeURIComponent(c))))}).catch(()=>{done=false})};
  document.addEventListener('sm:menu',fill);$('#catMenuBtn')?.addEventListener('pointerenter',fill,{once:true});
 }
-function setupCatalogo(){setupSheet();setupShowcase();setupSystemShelf();setupStore();setupHeaderSearch();setupCategoryMenu();setupCompare();setupFavorites();
+function setupCatalogo(){
+ document.addEventListener('sm:vehicle',()=>refreshManual());
+ refreshManual();setupSheet();setupShowcase();setupSystemShelf();setupStore();setupHeaderSearch();setupCategoryMenu();setupCompare();setupFavorites();
  document.addEventListener('sm:catalog',()=>{for(const box of document.querySelectorAll('[data-accion]')){const p=productById(box.dataset.accion);if(p)paintAction(box,p)}});
 }

@@ -1,0 +1,43 @@
+'use strict';
+// El fabricante, modelo y año corresponden a ediciones reales. No se consultan patentes.
+const assert=require('node:assert/strict');
+const M=require('../../manuales.js'),C=require('../../compatibilidad.js');
+const ad={brand:'HYUNDAI',model:'ELANTRA AD',year:2018};
+const bulb={id:'bulb',name:'Ampolleta halógena H7',details:'12 V. Referencia; confirmar uso.'};
+const oil={id:'oil-5w30',name:'Aceite de motor sintético 5W-30 · 4 L'};
+const coolant={id:'coolant',name:'Refrigerante de motor · 1 L'};
+const guide={model:'Elantra AD',edition:'Edición 2016 · serie AD',url:'https://mail.hyundai.cl/page/assets/pdf/manual/elantra.pdf',manufacturer:'Hyundai Chile',checked_at:'2026-12-31T00:00:00Z',status:'ready',
+ specs:{light:{layout:'ad',page:672,high:['H7',55],low:['HB3',60,'D5S',25],shared:['D8S',25]},'5W-30':{page:679,grade:'5W-30'},coolant:{page:677,code:'EG'}}};
+const mazda={brand:'Mazda',model:'3',year:2023};
+const mzGuide={...guide,model:'MAZDA 3',edition:'modelo 2022 - 2023',manufacturer:'Mazda Chile',url:'https://www.mazda.cl/media/0jqln4gj/modelo-2022-2023.pdf',specs:{light:{layout:'led',page:767},coolant:{code:'FL-22',page:763}}};
+const evaluate=(d=guide,p=bulb,v=ad)=>M.evaluate(p,v,C.family(p.name),C.assess(p,v),d);
+let checks=0;
+function check(x){assert.ok(x);++checks}
+const r=evaluate();
+check(r.level==='parcial'&&r.kind!=='ok');
+check(r.hint.includes('55 W')&&r.text.includes('alta'));
+check(r.manual.source.url.endsWith('#page=672'));
+check(r.manual.rows.length===4);
+check(r.manual.question.compare('Baja')[0]==='incompatible');
+check(r.manual.question.compare('Alta')[0]==='parcial');
+check(r.manual.question.compare('Faro combinado')[0]==='incompatible');
+check(evaluate(guide,oil).manual.source.page===679);
+check(evaluate(guide,coolant).manual.source.page===677);
+check(evaluate(guide,bulb,{...ad,model:'Elantra'}).text.includes('Verifica'));
+check(evaluate(mzGuide,bulb,mazda).text.includes('LED'));
+check(evaluate(mzGuide,coolant,mazda).manual.rows[0][1]==='Tipo FL-22');
+check(!evaluate(mzGuide,bulb,{...mazda,year:2020}).manual);
+check(!evaluate({...guide,url:'https://example.org'},bulb,ad).manual);
+check(!evaluate({...guide,specs:{}},bulb,ad).manual);
+check(!evaluate({...guide,specs:{light:{layout:'ad',page:4}}}).manual);
+check(!evaluate({...guide,model:'Otros'}).manual);
+check(!evaluate(guide,bulb,mazda).manual);
+check(!evaluate(guide,{...bulb,name:'Kit de luces LED H7'}).manual);
+check(evaluate({status:'unavailable'}).manualError);
+for(const model of ['ELANTRA GT','ELANTRA MD','ELANTRA AD SPORTBACK','ELANTRA TOURING','ELANTRA CN7'])check(!M.modelCode({...ad,model}));
+for(const year of [2013,2020,2026,null,'2018'])check(!M.modelCode({...ad,year}));
+for(const model of ['CX 5','cx-5','Mazda CX5'])check(M.modelCode({...mazda,model}).id==='mz-cx-5');
+check(!M.modelCode({...mazda,model:'CX5 híbrido de otra edición'}));
+check(!M.modelCode({...mazda,model:'3',brand:'Otra'}));
+check(Object.keys(M.modelCode({...ad,plate:'DEMO00',engine:'1.6'})).sort().join(',')==='id,year');
+console.log(checks+' pruebas de manuales OK');
