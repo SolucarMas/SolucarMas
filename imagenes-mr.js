@@ -3,7 +3,7 @@
 'use strict';
 window.SMImagenMR=(()=>{
  const source='https://imagenes.mundorepuestos.com:9091/FOTOGRAFIAS_B2C/producto/200webp/';
- const views=['B','C','D','A'];
+ const views=['A','B','C','D'];
  const urls=sku=>/^[0-9A-Z]{7}$/.test(String(sku))?views.map(k=>source+sku+k+'.webp?3'):[];
  const preferred=new Map();
  function image(p,{gallery=false,note}={}){

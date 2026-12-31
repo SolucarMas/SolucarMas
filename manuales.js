@@ -106,6 +106,7 @@
      };
      const hint=compatible.length?'Coinciden tipo y potencia en '+compatible.map(r=>r[0]).join(', ')+'. Verifica el faro instalado y el voltaje.':
        listed.length?'Coincide el tipo '+name+'. Verifica la potencia y la tecnología de la luz.':'La '+name+' no figura en las posiciones de la tabla. Esta comparación solo cubre los faros indicados.';
+     if(!listed.length&&ad&&adKnown)return {...result('No compatible con estos faros',hint,rows,{question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}}),kind:'bad',level:'incompatible'};
      return result(ad&&!adKnown?'Verifica la serie AD':compatible.length?'Coincide para una posición':'Revisar tipo de faro',
        (ad&&!adKnown?'Datos de la serie AD. ':'')+hint,rows,{question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}});
    }

@@ -17,7 +17,7 @@ window.SMMR = (()=>{
  ];
  const titleCase=t=>t[0].toUpperCase()+t.slice(1);
  const vehicle=()=>window.SM?.vehicle.get(), known=v=>!!(v?.brand&&v?.model);
- const args=v=>known(v)?{make:v.brand,model:v.model,yr:Number(v.year)||0}:{};
+ const args=v=>known(v)?{make:v.brand,model:window.SMCompat?.modelForSearch(v)||v.model,yr:Number(v.year)||0}:{};
  const carLabel=a=>a[0]+' '+a[1]+' · '+(a[2]===a[3]?a[2]:a[2]+'–'+a[3]);
  const title=p=>p.name+' · '+p.brand;
  const bySku=p=>'MR '+p.sku+' · '+title(p)+(p.spec?' · '+p.spec:'');
@@ -39,7 +39,7 @@ window.SMMR = (()=>{
    const filter=families.find(a=>a[1]===category);
    if(retailOnly()||category&&!filter)return {total:0,items:[]};
    const term=[q,fit?.engine].filter(Boolean).join(' ');
-   const result=await request({q:term,f:filter?.[0]||'',make:fit?.brand||'',model:fit?.model||'',yr:fit?.year||0,off:Math.floor(offset/48)*12});
+   const result=await request({q:term,f:filter?.[0]||'',make:fit?.brand||'',model:window.SMCompat?.modelForSearch(fit)||fit?.model||'',yr:fit?.year||0,off:Math.floor(offset/48)*12});
    if(!Array.isArray(result?.items)||!Number.isInteger(result.total))throw Error('Referencias no disponibles');
    return {total:result.total,items:result.items.map(p=>({
      id:'mr-'+p.sku,name:p.name,category:findFamily(p)?.[1]||'Repuestos',price_clp:null,quote_only:true,mr:p

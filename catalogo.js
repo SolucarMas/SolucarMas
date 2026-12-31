@@ -443,6 +443,7 @@ function setupStore(){
      if(!summary.hidden){
        const text=verified.length?verified.length+(verified.length===1?' producto compatible':' productos compatibles')+' según ficha entre los resultados cargados.':'Abre un producto para ver qué datos faltan o qué debes revisar antes de comprar.';
        summary.replaceChildren(mk('span',{html:ico('car',24)}),mk('div',{},mk('strong',{text:'Revisión para '+SM.vehicle.label(v)}),mk('p',{text})),mk('button',{type:'button',class:'enlace',text:'Editar datos',onclick:()=>SM.openVehicle({manual:true})}));
+       if(v.model&&window.SMMR&&!window.SMMR.retailOnly())summary.querySelector('div').append(mk('a',{class:'enlace',href:'tienda.html?catalogo=repuestos&vehiculo=1',text:'Buscar repuestos para mi modelo y año'}));
      }
    }
    const list=sorted(fitOnly.checked?verified:productList);

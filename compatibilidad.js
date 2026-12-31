@@ -156,6 +156,16 @@
    if(b==='mazda')m=m.replace(/^mazda(?=[236]\b)/,'');
    return m;
  }
+ // La serie puede ir dentro del modelo de la patente y después de la
+ // cilindrada en la ficha. Se mantiene al comparar, se separa al buscar.
+ function modelForSearch(v){
+   if(!v?.model)return '';
+   const model=modelName(v.brand,v.model.replace(/\s+\d[.,]\d\s*l?\s*$/i,''));
+   if(compact(v.brand)==='hyundai'&&/^elantra (ad|md|j2)$/.test(model))return 'elantra';
+   if(compact(v.brand)==='chevrolet'&&/^aveo t2(00|50|55)$/.test(model))return 'aveo';
+   if(compact(v.brand)==='mazda'&&/^(?:cx|mx|bt) \d+$/.test(model))return compact(model);
+   return model;
+ }
  function matchMR(a,v){
    if(!Array.isArray(a)||a.length!==4||!validText(a[0])||!validText(a[1])||
      !Number.isInteger(a[2])||!Number.isInteger(a[3])||a[2]<1900||a[3]>2100||a[3]<a[2]||
@@ -168,7 +178,9 @@
    const version=validText(v.version)?words(v.version):'';
    const engine=validText(v.engine)&&!v.enginePending?v.engine:'';
    const full=compact(modelName(v.brand,v.model))===compact(variant);
-   const same=compact(base)===compact(model)||compact(base)===compact(model+' '+version)||full;
+   const series=model.startsWith(base+' ')?model.slice(base.length+1):'';
+   const seriesMatch=!!series&&modelForSearch(v)===base&&variant.split(' ').includes(series);
+   const same=seriesMatch||compact(base)===compact(model)||compact(base)===compact(model+' '+version)||full;
    if(!same&&!base.startsWith(model+' ')&&!model.startsWith(base+' '))return null;
    const year=validYear(v.year),inYears=year&&v.year>=a[2]&&v.year<=a[3];
    const missing=[],conflicts=[];
@@ -180,7 +192,10 @@
      const cc=Array.from(sizes,m=>m[3]?+m[3]:1000*Number(m[1])+100*Number(m[2]));
      if(cc.some(n=>n!==+size[1]))conflicts.push('cilindrada');
      const tokens=variant.slice(size.index+size[0].length).split(' ').filter(Boolean);
-     const codes=tokens.filter(t=>!/^(?:do[h]?c|sohc|ohc|valv|valvulas|v|[0-9]+v?|l[3468]|v[68]|mpi|mpfi|mfi|dohc|16valv|diesel|dies)$/.test(t));
+     const hySeries=base==='elantra'&&compact(a[0])==='hyundai';
+     const codes=tokens.filter(t=>!(hySeries&&['gamma','cvvt','ad','md','j2'].includes(t))&&!/^(?:do[h]?c|sohc|ohc|valv|valvulas|v|[0-9]+v?|l[3468]|v[68]|mpi|mpfi|mfi|dohc|16valv|diesel|dies)$/.test(t));
+     const gen=hySeries&&tokens.find(t=>['ad','md','j2'].includes(t));
+     if(gen&&!has(gen))missing.push('serie');
      if(codes.length&&!has(codes[0]))missing.push('código de motor');
      else if(!codes.length&&!cc.length)missing.push('cilindrada');
      if(codes.slice(1).some(t=>!has(t)))missing.push('versión');
@@ -214,7 +229,7 @@
    const same=hits.filter(x=>x.same),inRange=same.filter(x=>x.inYears);
    if(same.length&&!inRange.length){
      const scoped=same.find(x=>!x.missing.length&&!x.conflicts.length);
-     if(scoped&&!special)return result('bad','incompatible','No compatible según ficha','El año '+v.year+' queda fuera de los años publicados para esta versión. Si tienes otro código de pieza, consúltanos.',{app:scoped.app});
+     if(scoped&&!special&&!hits.some(x=>x.inYears))return result('bad','incompatible','No compatible según ficha','El año '+v.year+' queda fuera de los años publicados para esta versión. Si tienes otro código de pieza, consúltanos.',{app:scoped.app});
      return result('warn','revision','Año fuera de ficha','El año '+v.year+' no figura en los rangos de esta ficha. Solicita una revisión por código original.',extra);
    }
    if(inRange.length&&inRange.every(x=>x.conflicts.length)){
@@ -233,7 +248,7 @@
    const state=assessCatalog(p,v);
    return state&&root?.SMManual?root.SMManual.combine(p,v,family(p.name),state):state;
  }
- const api={assess,family,question,reviewMR,matchMR};
+ const api={assess,family,question,reviewMR,matchMR,modelForSearch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.SMCompat=api;
 })(typeof window!=='undefined'?window:null);
