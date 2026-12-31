@@ -107,13 +107,13 @@ function vistasEnvase(p,box,photo,note){
  box.classList.toggle('con-vistas',tieneVistas(p));
  if(!tieneVistas(p))return;
  const grupo=mk('div',{class:'vistas-envase',role:'group','aria-label':'Vistas del producto'});
- const vistas=[['Frente','frente-'],['Ángulo','angulo-'],['Foto real','foto-']];
+ const vistas=[['Frente','frente-'],['Ángulo','angulo-']];
  function seleccionar(i){
    photo.classList.remove('ampliada');
-   photo.onerror=i===2?null:()=>seleccionar(2);
+   photo.onerror=i===1?()=>seleccionar(0):null;
    photo.src=vistas[i][1]+p.id+'.webp';
    photo.alt=p.name+' · '+vistas[i][0];
-   note.textContent=i===2?'Fotografía original':'Ilustración referencial con IA';
+   note.textContent='Ilustración referencial con IA';
    Array.from(grupo.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  }
  vistas.forEach(([text],i)=>grupo.append(mk('button',{type:'button',text,onclick:()=>seleccionar(i)})));
@@ -188,7 +188,7 @@ function openProduct(id,{focusVehicle=false}={}){
  $('#productDetailDescription').textContent=p.details||'Este producto aún no tiene una descripción detallada. Consúltanos sus características antes de comprar.';
  const price=$('#productDetailPrice');price.textContent=p.quoteOnly?'Precio a consultar':money(p.price);price.classList.toggle('es-consulta',p.quoteOnly);
  const photo=$('#productDetailPhoto'),box=photo.parentElement,note=$('#productDetailNote');
- photo.classList.remove('ampliada');box.classList.toggle('sin-foto',!hasPhoto(p));photo.src=photoForProduct(p);photo.alt=hasPhoto(p)?'Imagen de '+p.name:'';
+ photo.onerror=null;photo.classList.remove('ampliada');box.classList.toggle('sin-foto',!hasPhoto(p));photo.src=photoForProduct(p);photo.alt=hasPhoto(p)?'Imagen de '+p.name:'';
  photo.onclick=hasPhoto(p)?()=>photo.classList.toggle('ampliada'):null;photo.title=hasPhoto(p)?'Toca para ampliar':'';
  note.textContent=hasPhoto(p)?'Imagen referencial':p.quoteOnly?'A cotizar':'Imagen próximamente';note.hidden=!!p.imagePath&&!p.quoteOnly;
  vistasEnvase(p,box,photo,note);

@@ -44,7 +44,7 @@
     'motorlife-shampoo-automotriz-2l', 'motorlife-tripack-limpieza',
     'motorlife-renovador-neumaticos-650cc', 'motorlife-silicona-spray-450cc'
   ]);
-  const fotoLocal = id => fotos.has(id) ? 'foto-' + id + '.webp' : '';
+  const fotoLocal = id => fotos.has(id) ? (/^(jet|motorlife)-/.test(id) ? 'frente-' : 'foto-') + id + '.webp' : '';
   const api = { clave, svg, fotoLocal, nombres: Object.keys(D) };
   root.SMIconos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
