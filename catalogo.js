@@ -101,13 +101,31 @@ async function declaredFor(fit,{q='',category=''}={}){
 /* ---------- Tarjeta de producto ----------
    Toda la tarjeta abre la ficha. Encima quedan solo las acciones que se usan al comprar:
    agregar (que se convierte en «− 1 +»), guardar y comparar. */
+const tieneVistas=p=>!p.imagePath&&!p.quoteOnly&&/^(jet|motorlife)-/.test(p.id)&&!!window.SMIconos?.fotoLocal?.(p.id);
+function vistasEnvase(p,box,photo,note){
+ box.querySelector('.vistas-envase')?.remove();
+ box.classList.toggle('con-vistas',tieneVistas(p));
+ if(!tieneVistas(p))return;
+ const grupo=mk('div',{class:'vistas-envase',role:'group','aria-label':'Vistas del producto'});
+ const vistas=[['Frente','frente-'],['Ángulo','angulo-'],['Foto real','foto-']];
+ function seleccionar(i){
+   photo.classList.remove('ampliada');
+   photo.onerror=i===2?null:()=>seleccionar(2);
+   photo.src=vistas[i][1]+p.id+'.webp';
+   photo.alt=p.name+' · '+vistas[i][0];
+   note.textContent=i===2?'Fotografía original':'Ilustración referencial con IA';
+   Array.from(grupo.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ }
+ vistas.forEach(([text],i)=>grupo.append(mk('button',{type:'button',text,onclick:()=>seleccionar(i)})));
+ box.append(grupo);seleccionar(0);
+}
 function productCell(p,level='h3'){
  const cell=mk('article',{class:'celda product-card','data-id':p.id});
  const photo=mk('div',{class:'celda-foto'});
  if(hasPhoto(p)){
-   const img=mk('img',{src:photoForProduct(p),alt:'',width:440,height:440,loading:'lazy',decoding:'async'});
+   const img=mk('img',{src:tieneVistas(p)?'frente-'+p.id+'.webp':photoForProduct(p),alt:'',width:440,height:440,loading:'lazy',decoding:'async'});
    img.addEventListener('error',()=>{img.replaceWith(drawing(p));photo.querySelector('.celda-nota')?.remove()},{once:true});
-   photo.append(img);if(!p.imagePath)photo.append(mk('span',{class:'celda-nota',text:'Imagen referencial'}));
+   photo.append(img);if(!p.imagePath)photo.append(mk('span',{class:'celda-nota',text:tieneVistas(p)?'Ilustración IA':'Imagen referencial'}));
  }else photo.append(drawing(p));
  const av=availabilityText(p),st=compatState(p);
  const name=mk(level,{class:'celda-titulo'},mk('button',{type:'button',class:'celda-nombre',onclick:()=>openProduct(p.id)},...productName(p.name)));
@@ -173,6 +191,7 @@ function openProduct(id,{focusVehicle=false}={}){
  photo.classList.remove('ampliada');box.classList.toggle('sin-foto',!hasPhoto(p));photo.src=photoForProduct(p);photo.alt=hasPhoto(p)?'Imagen de '+p.name:'';
  photo.onclick=hasPhoto(p)?()=>photo.classList.toggle('ampliada'):null;photo.title=hasPhoto(p)?'Toca para ampliar':'';
  note.textContent=hasPhoto(p)?'Imagen referencial':p.quoteOnly?'A cotizar':'Imagen próximamente';note.hidden=!!p.imagePath&&!p.quoteOnly;
+ vistasEnvase(p,box,photo,note);
  const action=$('#productDetailAction');action.dataset.accion=p.id;action.replaceChildren();paintAction(action,p);
  $('#productDetailQuote').href=quoteHref(p);const compat=$('#productDetailCompat');compat.hidden=!!p.quoteOnly;compat.onclick=()=>askWhatsApp(sheetProduct);
  $('#productDetailWhatsapp').href=SM?SM.wa.url(SM.wa.message('Consulta por '+p.name+' (código '+p.id+').')):'https://wa.me/56922524480';

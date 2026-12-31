@@ -780,3 +780,11 @@ html[data-theme=dark] .pay-foto .tr{stroke:#cc0c14}html[data-theme=dark] .pay-fo
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{.cab,.barra,.sm2-bottom-nav,#sm-wa-widget,.floating-top,.toast{display:none!important}}
+
+/* Galería de limpieza */
+.celda-foto img[src^="frente-"]{position:absolute;inset:2% 0 auto;width:100%;height:calc(97% - 27px)}
+.ficha-foto.con-vistas #productDetailPhoto{position:absolute;inset:0 0 78px;margin:auto;max-height:calc(100% - 90px);height:min(76%,540px);width:90%;object-fit:contain}
+.ficha-foto.con-vistas .celda-nota{left:50%;bottom:57px;transform:translateX(-50%);white-space:nowrap;font-size:.77rem}
+.vistas-envase{position:absolute;bottom:10px;display:flex;gap:4px;left:50%;transform:translateX(-50%);background:white;padding:3px;border-radius:24px;box-shadow:0 2px 9px #00183c20}
+.vistas-envase button{border:none;padding:0 13px;min-height:38px;border-radius:22px;color:#00183c;background:white;font-size:.85rem;font-weight:600;white-space:nowrap;cursor:pointer}
+.vistas-envase button[aria-pressed=true]{background:#00183c;color:white}
