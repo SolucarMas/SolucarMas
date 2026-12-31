@@ -31,9 +31,9 @@ assert.equal(one['data-tono'],'0');
 const data=fs.readFileSync(path.join(root,'tono-repuestos.png'));
 assert.equal(data.readUInt32BE(16),1489);
 assert.equal(data.readUInt32BE(20),1490);
-for(const width of [1489,1490,1491]){
+for(const [width,height] of [[1489,1490],[1490,1490],[1491,1490],[1490,1489],[1490,1491]]){
  const wrap=img.image(parts[2]);
- Object.assign(wrap.child,{naturalWidth:width,naturalHeight:1490});
+ Object.assign(wrap.child,{naturalWidth:width,naturalHeight:height});
  wrap.child.onload();assert.equal(wrap['data-tono'],'1');
 }
 assert.match(read('repuestos-mr.css'),/mix-blend-mode:color-burn/);

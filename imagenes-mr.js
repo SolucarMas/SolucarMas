@@ -8,7 +8,7 @@ window.SMImagenMR=(()=>{
  const preferred=new Map();
  // Formato cuadrado del servidor B2C. Si cambia el tamaño, no aplicar la
  // corrección de otro formato sobre la pieza.
- const format=img=>img.naturalHeight===1490&&Math.abs(img.naturalWidth-1490)<=1?'1':'0';
+ const format=img=>Math.abs(img.naturalHeight-1490)<=1&&Math.abs(img.naturalWidth-1490)<=1?'1':'0';
  function image(p,{gallery=false}={}){
    const wrap=document.createElement('span');wrap.className='mr-swatch';
    const sources=urls(p.sku),first=preferred.get(p.sku);

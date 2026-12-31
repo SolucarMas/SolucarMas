@@ -55,12 +55,13 @@
    restituye el contraste de la pieza sin sustituir sus formas ni su texto.
    Foto y matriz se escalan juntas, incluso durante la animación de la tarjeta. */
 .mr-swatch,.mr-thumb{isolation:isolate}
+.mr-swatch:not([data-tono]) img.mr-original{opacity:0}
 .mr-thumb{display:block;position:relative;width:44px;height:44px;overflow:hidden;background:#fff}
 .mr-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 @supports (mix-blend-mode:color-burn){
  :is(.mr-swatch,.mr-thumb)[data-tono="1"]::after{
    content:"";position:absolute;inset:0;pointer-events:none;
-   background:url("tono-repuestos.png?v=1") center/100% 100% no-repeat;
+   background:url("tono-repuestos.png?v=2") center/100% 100% no-repeat;
    mix-blend-mode:color-burn
  }
  :is(.mr-swatch,.mr-thumb)[data-tono="1"] img:is(.mr-original,[alt]){object-fit:fill}
