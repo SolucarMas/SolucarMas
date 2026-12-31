@@ -106,7 +106,7 @@ async function searchRetail({q='',category='',offset=0,fit=null}={}){
    Toda la tarjeta abre la ficha. Encima quedan solo las acciones que se usan al comprar:
    agregar (que se convierte en «− 1 +»), guardar y comparar. */
 const tieneVistas=p=>!p.imagePath&&!p.quoteOnly&&/^(jet|motorlife)-/.test(p.id)&&!!window.SMIconos?.fotoLocal?.(p.id);
-function vistasEnvase(p,box,photo,note){
+function vistasEnvase(p,box,photo){
  box.querySelector('.vistas-envase')?.remove();
  box.classList.toggle('con-vistas',tieneVistas(p));
  if(!tieneVistas(p))return;
@@ -117,7 +117,6 @@ function vistasEnvase(p,box,photo,note){
    photo.onerror=i===1?()=>seleccionar(0):null;
    photo.src=vistas[i][1]+p.id+'.webp';
    photo.alt=p.name+' · '+vistas[i][0];
-   note.textContent='Ilustración referencial con IA';
    Array.from(grupo.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  }
  vistas.forEach(([text],i)=>grupo.append(mk('button',{type:'button',text,onclick:()=>seleccionar(i)})));
@@ -129,8 +128,8 @@ function productCell(p,level='h3'){
  const photo=mk('div',{class:'celda-foto'});
  if(hasPhoto(p)){
    const img=mk('img',{src:tieneVistas(p)?'frente-'+p.id+'.webp':photoForProduct(p),alt:'',width:440,height:440,loading:'lazy',decoding:'async'});
-   img.addEventListener('error',()=>{img.replaceWith(drawing(p));photo.querySelector('.celda-nota')?.remove()},{once:true});
-   photo.append(img);if(!p.imagePath)photo.append(mk('span',{class:'celda-nota',text:tieneVistas(p)?'Ilustración IA':'Imagen referencial'}));
+   img.addEventListener('error',()=>{img.replaceWith(drawing(p))},{once:true});
+   photo.append(img);
  }else photo.append(drawing(p));
  const av=availabilityText(p),st=compatState(p);
  const name=mk(level,{class:'celda-titulo'},mk('button',{type:'button',class:'celda-nombre',onclick:()=>openProduct(p.id)},...productName(p.name)));
@@ -150,7 +149,7 @@ function productCell(p,level='h3'){
  }
  return cell;
 }
-const drawing=p=>mk('span',{class:'celda-dibujo',html:window.SMIconos?window.SMIconos.svg(p.category,96):''},mk('span',{class:'celda-nota',text:p.quoteOnly?'A cotizar':'Imagen próximamente'}));
+const drawing=p=>mk('span',{class:'celda-dibujo',html:window.SMIconos?window.SMIconos.svg(p.category,96):''});
 function paintAction(box,p){
  const soldOut=availabilityText(p)?.kind==='bad';
  if(p.quoteOnly||soldOut){if(!box.querySelector('.accion-cotizar'))box.replaceChildren(mk('a',{class:'button button-outline accion-cotizar',href:quoteHref(p),text:'Cotizar','aria-label':'Cotizar: '+p.name}));return}
@@ -192,11 +191,10 @@ function openProduct(id,{focusVehicle=false}={}){
  $('#productDetailCode').textContent=p.oem?'Código OEM '+p.oem+'. Código de catálogo '+p.id+'.':'Código de catálogo '+p.id+'. No equivale a un código OEM.';
  $('#productDetailDescription').textContent=p.details||'Este producto aún no tiene una descripción detallada. Consúltanos sus características antes de comprar.';
  const price=$('#productDetailPrice');price.textContent=p.quoteOnly?'Precio a consultar':money(p.price);price.classList.toggle('es-consulta',p.quoteOnly);
- const photo=$('#productDetailPhoto'),box=photo.parentElement,note=$('#productDetailNote');
+ const photo=$('#productDetailPhoto'),box=photo.parentElement;
  photo.onerror=null;photo.classList.remove('ampliada');box.classList.toggle('sin-foto',!hasPhoto(p));photo.src=photoForProduct(p);photo.alt=hasPhoto(p)?'Imagen de '+p.name:'';
  photo.onclick=hasPhoto(p)?()=>photo.classList.toggle('ampliada'):null;photo.title=hasPhoto(p)?'Toca para ampliar':'';
- note.textContent=hasPhoto(p)?'Imagen referencial':p.quoteOnly?'A cotizar':'Imagen próximamente';note.hidden=!!p.imagePath&&!p.quoteOnly;
- vistasEnvase(p,box,photo,note);
+ vistasEnvase(p,box,photo);
  const action=$('#productDetailAction');action.dataset.accion=p.id;action.replaceChildren();paintAction(action,p);
  $('#productDetailQuote').href=quoteHref(p);const compat=$('#productDetailCompat');compat.hidden=!!p.quoteOnly;compat.onclick=()=>askWhatsApp(sheetProduct);
  $('#productDetailWhatsapp').href=SM?SM.wa.url(SM.wa.message('Consulta por '+p.name+' (código '+p.id+').')):'https://wa.me/56922524480';

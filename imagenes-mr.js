@@ -6,12 +6,10 @@ window.SMImagenMR=(()=>{
  const views=['A','B','C','D'];
  const urls=sku=>/^[0-9A-Z]{7}$/.test(String(sku))?views.map(k=>source+sku+k+'.webp?3'):[];
  const preferred=new Map();
- function image(p,{gallery=false,note}={}){
+ function image(p,{gallery=false}={}){
    const wrap=document.createElement('span');wrap.className='mr-swatch';
    const sources=urls(p.sku),first=preferred.get(p.sku);
    if(sources.includes(first))sources.unshift(...sources.splice(sources.indexOf(first),1));
-   const setNote=t=>{if(note){note.textContent=t;note.hidden=!t}};
-   setNote('');
    const label=p.name+' · '+p.brand+' · MR '+p.sku;
    const missing=()=>{
      wrap.classList.add('mr-missing');wrap.textContent='Foto por confirmar';
@@ -30,7 +28,7 @@ window.SMImagenMR=(()=>{
    img.onload=()=>{
      if(img.naturalWidth<45||img.naturalHeight<45){failed();return}
      img.onload=null;img.onerror=null;
-     preferred.set(p.sku,img.src);setNote('Mundo Repuestos');
+     preferred.set(p.sku,img.src);
      if(!gallery||!sources.length||!wrap.isConnected)return;
      const strip=document.createElement('div');strip.className='mr-views';
      strip.setAttribute('role','group');strip.setAttribute('aria-label','Otras vistas de la misma pieza');

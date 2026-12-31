@@ -52,21 +52,6 @@
     });
   }
 
-  /* ---------- Despiece: nombre y precio vigentes de los productos fotografiados ----------
-     Si un producto ya no está publicado, su foto queda como acceso a la búsqueda, sin precio. */
-  async function heroParts() {
-    const parts = [...document.querySelectorAll('.pieza[data-pieza]')]; if (!parts.length || typeof catalogRequest !== 'function') return;
-    try {
-      const data = await catalogRequest('store_products?select=id,name,category,details,price_clp,image_path,active&active=eq.true&id=in.(' + parts.map(a => a.dataset.pieza).join(',') + ')');
-      const list = remember((Array.isArray(data) ? data : []).filter(validProduct).map(mapProduct));
-      for (const a of parts) {
-        const p = list.find(x => x.id === a.dataset.pieza); if (!p) continue;
-        const price = a.querySelector('.pieza-precio'); price.textContent = SM.money(p.price); price.hidden = false;
-        a.href = 'tienda.html?producto=' + encodeURIComponent(p.id);
-        a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); SM.track('hero_part', { product_id: p.id }); openProduct(p.id); });
-      }
-    } catch (e) { console.warn('Precios de portada:', e); }
-  }
   /* El engranaje gira un poco al desplazarse, como en el logo. */
   function heroGear() {
     const gear = q('.engranaje'); if (!gear || reduced()) return;
@@ -202,7 +187,7 @@
   }
 
   function init() {
-    directContact(); heroPlate(); heroParts(); heroGear(); buildAssistant();
+    directContact(); heroPlate(); heroGear(); buildAssistant();
     if (typeof loadCategories === 'function') loadCategories().then(() => { if (state.step === 3) render(); }).catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();

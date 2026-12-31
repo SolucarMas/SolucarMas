@@ -33,7 +33,7 @@ function photoForProduct(p){
 let categoriesPromise=null;
 function loadCategories(){
  if(categoriesPromise)return categoriesPromise;
- const key='solucar-categorias-v2';
+ const key='solucar-categorias-v3';
  try{const c=JSON.parse(sessionStorage.getItem(key)||'null');if(c&&Date.now()-c.at<600000&&Array.isArray(c.list)&&c.list.length){categoryNames=c.list;return categoriesPromise=Promise.resolve(c.list)}}catch{}
  return categoriesPromise=catalogRequest('rpc/sm_categories_public_v2',{}).then(cats=>{
    if(!Array.isArray(cats))throw Error('Categorías inválidas');

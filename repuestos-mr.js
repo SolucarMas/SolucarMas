@@ -45,19 +45,89 @@ window.SMMR = (()=>{
      id:'mr-'+p.sku,name:p.name,category:findFamily(p)?.[1]||'Repuestos',price_clp:null,quote_only:true,mr:p
    }))};
  }
- function imageFor(p,note,gallery=false){
-   return window.SMImagenMR.image(p,{gallery,note});
+ function imageFor(p,gallery=false){
+   return window.SMImagenMR.image(p,{gallery});
  }
  const score=(a,v)=>window.SMCompat?.matchMR(a,v)?.rank??-100;
  const review=(p,v)=>window.SMCompat?.reviewMR(p,v)||{kind:'neutral',text:'Ver ficha',hint:'Solicita una revisión al cotizar.'};
  const cards=new WeakMap();
+ const sources={
+   P018472:'https://www.mercadolibre.cl/filtro-aceite-para-hyundai-elantra-1600-gamma-ad-g4-16-2020/up/MLCU3048677524',
+   KU0004P:'https://www.mercadolibre.cl/pastillas-freno-para-hyundai-elantra-1600-traseras-16-2018/up/MLCU365041894'
+ };
+ function renderEvidence(p,answer,st,v){
+   const rows=window.SMCompat?.fitDetails(st,v)||[];
+   if(rows.length){
+     const evidence=element('dl','mr-evidence');
+     for(const [key,value,kind] of rows){
+       const row=element('div');row.dataset.kind=kind;
+       row.append(element('dt','',key),element('dd','',(kind==='ok'?'✓ ':kind==='bad'?'✕ ':'• ')+value));
+       evidence.append(row);
+     }
+     answer.append(evidence);
+   }
+   if(st.app){
+     answer.append(element('small','','Ficha MR · '+carLabel(st.app)));
+     if(sources[p.sku]&&st.app[0]==='Hyundai'&&st.app[1].includes('ELANTRA 1600 GAMMA AD G4FG')){
+       const src=element('a','enlace','Ver aplicación publicada ↗');src.href=sources[p.sku];
+       src.target='_blank';src.rel='noopener noreferrer';answer.append(src);
+     }
+   }
+   if(typeof manualEvidence==='function')manualEvidence(answer,st);
+ }
+ function engineForm(p,v,assistant,answer){
+   const form=element('form','mr-engine'),label=element('label','','Código de tu motor');
+   const input=element('input');input.autocomplete='off';input.maxLength=9;input.placeholder='Código corto';input.spellcheck=false;
+   label.append(input);
+   const test=element('button','button button-outline','Comprobar');test.type='submit';
+   const status=element('p','mr-engine-status');status.setAttribute('role','status');
+   const help=element('small','','Usa el código de la etiqueta del motor o de su documentación. Evita ingresar el número de serie.');
+   form.append(label,test,help,status);assistant.append(form);
+   const initial=review(p,v);
+   const show=s=>{
+     answer.dataset.kind=s.kind;answer.replaceChildren(element('strong','',s.text),element('p','',s.hint));
+     renderEvidence(p,answer,s,v);
+   };
+   input.addEventListener('input',()=>{status.replaceChildren();show(initial)});
+   form.addEventListener('submit',event=>{
+     event.preventDefault();
+     const result=window.SMCompat.compareEngine(p,v,input.value);
+     if(result.error){show(initial);status.textContent=result.error;return}
+     const s=result.state;
+     answer.dataset.kind=s.kind;answer.replaceChildren(element('strong','',s.text),element('p','',s.hint));
+     renderEvidence(p,answer,s,result.vehicle);
+     status.replaceChildren(element('span','','Motor '+result.code+' comprobado para esta consulta. '));
+     if(window.SM?.vehicle?.set)status.append(button('Usar este motor en mi vehículo','enlace',()=>{
+       if(form.isConnected)window.SM.vehicle.set(result.vehicle);
+     }));
+   });
+ }
+ function findOptions(p,v,assistant,d){
+   const block=element('div','mr-other'),all=element('a','enlace','Ver repuestos para mi modelo y año');
+   all.href=partUrl+'&vehiculo=1';block.append(all);assistant.append(block);
+   if(!v.year)return;
+   // Sólo la búsqueda pública de la propia tienda, nunca datos de identificación.
+   request({q:p.name,f:p.family,...args(v),off:0}).then(result=>{
+     if(!block.isConnected||!d.open||!Array.isArray(result?.items))return;
+     const matches=result.items.map(item=>[item,window.SMCompat?.alternative(p,item,v)])
+       .filter(([,s])=>s).sort((a,b)=>Number(b[1].kind==='ok')-Number(a[1].kind==='ok')).slice(0,2);
+     if(!matches.length)return;
+     block.replaceChildren(element('strong','','Otras opciones para tu modelo'));
+     for(const [item,state] of matches){
+       const link=button('','mr-candidate',()=>{d.close();showPart(item)});
+       link.append(element('span','',item.brand+' · MR '+item.sku),element('small','',state.text+' ›'));
+       block.append(link);
+     }
+     block.append(all);
+   }).catch(()=>{ /* El enlace permite reintentar en el catálogo. */ });
+ }
  function showPart(p){
    const d=element('dialog','sm2-dialog mr-detail');
    d.setAttribute('aria-labelledby','mrPartName');
    const head=element('div','sm2-dialog-head'),h=element('h2','',p.name);h.id='mrPartName';
    head.append(h,button('Cerrar','enlace',()=>d.close()));d.append(head);
-   const picture=element('div','mr-large'),note=element('span','celda-nota');
-   picture.append(imageFor(p,note,true),note);d.append(picture);
+   const picture=element('div','mr-large');
+   picture.append(imageFor(p,true));d.append(picture);
    d.append(element('strong','',p.brand+' · MR '+p.sku),element('p','mr-muted',[findFamily(p)?.[1],p.spec].filter(Boolean).join(' · ')));
    const assistant=element('section','mr-assistant'),appsBlock=element('details','mr-apps');
    assistant.setAttribute('aria-label','Compatibilidad con mi vehículo');
@@ -68,12 +138,13 @@ window.SMMR = (()=>{
      heading.append(element('strong','','¿Le sirve a tu vehículo?'),element('span','fit-ia','Asistente IA'));
      const answer=element('div','mr-answer');answer.dataset.kind=st.kind;answer.setAttribute('role','status');
      answer.append(element('strong','',st.text),element('p','',st.hint));
-     if(st.app)answer.append(element('small','','Ficha MR · '+carLabel(st.app)));
-     if(typeof manualEvidence==='function')manualEvidence(answer,st);
+     renderEvidence(p,answer,st,v);
      assistant.replaceChildren(heading);
      if(active)assistant.append(element('p','mr-vehicle',window.SM.vehicle.label(v)));
      assistant.append(answer);
-     const question=st.manual?.question;
+     if(st.engines?.length&&!st.manualBusy&&!st.manual)engineForm(p,v,assistant,answer);
+     if(active&&!st.manualBusy&&(st.kind==='unknown'||st.kind==='bad'||st.level==='revision'))findOptions(p,v,assistant,d);
+     const question=st.manual?.question||(!st.manual&&!st.manualBusy&&active&&st.kind!=='bad'?window.SMCompat?.partQuestion(p):null);
      if(question){
        const box=element('div','fit-opciones'),feedback=element('p','fit-respuesta');feedback.hidden=true;
        feedback.setAttribute('role','status');
@@ -96,7 +167,7 @@ window.SMMR = (()=>{
      const apps=(p.applications||[]).slice().sort((a,b)=>score(b,v)-score(a,v));
      const ul=element('ul','mr-cars');
      for(const a of apps)ul.append(element('li',a===st.app&&st.kind==='ok'?'mr-same':'',carLabel(a)));
-     appsBlock.replaceChildren(element('summary','',apps.length?'Vehículos de referencia ('+num(apps.length)+')':'Aplicaciones por confirmar'));
+     appsBlock.replaceChildren(element('summary','',apps.length?'Vehículos en la ficha ('+num(apps.length)+')':'Aplicaciones por confirmar'));
      if(apps.length)appsBlock.append(ul);
    }
    update();
@@ -122,14 +193,14 @@ window.SMMR = (()=>{
    const apps=p.applications||[],match=review(p,v).app;
    const item=element('article','celda product-card mr-item');item.dataset.id='mr-'+p.sku;
    const photo=element('div','celda-foto mr-pic');
-   const note=element('span','celda-nota');photo.append(imageFor(p,note),note);
+   photo.append(imageFor(p));
    const data=element('div','celda-datos'),name=element(level,'celda-titulo');
    const titleBtn=button(p.name,'celda-nombre',()=>showPart(p));
    titleBtn.setAttribute('aria-label','Ver ficha de '+bySku(p));name.append(titleBtn);
    data.append(element('p','celda-categoria',p.brand+' · MR '+p.sku),name);
    if(p.spec)data.append(element('p','celda-codigo',p.spec));
    if(standalone&&apps.length){
-     data.append(element('p','mr-car-line',carLabel(match||apps[0])));
+     if(match||!known(v))data.append(element('p','mr-car-line',carLabel(match||apps[0])));
    }
    const state=element('div','celda-estado');
    const tag=button('','celda-compat mr-more',()=>showPart(p));cards.set(tag,p);paintCard(tag,p,v);state.append(tag);
@@ -216,6 +287,10 @@ window.SMMR = (()=>{
        if(ticket!==serial)return;
        const {total,items}=result;
        if(!Array.isArray(items)||!Number.isInteger(total))throw Error();
+       if(only.checked&&known(v)){
+         const rank={ok:4,warn:3,unknown:2,neutral:1,bad:0};
+         items.sort((a,b)=>rank[review(b,v).kind]-rank[review(a,v).kind]);
+       }
        const cards=items.map(p=>card(p,v,'h3',true));grid.append(...cards);offset+=cards.length;
        el('mrCounter').textContent=num(total);next.hidden=offset>=total||!items.length;
        status.textContent=total?'Mostrando '+num(offset)+' de '+num(total)+(total===1?' referencia':' referencias')+(only.checked?' · Coincidencias orientativas por vehículo':''):'Sin fichas para estos filtros. Podemos buscar el repuesto por encargo.';

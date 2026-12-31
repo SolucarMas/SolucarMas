@@ -160,7 +160,7 @@
  // cilindrada en la ficha. Se mantiene al comparar, se separa al buscar.
  function modelForSearch(v){
    if(!v?.model)return '';
-   const model=modelName(v.brand,v.model.replace(/\s+\d[.,]\d\s*l?\s*$/i,''));
+   const model=modelName(v.brand,v.model.replace(/\s+\d[.,]\d\s*l?(?:\s+(?:at|mt|aut|manual|automatic[oa]|[45678][am]t))?\s*$/i,''));
    if(compact(v.brand)==='hyundai'&&/^elantra (ad|md|j2)$/.test(model))return 'elantra';
    if(compact(v.brand)==='chevrolet'&&/^aveo t2(00|50|55)$/.test(model))return 'aveo';
    if(compact(v.brand)==='mazda'&&/^(?:cx|mx|bt) \d+$/.test(model))return compact(model);
@@ -173,7 +173,7 @@
    const variant=modelName(a[0],a[1]);
    const size=variant.match(/ (800|850|[1-9]\d00)(?: |$)/);
    const base=size?variant.slice(0,size.index):variant;
-   const model=modelName(v.brand,v.model.replace(/\s+\d[.,]\d\s*l?\s*$/i,''));
+   const model=modelName(v.brand,v.model.replace(/\s+\d[.,]\d\s*l?(?:\s+(?:at|mt|aut|manual|automatic[oa]|[45678][am]t))?\s*$/i,''));
    if(!base||!model)return null;
    const version=validText(v.version)?words(v.version):'';
    const engine=validText(v.engine)&&!v.enginePending?v.engine:'';
@@ -183,7 +183,7 @@
    const same=seriesMatch||compact(base)===compact(model)||compact(base)===compact(model+' '+version)||full;
    if(!same&&!base.startsWith(model+' ')&&!model.startsWith(base+' '))return null;
    const year=validYear(v.year),inYears=year&&v.year>=a[2]&&v.year<=a[3];
-   const missing=[],conflicts=[];let volume;
+   const missing=[],conflicts=[];let volume,engineCode;
    if(!same)missing.push('versión');
    if(!year)missing.push('año');
    const detail=words([v.model,version,engine,v.fuel].join(' ')),has=t=>(' '+detail+' ').includes(' '+t+' ');
@@ -200,6 +200,9 @@
      const codes=tokens.filter(t=>!(hySeries&&['gamma','cvvt','ad','md','j2'].includes(t))&&!/^(?:do[h]?c|sohc|ohc|valv|valvulas|v|[0-9]+v?|l[3468]|v[68]|mpi|mpfi|mfi|dohc|16valv|diesel|dies)$/.test(t));
      const gen=hySeries&&tokens.find(t=>['ad','md','j2'].includes(t));
      if(gen&&!has(gen))missing.push('serie');
+     const first=codes[0]||'';
+     if((/^(?=.*[a-z])(?=.*\d)[a-z0-9]{3,9}$/.test(first)&&!/^(?:\dwd|euro\d|[a-z]\d{3}|\d+(?:cid|cv|vel|v|[ank]))$/.test(first))||['lcu','wlc','wlat'].includes(first))
+       engineCode=first.toUpperCase();
      if(codes.length&&!has(codes[0]))missing.push('código de motor');
      else if(!codes.length&&!cc.length)missing.push('cilindrada');
      if(codes.slice(1).some(t=>!has(t)))missing.push('versión');
@@ -210,14 +213,14 @@
      if((tokens.includes('4wd')&&has('2wd'))||(tokens.includes('2wd')&&(has('4wd')||has('awd'))))conflicts.push('tracción');
    }
    const exact=same&&inYears&&!missing.length&&!conflicts.length;
-   return {app:a,exact,same,inYears,volume,missing:[...new Set(missing)],conflicts,
+   return {app:a,exact,same,inYears,volume,engineCode,missing:[...new Set(missing)],conflicts,
      rank:exact?100:(same?30:0)+(inYears?20:0)-(conflicts.length?10:0)-missing.length};
  }
  function assessMR(p,v){
    const f=family(p.name),lamp=/^ampolleta\b/i.test(p.name);
    const grade=p.family==='lubricantes'&&/^\d{1,2}W-\d{2}\b/i.test(p.spec);
    const special=lamp||['lubricantes','baterias-para-auto','selladores-y-adhesivos'].includes(p.family);
-   const guide=lamp?guides.light:grade?guides.oil:p.family==='lubricantes'?'Comprueba el tipo de transmisión y la especificación del fluido.':
+   const guide=lamp?guides.light:p.name==='Bujía'?'Comprueba la referencia de la bujía y el tipo de motor antes de instalarla.':grade?guides.oil:p.family==='lubricantes'?'Comprueba el tipo de transmisión y la especificación del fluido.':
      p.family==='baterias-para-auto'?'Compara las medidas, la polaridad, la tecnología, los Ah y la corriente de arranque.':
      p.family==='selladores-y-adhesivos'?'Comprueba la superficie, los fluidos y la temperatura de uso.':guides[f]||guides.other;
    if(!validText(v?.brand)||!validText(v?.model))return result('neutral','desconocida','Revisar por patente','Identifica tu vehículo para comparar modelo, año y versión con esta pieza.');
@@ -226,9 +229,16 @@
    if(isBEV(v)&&!/\b(hibrido|hybrid|phev|hev|gasolina|bencina|diesel|range extender)\b/.test(words([v.version,v.engine,v.model].join(' ')))&&
        (grade||['Filtro de aceite','Bujía','Juego de cables de bujía','Bobina de encendido'].includes(p.name)))
      return result('bad','incompatible','No compatible','Tu vehículo figura como eléctrico puro y esta pieza es para un motor de combustión. Comprueba el tipo de motor si es híbrido.');
-   if(!needs)return result('ok','verificada','Compatible según ficha','Los datos coinciden con la aplicación publicada por Mundo Repuestos para este código. '+guide,extra);
+   if(!needs)return result('ok','verificada','Compatible según ficha','La ficha incluye tu modelo y año'+(hit.engineCode?' con motor '+hit.engineCode:'')+'. '+guide,extra);
    if(hit?.exact)return result('warn','parcial','Verificar especificación','Coinciden el modelo y el año. '+guide,extra);
-   if(!hit)return unknown('Esta ficha no incluye una aplicación exacta para tu modelo. '+guide);
+   if(!hit){
+     const byMake=(p.applications||[]).some(a=>compact(a?.[0])===compact(v.brand));
+     const car=[v.brand,v.model,v.year].filter(Boolean).join(' ');
+     const why=!p.applications?.length?'Todavía falta la ficha técnica de esta pieza.':
+        byMake?'La ficha incluye otros modelos de '+v.brand+', pero no registra una aplicación para tu '+v.model+'.':
+        'La ficha de este código no incluye '+v.brand+'.';
+     return result('unknown','desconocida','Sin ficha para tu modelo',why+' Antes de pedirlo para '+car+', verifica el código original de la pieza.');
+   }
    if(!validYear(v.year))return result('warn','parcial','Falta el año','Completa el año del vehículo para comparar las versiones disponibles.',extra);
    const same=hits.filter(x=>x.same),inRange=same.filter(x=>x.inYears);
    if(same.length&&!inRange.length){
@@ -243,8 +253,68 @@
        'El dato de '+hit.conflicts[0]+' difiere de las aplicaciones registradas para ese modelo y año.';
      return special?result('warn','revision','Revisar motor',reason,extra):result('bad','incompatible','No compatible según ficha',reason+' Confirma el código de motor.',extra);
    }
+   const recorded=validText(v.engine)&&!v.enginePending&&/\b(?=[a-z0-9]*[a-z])(?=[a-z0-9]*[0-9])[a-z0-9]{3,9}\b/i.test(v.engine.replace(/\d+\s*(?:cc|cm3|l)\b/ig,''));
+   const engines=recorded?[]:[...new Set(inRange.filter(x=>!x.conflicts.length&&x.engineCode&&x.missing.includes('código de motor')&&!x.volume?.ambiguous).map(x=>x.engineCode))];
+   if(recorded&&hit.same&&hit.inYears&&hit.engineCode&&hit.missing.includes('código de motor'))return result('warn','revision','Revisar código de motor','La ficha indica '+hit.engineCode+' y el código registrado no coincide. Comprueba la versión antes de pedir esta pieza.',extra);
+   if(engines.length&&hit.same&&hit.inYears&&hit.missing.includes('código de motor')&&!hit.conflicts.length){
+     const missing=hit.missing.filter(x=>x!=='código de motor');
+     const why=engines.length===1?'Esta pieza figura para el motor '+engines[0]+'.':'Los motores indicados son '+engines.join(', ')+'.';
+     return result('warn','parcial','Falta confirmar el motor','Coinciden el modelo y el año. '+why+(missing.length?' Revisa también '+missing.join(' y ')+'.':''),{...extra,engines});
+   }
+   const lacks=hit.missing.length?hit.missing.join(' y '):'la versión exacta';
    return result('warn','parcial',hit.missing.includes('código de motor')?'Revisar motor':'Revisar versión',
-     'Para distinguir esta variante, confirma '+hit.missing.join(' y ')+'. '+guide,extra);
+     'Para distinguir esta variante, confirma '+lacks+'. '+guide,extra);
+ }
+ // Solo se comparan códigos completos que aparecen en la aplicación de este
+ // modelo y año. No se deduce un motor a partir de la cilindrada ni la placa.
+ function compareEngine(p,v,input){
+   const code=norm(input).toUpperCase();
+   if(!/^(?=.*[A-Z])[A-Z0-9]{2,9}$/.test(code)||/\d{5}/.test(code))
+     return {error:'Ingresa solo el código corto del motor, sin el número de serie ni la patente.'};
+   const state=assessMR(p,v);
+   if(!state.engines?.length)return {error:'Revisa primero los datos del vehículo.'};
+   if(!state.engines.includes(code))
+     return {error:'El código ingresado no coincide con los motores indicados para este modelo y año. Revisa el código o solicita una verificación antes de pedir la pieza.'};
+   const next={...v,engine:[v.enginePending?'':v.engine,code].filter(Boolean).join(' '),enginePending:false};
+   return {code,vehicle:next,state:reviewMR(p,next)};
+ }
+ function fitDetails(st,v){
+   if(!st.app||st.manual||st.manualBusy||!validText(v?.model))return [];
+   const m=matchMR(st.app,v);
+   if(!m)return [];
+   const ranges=m.app[2]===m.app[3]?String(m.app[2]):m.app[2]+'–'+m.app[3];
+   const steps=[['Modelo',m.same?'Coincide':'Revisar versión',m.same?'ok':'warn'],
+     ['Año',!validYear(v.year)?'Falta el año':ranges,!validYear(v.year)?'warn':m.inYears?'ok':'bad']];
+   if(m.volume){
+     const cap=m.volume.expected.toLocaleString('es-CL')+' cc';
+     steps.push(['Cilindrada',m.volume.ambiguous?'Datos distintos':cap,m.volume.ambiguous?'warn':m.conflicts.includes('cilindrada')?'bad':m.volume.actual||m.engineCode&&!m.missing.includes('código de motor')?'ok':'warn']);
+   }
+   if(m.engineCode)steps.push(['Motor',m.engineCode,m.missing.includes('código de motor')?'warn':'ok']);
+   return steps;
+ }
+ function alternative(p,candidate,v){
+   if(!candidate||p.sku===candidate.sku||p.family!==candidate.family||words(p.name)!==words(candidate.name))return null;
+   const position=x=>(words(x).match(/\b(?:delanter[ao]|traser[ao]|izquierd[ao]|derech[ao])\b/g)||[]).sort().join(' ');
+   if(position(p.spec)!==position(candidate.spec))return null;
+   const s=reviewMR(candidate,v);
+   if(s.kind==='ok'||(s.engines?.length&&s.level==='parcial'))return s;
+   return null;
+ }
+ function partQuestion(p){
+   if(p.family==='iluminacion'&&/^ampolleta\b/i.test(p.name)){
+     const raw=String(p.spec).match(/^(H\d{1,2}|9005|9006)\b/i)?.[1]?.toUpperCase();
+     if(!raw)return null;
+     const code=({9005:'HB3',9006:'HB4'})[raw]||raw;
+     return {label:'¿Qué tipo indica el manual para esa luz?',choices:['H1','H4','H7','H11','H27','HB3 / 9005','HB4 / 9006'],
+       compare:x=>x.split(' ')[0]===code?['parcial','Coincide el tipo. Faltan la potencia, la tecnología y el voltaje del faro.']:['incompatible','No compatible para esa posición. La ficha indica '+raw+' y tu manual indica '+x+'.']};
+   }
+   if(p.family==='lubricantes'){
+     const grade=String(p.spec).match(/^\d{1,2}W-\d{2}\b/)?.[0];
+     if(!grade)return null;
+     return {label:'¿Qué grado SAE indica tu manual?',choices:['0W-20','5W-30','5W-40','10W-40','15W-40'],
+       compare:x=>x===grade?['parcial','Coincide la viscosidad. Aún hay que comprobar las normas y las aprobaciones.']:['revision','El aceite es '+grade+' y elegiste '+x+'. Comprueba si tu manual acepta ambos grados.']};
+   }
+   return null;
  }
  function reviewMR(p,v){
    const base=assessMR(p,v);
@@ -255,7 +325,7 @@
    const state=assessCatalog(p,v);
    return state&&root?.SMManual?root.SMManual.combine(p,v,family(p.name),state):state;
  }
- const api={assess,family,question,reviewMR,matchMR,modelForSearch};
+ const api={assess,family,question,reviewMR,matchMR,modelForSearch,compareEngine,fitDetails,alternative,partQuestion};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.SMCompat=api;
 })(typeof window!=='undefined'?window:null);

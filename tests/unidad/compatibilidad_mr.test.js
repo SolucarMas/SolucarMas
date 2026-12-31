@@ -47,3 +47,27 @@ assert.equal(light({...lamp,name:'Ampolleta LED'}).manual.question.compare('Baja
 assert.equal(light({...lamp,spec:'H4 · 12 V · 55 W'}).level,'incompatible');
 assert.equal(C.reviewMR(lamp,null).kind,'neutral');
 console.log('Compatibilidad MR, datos parciales, variantes de motor y posiciones del manual OK');
+
+const specs=C.reviewMR(sensor,fromPlate);
+assert.deepEqual(specs.engines,['G4FG']);
+assert(C.fitDetails(specs,fromPlate).some(row=>row[1]==='G4FG'&&row[2]==='warn'));
+assert.equal(C.compareEngine(sensor,fromPlate,'G4FG').state.level,'verificada');
+assert.equal(C.compareEngine(sensor,fromPlate,'g4fg').vehicle.version,'1.6 AUT');
+for(const input of ['','G4','G4NA','12345678','*','G4FG123456','<script>'])assert(C.compareEngine(sensor,fromPlate,input).error);
+assert.equal(C.reviewMR(sensor,{...ad,engine:'G4NA'}).level,'revision');
+assert.equal(C.reviewMR(sensor,{...ad,model:'Hyundai Elantra AD 1.6 AUT',engine:'G4FG'}).level,'verificada');
+assert.equal(C.reviewMR(sensor,{...ad,model:'Elantra GT'}).level,'parcial');
+assert.equal(C.reviewMR(sensor,{brand:'BYD',model:'F3',year:2018}).text,'Sin ficha para tu modelo');
+assert.equal(C.reviewMR(sensor,{...fromPlate,version:'2,0 AUT'}).kind,'bad');
+const other={...part,sku:'OTRA000'};
+assert.equal(C.alternative(part,other,car).kind,'ok');
+assert.equal(C.alternative(part,{...other,spec:'Trasero'},car),null);
+assert.equal(C.alternative(part,{...other,name:'Disco de freno'},car),null);
+assert.equal(C.alternative(part,part,car),null);
+assert.equal(C.alternative(part,other,{...car,year:2024}),null);
+assert.equal(C.alternative(part,other,ad),null);
+console.log('Comparación de motor, modelo, lado y alternativas OK');
+
+assert.equal(C.partQuestion(lamp).compare('H7')[0],'incompatible');
+assert.equal(C.partQuestion(lamp).compare('HB3 / 9005')[0],'parcial');
+assert.equal(C.partQuestion({family:'lubricantes',spec:'5W-30 · 1 L'}).compare('5W-30')[0],'parcial');
