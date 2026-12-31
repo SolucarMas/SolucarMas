@@ -15,7 +15,7 @@
   }
 })();</script>
 <link rel="preload" href="fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin/>
-<link href="sitio.css?v=20261230-galeria" rel="stylesheet"/>
+<link href="sitio.css?v=20261231-ia1" rel="stylesheet"/>
 <link href="favicon.png" rel="icon"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><link href="favicon.ico" rel="shortcut icon"/><link href="https://solucarmas.cl/tienda.html" rel="canonical"/>
 <meta content="website" property="og:type"/><meta content="es_CL" property="og:locale"/><meta content="SOLUCAR MÁS" property="og:site_name"/><meta content="https://solucarmas.cl/logo-claro.png" property="og:image"/><meta content="https://solucarmas.cl/tienda.html" property="og:url"/><meta content="Catálogo de repuestos automotrices | Solucar Más" property="og:title"/><meta content="Filtros, frenos, lubricantes y otros repuestos con precio publicado. Busca por nombre, código o patente." property="og:description"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SOLUCAR MÁS","url":"https://solucarmas.cl/","logo":"https://solucarmas.cl/logo-claro.png","email":"contacto@solucarmas.cl","telephone":"+56 9 2252 4480","contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"contacto@solucarmas.cl","telephone":"+56 9 2252 4480","availableLanguage":"Spanish"}}</script>
@@ -61,11 +61,12 @@
 <div class="tienda-cuerpo">
 <div class="tienda-filtros">
 <div class="mi-vehiculo" data-sm-vehicle-bar></div>
-<details class="mas-filtros"><summary>Marca y modelo</summary><div class="mas-filtros-campos"><label>Marca<input id="fitBrand" maxlength="100" placeholder="Ej.: Toyota" autocomplete="off"/></label><label>Modelo<input id="fitModel" maxlength="100" placeholder="Ej.: Yaris" autocomplete="off"/></label><label>Año<input id="fitYear" type="number" min="1950" max="2100" placeholder="Ej.: 2020"/></label><label>Motor<input id="fitEngine" maxlength="120" placeholder="Ej.: 1.5" autocomplete="off"/></label></div><p class="sm2-help">Muestra solo productos con compatibilidad registrada. Confirma por patente o código OEM antes de comprar.</p><button class="button button-outline" type="button" id="fitClear">Limpiar</button></details>
-<label class="solo-ficha" id="fitOnlyRow" hidden><input type="checkbox" id="fitOnly" disabled/><span id="fitOnlyText">Mostrar solo productos con compatibilidad registrada para mi vehículo</span></label>
+<details class="mas-filtros"><summary>Filtrar por marca y modelo</summary><div class="mas-filtros-campos"><label>Marca<input id="fitBrand" maxlength="100" placeholder="Ej.: Toyota" autocomplete="off"/></label><label>Modelo<input id="fitModel" maxlength="100" placeholder="Ej.: Yaris" autocomplete="off"/></label><label>Año<input id="fitYear" type="number" min="1950" max="2100" placeholder="Ej.: 2020"/></label><label>Motor<input id="fitEngine" maxlength="120" placeholder="Ej.: 1.5" autocomplete="off"/></label></div><p class="sm2-help">Estos filtros buscan coincidencias. Para revisar si un repuesto te sirve, ingresa tu patente en Mi vehículo.</p><button class="button button-outline" type="button" id="fitClear">Limpiar</button></details>
+<label class="solo-ficha" id="fitOnlyRow" hidden><input type="checkbox" id="fitOnly" disabled/><span id="fitOnlyText">Solo compatibles según ficha</span></label>
 <div class="rubros" id="productFilters" role="group" aria-label="Categorías de productos"><button aria-pressed="true" data-category="" type="button">Todos</button></div>
 </div>
 <div class="tienda-lista">
+<div id="fitOverview" role="status" class="fit-resumen" hidden></div>
 <div class="filtros-activos" id="activeFilters" hidden aria-label="Filtros activos"></div>
 <p class="aviso-busqueda" id="searchNotice" role="status" hidden></p>
 <div class="grilla" id="productsGrid" aria-busy="true"></div><noscript><div class="grilla-aviso"><p>Para ver los productos activa JavaScript, o pídenos el repuesto por <a href="https://wa.me/56922524480">WhatsApp</a> o a <a href="mailto:contacto@solucarmas.cl">contacto@solucarmas.cl</a>.</p></div></noscript>
@@ -116,5 +117,5 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="floating-top" id="backTop" type="button" data-icon="up" aria-label="Volver arriba"></button>
 <!-- /parcial:compra -->
-<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230-vistas2"></script><script defer src="solucar-v2.js?v=20261230"></script><script defer src="analitica-config.js?v=20261207"></script><script defer src="analitica.js?v=20261207"></script><script defer src="app.js?v=20261230-limpieza"></script><script defer src="catalogo.js?v=20261230-vistas2"></script><script defer src="auth-nav.js?v=solucar-system-theme-v11"></script><script defer src="whatsapp-flotante.js?v=20261230"></script><script defer src="solucar-ui.js?v=20261230"></script>
+<script src="supabase-config.js?v=solucar-system-theme-v11"></script><script src="sesion-privacidad.js?v=20261207"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script defer src="iconos-repuestos.js?v=20261230-vistas2"></script><script defer src="solucar-v2.js?v=20261231-ia1"></script><script defer src="analitica-config.js?v=20261207"></script><script defer src="analitica.js?v=20261207"></script><script defer src="app.js?v=20261231-ia1"></script><script defer src="compatibilidad.js?v=20261231-ia1"></script><script defer src="catalogo.js?v=20261231-ia1"></script><script defer src="auth-nav.js?v=solucar-system-theme-v11"></script><script defer src="whatsapp-flotante.js?v=20261230"></script><script defer src="solucar-ui.js?v=20261230"></script>
 </body></html>

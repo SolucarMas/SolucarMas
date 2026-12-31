@@ -80,7 +80,70 @@
    }));root.append(c);
  }
  function settings(d,config){if(config)deliveryConfig(config,d);const c=card('Cobertura y condiciones de entrega');c.append(E('p','El despacho de Solucar Más cuesta $3.990 en la RM. Antes de las 12:00 entregamos hoy y desde las 12:00, mañana. Los plazos y condiciones anteriores no modifican las nuevas tarifas.','warn'),form([field('Comunas cubiertas (una por línea)','communes',(d.communes||[]).join('\n'),'textarea',{required:true}),grid(field('Plazo mínimo, días corridos','min_days',d.min_days,'number',{min:0,max:90,required:true}),field('Plazo máximo, días corridos','max_days',d.max_days,'number',{min:0,max:90,required:true})),field('Condiciones de referencia para pedidos anteriores','delivery_terms',d.delivery_terms,'textarea',{maxLength:1000}),field('Habilitar compras: confirmo condiciones aprobadas','enabled',d.enabled,'checkbox')],'Guardar configuración',v=>write('settings',{...v,communes:v.communes.split('\n').map(s=>s.trim()).filter(Boolean)})));root.append(c);}
- function products(d,packages){const note=card('Inventario y fichas de compatibilidad');note.append(E('p','Agrega o modifica productos desde Administración. Aquí puedes gestionar costos internos, alertas y una ficha de compatibilidad declarada por producto. Completa solo datos comprobados.'));root.append(note);for(const o of d){const c=card(o.name);c.append(E('p',`${o.category||''} · ${o.id} · ${money(o.price_clp)} · ${o.active?'Visible':'Oculto'} · Stock: ${o.stock??'sin definir'}`));if(o.stock==null||o.stock<=o.low_stock)c.append(E('p','Alerta: stock bajo o sin configurar.','warn'));if(packages)c.append(packageEditor(o,packages.find(p=>p.product_id===o.id)));c.append(details('Editar costo y compatibilidad',form([grid(field('Costo unitario CLP','cost_clp',o.cost_clp,'number',{min:0,step:1}),field('Umbral stock bajo','low_stock',o.low_stock,'number',{min:0,step:1,required:true}),field('Marca vehículo','brand',o.brand),field('Modelo','model',o.model),field('Año desde','year_from',o.year_from,'number',{min:1950,max:2100}),field('Año hasta','year_to',o.year_to,'number',{min:1950,max:2100}),field('Motor / versión','engine',o.engine),field('Código OEM','oem',o.oem))],'Guardar ficha',v=>write('product',{...v,id:o.id}))));root.append(c);}}
+ // Las fichas públicas se gestionan aparte de los costos y filtros internos.
+ function applicationsEditor(o){
+   const panel=details('Compatibilidad por vehículo'),list=E('div'),status=E('p','','muted');
+   let busy=false,loaded=false;
+   const year={min:1950,max:2100,step:1,required:true},txt={required:true,maxLength:60};
+   const err=error=>new Error(error?.code==='23505'?'Ya existe una ficha activa para esta combinación. Desactívala antes de reemplazarla.':'No se pudo guardar la ficha. Revisa tus permisos y los datos ingresados.');
+   async function reload(){
+     if(busy)return;
+     busy=true;status.textContent='Leyendo fichas…';list.replaceChildren();
+     try{
+       const {data,error}=await db.from('sm_vehicle_applications').select('*').eq('product_id',o.id).order('created_at',{ascending:false});
+       if(error||!data)throw Error();
+       const current=data.filter(r=>r.enabled&&r.product_name===o.name).length;
+       status.textContent=current===1?'1 ficha activa':current+' fichas activas';
+       if(!data.length)status.textContent='Este producto aún no tiene fichas.';
+       for(const r of data){
+         const same=r.product_name===o.name;
+         const line=E('div'),match=r.verdict==='fits'?'Compatible':'No compatible';
+         const label=[r.brand,r.model,r.year_from===r.year_to?r.year_from:r.year_from+'–'+r.year_to,r.engine==='*'?'Todos los motores':r.engine,r.version==='*'?'Todas las versiones':r.version].join(' · ');
+         line.append(E('strong',label),E('p',[match,r.reference?'Ref. '+r.reference:'',r.source].filter(Boolean).join(' · ')),E('p',!same?'El producto cambió de nombre. Revisa la referencia y carga una nueva ficha.':r.enabled?'Activa':'Inactiva',r.enabled&&same?'good':'muted'));
+         if(same||r.enabled)line.append(button(r.enabled?'Desactivar ficha':'Reactivar ficha',async()=>{
+           const result=await db.from('sm_vehicle_applications').update({enabled:!r.enabled}).eq('id',r.id).eq('enabled',r.enabled).select('id');
+           if(result.error)throw err(result.error);
+           if(result.data?.length!==1){await reload();throw Error('Los datos cambiaron. Revisa la ficha actualizada.')}
+           await reload();msg(r.enabled?'Ficha desactivada.':'Ficha reactivada.');
+         }));
+         list.append(line,E('hr'));
+       }
+       loaded=true;
+     }catch{status.textContent='No se pudieron leer las fichas. Vuelve a abrir este apartado para reintentar.';loaded=false}
+     finally{busy=false}
+   }
+   panel.addEventListener('toggle',()=>{if(panel.open&&!loaded)reload()});
+   const inputs=grid(field('Marca','brand','','text',txt),field('Modelo','model','','text',txt),
+    field('Desde el año','year_from','','number',year),field('Hasta el año','year_to','','number',year),
+    field('Motor','engine','','text',txt),field('Versión','version','','text',txt),
+    field('Resultado','verdict','','select',{required:true,values:['','Compatible','No compatible']}),
+    field('Referencia de pieza u OEM','reference','','text',{maxLength:60}));
+   const source=field('Fuente técnica pública','source','','text',{required:true,maxLength:140,placeholder:'Fabricante, catálogo, edición y página'});
+   const submit=E('button','Publicar ficha','primary'),editor=E('form'),note=E('p');
+   note.setAttribute('role','status');submit.type='submit';
+   editor.append(E('h3','Nueva ficha'),E('p','Copia los datos exactos del proveedor. Escribe * en motor o versión solo si la fuente abarca todos los motores o versiones. Si faltan datos, deja la ficha pendiente.'),
+     inputs,source,E('p','La fuente y la referencia son visibles en la tienda. No ingreses patentes ni datos personales.','muted'),
+     field('Verifiqué estos datos con la fuente técnica','verified',false,'checkbox',{required:true}),submit,note);
+   editor.addEventListener('submit',async e=>{
+     e.preventDefault();if(!editor.reportValidity()||submit.disabled)return;
+     submit.disabled=true;note.className='error';note.textContent='';
+     try{
+       const v=Object.fromEntries([...new FormData(editor)].map(([k,t])=>[k,String(t).trim()]));
+       if(!v.verified||!v.verdict||!v.brand||!v.model||v.brand.includes('*')||v.model.includes('*')||!v.engine||!v.version||v.source.length<4)throw Error('Completa los datos técnicos y su fuente.');
+       if([v.engine,v.version].some(t=>t.includes('*')&&t!=='*'))throw Error('Usa un valor exacto o un único asterisco.');
+       if(+v.year_from>+v.year_to)throw Error('El año inicial debe ser menor o igual al año final.');
+       const row={product_id:o.id,product_name:o.name,brand:v.brand,model:v.model,year_from:+v.year_from,year_to:+v.year_to,
+         engine:v.engine,version:v.version,verdict:v.verdict==='Compatible'?'fits':'excluded',reference:v.reference,source:v.source};
+       const {error,data}=await db.from('sm_vehicle_applications').insert(row).select('id');
+       if(error||data?.length!==1)throw err(error);
+       editor.reset();note.className='good';note.textContent='Ficha guardada. La tienda aplicará el cambio al recargar el catálogo.';
+       await reload();
+     }catch(e){note.textContent=e.message||'No se pudo guardar la ficha.'}
+     finally{submit.disabled=false}
+   });
+   panel.append(status,list,editor);return panel;
+ }
+ function products(d,packages){const note=card('Inventario y fichas de compatibilidad');note.append(E('p','Agrega o modifica productos desde Administración. En Compatibilidad por vehículo puedes publicar varias fichas por producto. Registra cada combinación que confirme o descarte el fabricante. Los filtros de búsqueda por sí solos no confirman compatibilidad.'));root.append(note);for(const o of d){const c=card(o.name);c.append(E('p',`${o.category||''} · ${o.id} · ${money(o.price_clp)} · ${o.active?'Visible':'Oculto'} · Stock: ${o.stock??'sin definir'}`));if(o.stock==null||o.stock<=o.low_stock)c.append(E('p','Alerta: stock bajo o sin configurar.','warn'));if(packages)c.append(packageEditor(o,packages.find(p=>p.product_id===o.id)));c.append(applicationsEditor(o),details('Costos, alertas y filtros de búsqueda',form([grid(field('Costo unitario CLP','cost_clp',o.cost_clp,'number',{min:0,step:1}),field('Umbral stock bajo','low_stock',o.low_stock,'number',{min:0,step:1,required:true}),field('Marca vehículo','brand',o.brand),field('Modelo','model',o.model),field('Año desde','year_from',o.year_from,'number',{min:1950,max:2100}),field('Año hasta','year_to',o.year_to,'number',{min:1950,max:2100}),field('Motor / versión','engine',o.engine),field('Código OEM','oem',o.oem))],'Guardar costos y filtros',v=>write('product',{...v,id:o.id}))));root.append(c);}}
  function orders(d){const c=card('Plan de reparto');c.append(E('p','Busca por comuna, nombre del repartidor o pedido. La ruta excluye pedidos de Blue Express y usa los pedidos visibles no entregados, ordenados manualmente por fecha y prioridad. Comprueba las direcciones y el orden antes de salir.'));const available=d.filter(o=>o.fulfillment_status!=='Entregado'&&!SolucarBlue.selected(o)&&o.customer?.metodo_envio!=='retiro'&&address(o));c.append(button('Abrir ruta de hasta 8 paradas',()=>{const chosen=available.slice(0,8);if(!chosen.length)throw Error('No hay direcciones de entrega completas en esta página.');const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('destination',address(chosen.at(-1)));if(chosen.length>1)u.searchParams.set('waypoints',chosen.slice(0,-1).map(address).join('|'));u.searchParams.set('travelmode','driving');window.open(u.href,'_blank','noopener,noreferrer');}));root.append(c);
  for(const o of d){const c=card(o.buy_order);const buyer=o.customer||{},pickup=buyer.metodo_envio==='retiro';c.append(E('strong',SolucarBlue.method(o)),E('p',`${o.fulfillment_status} · ${money(o.amount_clp)} · ${date(o.created_at)}`,'good'),E('p',`${buyer.nombre||''} · ${buyer.telefono||''} · ${buyer.correo||''}`),E('p',pickup?buyer.delivery_terms:address(o)||'Dirección de pedido antiguo: confirmar manualmente.','muted'),E('p',(o.items||[]).map(i=>`${i.cantidad} × ${i.nombre}`).join(' · ')),E('p',`Repartidor: ${o.driver||'Sin asignar'} · Fecha: ${o.delivery_date||'Pendiente'} · Prioridad: ${o.route_rank??100}`));if(o.inventory_status==='review')c.append(E('p','Revisar inventario antes de preparar.','warn'));if(o.discount_clp)c.append(E('p',`Cupón ${o.coupon_code||''}: −${money(o.discount_clp)}`));const actions=pickup?row():row(button('Imprimir etiqueta interna',()=>printLabel(o)));if(address(o))actions.append(external('Abrir dirección en Maps','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address(o))));c.append(actions);
  if(o.fulfillment_status==='Entregado')SolucarBlue.show(c,o.tracking);

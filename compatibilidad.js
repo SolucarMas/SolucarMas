@@ -1,0 +1,152 @@
+/* Solucar Más · IA local para orientar la compra.
+   k-NN con n-gramas TF-IDF identifica la familia. Sólo la evidencia técnica puede confirmar.
+   La patente no forma parte del modelo ni se envía a otros servicios. */
+(function(root){
+ 'use strict';
+ const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+ const examples={
+   oil:['aceite de motor sintético','aceite multigrado diesel','lubricante de motor 5w30','aceite para motor 10w40','aceite motor mineral'],
+   oilfilter:['filtro de aceite','filtro aceite motor','filtro lubricante','filtro de aceite universal'],
+   air:['filtro de aire para motor','filtro de aire motor','filtro de admisión','elemento filtrante de aire'],
+   cabin:['filtro de polen','filtro de cabina','filtro de aire acondicionado','filtro de habitáculo'],
+   pads:['pastillas de freno delanteras','pastilla freno','juego pastillas frenos traseras','balatas de freno'],
+   light:['ampolleta halógena H7','bombilla de faro','ampolleta para foco delantero','lámpara halógena','ampolleta de auto'],
+   wipers:['limpiaparabrisas','plumilla limpiaparabrisas','escobilla delantera','plumillas de auto'],
+   coolant:['refrigerante de motor','anticongelante','líquido refrigerante radiador','coolant'],
+   upholstery:['shampoo para alfombras y tapices','limpia tapiz','limpiador de telas','champú tapicería'],
+   rubber:['renovador de gomas negro','renovador de neumáticos en espuma','renovador de gomas incoloro','abrillantador de neumáticos'],
+   paint:['cera líquida','shampoo automotriz','lavado en seco','shampoo de auto','cera para carrocería'],
+   plastic:['silicona','silicona en spray','silicona para tablero','silicona aerosol'],
+   degreaser:['desengrasante','limpiador desengrasante','quita grasa'],
+   kit:['tripack de limpieza','kit de limpieza automotriz','pack de limpieza'],
+ };
+ const features=s=>{
+   const out=new Set();
+   for(const w of norm(s).replace(/[^a-z0-9]+/g,' ').split(' ')){
+     if(w.length<3||['para','del','por','con','jet','motorlife','unidad'].includes(w))continue;
+     const word='^'+w+'$';
+     for(let i=0;i+3<=word.length;i++)out.add(word.slice(i,i+3));
+   }
+   return out;
+ };
+ const docs=Object.entries(examples).flatMap(([label,rows])=>rows.map(s=>({label,terms:features(s)})));
+ const df=new Map();
+ for(const d of docs)for(const t of d.terms)df.set(t,(df.get(t)||0)+1);
+ const weight=t=>(1+Math.log((docs.length+1)/(1+(df.get(t)||0))))**2;
+ const length=v=>Math.sqrt([...v].reduce((a,t)=>a+weight(t),0))||1;
+ for(const d of docs)d.len=length(d.terms);
+ const cache=new Map();
+ function family(name){
+   if(cache.has(name))return cache.get(name);
+   const input=features(name),len=length(input);
+   const near=docs.map(d=>({label:d.label,score:[...input].reduce((a,t)=>a+(d.terms.has(t)?weight(t):0),0)/(len*d.len)})).sort((a,b)=>b.score-a.score).slice(0,5);
+   const votes={};
+   for(const {label,score} of near)votes[label]=(votes[label]||0)+score**3;
+   const [best,second]=Object.entries(votes).sort((a,b)=>b[1]-a[1]);
+   const result=near[0].score<.48||best[1]<(second?.[1]||0)*1.35?'other':best[0];
+   if(cache.size>500)cache.clear();cache.set(name,result);return result;
+ }
+ const guides={
+   oil:'Compara la viscosidad SAE y las normas API, ACEA o aprobaciones que exige el manual. El grado por sí solo no confirma el aceite.',
+   oilfilter:'Compara el código original (OEM), la rosca y el diámetro de la junta. La palabra “universal” no garantiza el encaje.',
+   air:'Revisa el código del filtro de motor, su forma y sus medidas. Pueden cambiar según la motorización.',
+   cabin:'Comprueba el código y las medidas del filtro de habitáculo de tu versión.',
+   pads:'Comprueba el eje, el sistema de frenos y el código de la pastilla original. Un mismo modelo puede tener distintas pinzas.',
+   light:'Comprueba el tipo de ampolleta, voltaje y potencia para el faro que vas a reemplazar. Las luces altas y bajas pueden usar piezas distintas.',
+   wipers:'Revisa la longitud y el anclaje de la plumilla. El lado del conductor y el del acompañante pueden usar medidas distintas.',
+   coolant:'Contrasta la norma del refrigerante con la indicada en el manual. El color por sí solo no confirma la compatibilidad.',
+   other:'Pide la referencia de la pieza para tu versión y compárala con el código original (OEM).'
+ };
+ const surfaces={
+  upholstery:['Alfombras y tapices de tela','El tipo de tapiz depende del equipamiento. Para cuero u otros materiales, revisa la etiqueta.'],
+  rubber:['Gomas y costados de neumáticos','Comprueba el material y el acabado antes de usarlo.'],
+  paint:['Carrocería','Confirma en la etiqueta el tipo de pintura y acabado, especialmente si es mate o tiene vinilo.'],
+  plastic:['Tablero, plásticos y vinilo','Revisa el material y el acabado de la zona que quieres tratar.'],
+  degreaser:['Zonas con grasa','Revisa qué materiales y dilución permite el envase antes de aplicarlo.'],
+  kit:['Cuidado interior y exterior','Cada envase tiene su uso. Revisa por separado la silicona, la cera y el renovador de neumáticos.']
+ };
+ const cleanFamilies={ 'jet-shampoo-alfombras-tapices-5l':'upholstery','jet-renovador-gomas-incoloro-5l':'rubber','jet-renovador-gomas-negro-5l':'rubber','jet-shampoo-automotriz':'paint','jet-cera-liquida-5l':'paint','jet-lavado-en-seco-5l':'paint','jet-desengrasante-5l':'degreaser','jet-silicona-5l':'plastic','motorlife-shampoo-automotriz-2l':'paint','motorlife-tripack-limpieza':'kit','motorlife-renovador-neumaticos-650cc':'rubber','motorlife-silicona-spray-450cc':'plastic' };
+ const validYear=y=>Number.isInteger(y)&&y>=1950&&y<=new Date().getFullYear()+1;
+ const validText=t=>typeof t==='string'&&!['','-','*','s/i','no informado','sin datos','n/a','desconocido','sin informacion','sin especificar','no aplica','s/d','n/d','nd','null','undefined','0'].includes(norm(t));
+ const specifications={brand:'marca',model:'modelo',year:'año',engine:'motor',version:'versión'};
+ function match(rule,v){
+   if(!rule||rule.enabled===false||!['fits','excluded'].includes(rule.verdict)||!validText(rule.brand)||!validText(rule.model)||!validText(rule.source)||rule.source.trim().length<4||
+     !Number.isInteger(rule.year_from)||!Number.isInteger(rule.year_to)||rule.year_from<1950||rule.year_to>2100||rule.year_to<rule.year_from)return null;
+   const missing=[],verified=[];
+   for(const [key,title] of Object.entries(specifications)){
+     if(key==='year'){
+       if(!validYear(v.year))missing.push(title);
+       else if(v.year<rule.year_from||v.year>rule.year_to)return null;
+       else verified.push(title);
+     }else{
+       if(['engine','version'].includes(key)&&rule[key]==='*')continue;
+       if(!validText(rule[key]))return null;
+       if(!validText(v[key]))missing.push(title);
+       else if(norm(v[key])!==norm(rule[key]))return null;
+       else verified.push(title);
+     }
+   }
+   return {rule,missing,verified};
+ }
+ // Vecino más cercano para variantes de nombre. Sólo orienta la revisión, nunca da un sí o un no.
+ function similarVariant(rules,v){
+   if(!validText(v.brand)||!validText(v.model)||!validYear(v.year))return null;
+   const input=features(v.model),len=length(input);
+   let best=null,score=.67;
+   for(const r of rules){
+     if(!match(r,{})||norm(r.brand)!==norm(v.brand)||v.year<r.year_from||v.year>r.year_to)continue;
+     const model=features(r.model);
+     const sim=norm(r.model)===norm(v.model)?1:[...input].reduce((a,t)=>a+(model.has(t)?weight(t):0),0)/(len*length(model));
+     if(sim<=score)continue;
+     const different=['model','engine','version'].filter(k=>r[k]!=='*'&&validText(v[k])&&norm(v[k])!==norm(r[k]));
+     if(different.length){best=different.map(k=>specifications[k]);score=sim}
+   }
+   return best;
+ }
+ const isBEV=v=>['bev','100% electrico','100% electrica','electrico puro','electrico a bateria','battery electric','battery electric vehicle'].includes(norm(v.fuel))||
+   ['electrico','electrica','electricidad','electric'].includes(norm(v.fuel))&&['electrico','electric','bev','100% electrico'].includes(norm(v.engine));
+ const result=(kind,level,text,hint,extra={})=>({kind,level,text,hint,...extra});
+ const unknown=(hint,extra)=>result('unknown','desconocida','Por confirmar',hint,extra);
+ function assess(p,v){
+   if(!p||p.quoteOnly)return null;
+   const f=family(p.name),guide=guides[f]||guides.other;
+   const surface=norm(p.category)==='limpieza'&&cleanFamilies[p.id]===f&&surfaces[f];
+   const known=v&&(validText(v.brand)||validText(v.model));
+   if(!known&&!surface)return result('neutral','desconocida','Ver si me sirve',guide);
+   const rules=!p.rulesError&&Array.isArray(p.applications)?p.applications.filter(r=>r&&(!r.product_id||r.product_id===p.id)&&(!r.product_name||r.product_name===p.name)):[];
+   const hits=known?rules.map(r=>match(r,v)).filter(Boolean):[];
+   const full=hits.filter(h=>!h.missing.length),denied=full.find(h=>h.rule.verdict==='excluded'),allowed=full.find(h=>h.rule.verdict==='fits');
+   const evConflict=known&&isBEV(v)&&!/hibrid|hybrid|hev|range extender|gasolina|bencina|diesel/i.test(norm([v.version,v.engine,v.model].join(' ')))&&
+     (f==='oil'&&['oil-5w30','oil-15w40'].includes(p.id)||f==='oilfilter'&&p.id==='filter-oil');
+   if((allowed&&(denied||evConflict||hits.some(h=>h.missing.length&&h.rule.verdict==='excluded')))||(denied&&hits.some(h=>h.missing.length&&h.rule.verdict==='fits')))
+     return result('warn','revision','Revisar versión','Hay datos contradictorios o una posible exclusión para este vehículo. Consulta con Solucar Más antes de comprar.');
+   if(denied)return result('bad','incompatible','No compatible','La ficha técnica excluye esta pieza para los datos de tu vehículo.',{rule:denied.rule});
+   if(evConflict)return result('bad','incompatible','No corresponde','El vehículo figura como eléctrico puro. Este producto se usa en el circuito de aceite de un motor de combustión. Si es híbrido, corrige los datos antes de continuar.');
+   if(allowed)return result('ok','verificada','Compatible según ficha','Los datos del vehículo coinciden con la aplicación registrada para este producto.',{rule:allowed.rule});
+   if(surface)return result('surface','superficie','Depende de la superficie',surface[0]+'. '+surface[1]+' La patente no identifica el material.',{surface:surface[0]});
+   const pending=hits.sort((a,b)=>a.missing.length-b.missing.length)[0];
+   if(pending)return result('warn','parcial','Faltan datos','Para revisar esta aplicación, completa '+pending.missing.join(', ')+'. '+guide,{missing:pending.missing});
+   const missing=Object.keys(specifications).slice(0,4).filter(k=>k==='year'?!validYear(v.year):!validText(v[k])).map(k=>specifications[k]);
+   const diff=similarVariant(rules,v);
+   if(diff)return result('warn','revision','Revisar variante','Encontramos una ficha parecida, pero difiere en '+diff.join(' y ')+'. Verifica esos datos antes de comprar. '+guide,{missing});
+   const context=p.rulesError?'No pudimos consultar la ficha técnica.':rules.length?'No hay una aplicación exacta para estos datos.':'Todavía no hay una ficha técnica verificada para esta pieza.';
+   return unknown(context+' '+guide,{missing});
+ }
+ // El dato que aporta el comprador sólo vale para la consulta abierta.
+ function question(p){
+   const f=family(p.name);
+   if(p.id==='bulb'&&f==='light'&&/\bH7\b/i.test(p.name))return {
+    label:'¿Qué tipo indica el manual para esa luz?',choices:['H7','H4','H1','H11','Otro tipo'],
+    compare:x=>x==='H7'?['parcial','Coincide el tipo H7. Confirma también el voltaje, la potencia y el faro de tu versión.']:['incompatible','No compatible para esa luz. Esta ampolleta es H7 y elegiste '+x.toLowerCase().replace(/^h/,'H')+'.']};
+   if(f==='oil'&&['oil-5w30','oil-15w40'].includes(p.id)){
+     const grade=p.name.match(/\b\d{1,2}W-\d\d\b/i)?.[0];if(!grade)return null;
+     return {label:'¿Qué grado SAE indica tu manual?',choices:['0W-20','5W-30','5W-40','10W-40','15W-40'],
+       compare:x=>x===grade?['parcial','Coincide el grado '+x+'. Aún hay que comprobar las normas y aprobaciones del fabricante.']:['revision','El grado indicado ('+x+') es distinto al de este aceite ('+grade+'). Revisa si el fabricante admite ambos.']};
+   }
+   if(p.id==='pads'&&f==='pads'&&/delanteras/i.test(p.name))return {label:'¿Para qué eje buscas pastillas?',choices:['Delantero','Trasero'],compare:x=>x==='Trasero'?['incompatible','No compatible para el eje trasero. Estas pastillas son delanteras.']:['parcial','Coincide el eje delantero. Falta verificar la pinza y el código de la pastilla.']};
+   return null;
+ }
+ const api={assess,family,question};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ if(root)root.SMCompat=api;
+})(typeof window!=='undefined'?window:null);

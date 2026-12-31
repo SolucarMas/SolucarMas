@@ -48,19 +48,20 @@
   };
 
   /* ---------- Mi vehículo ---------- */
+  let vehicleRevision = 0;
   const vehicle = {
     get() {
       const v = read(KEYS.vehicle, null);
       if (!v || typeof v !== 'object') return null;
-      const out = { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: /^\d{4}$/.test(String(v.year)) ? Number(v.year) : null, engine: clean(v.engine, 60) };
+      const out = { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: /^\d{4}$/.test(String(v.year)) ? Number(v.year) : null, engine: clean(v.engine, 60), version: clean(v.version, 60), fuel: clean(v.fuel, 60) };
       return out.brand || out.model || out.plate ? out : null;
     },
-    set(v) { write(KEYS.vehicle, { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: v.year ? Number(v.year) : null, engine: clean(v.engine, 60), savedAt: Date.now() }); emit('sm:vehicle', vehicle.get()); },
-    clear() { try { localStorage.removeItem(KEYS.vehicle); } catch {} emit('sm:vehicle', null); },
+    set(v) { ++vehicleRevision; write(KEYS.vehicle, { plate: plate.normalize(v.plate), brand: clean(v.brand, 60), model: clean(v.model, 60), year: v.year ? Number(v.year) : null, engine: clean(v.engine, 60), version: clean(v.version, 60), fuel: clean(v.fuel, 60), savedAt: Date.now() }); emit('sm:vehicle', vehicle.get()); },
+    clear() { ++vehicleRevision; try { localStorage.removeItem(KEYS.vehicle); } catch {} emit('sm:vehicle', null); },
     label(v = vehicle.get(), withPlate = false) {
       if (!v) return '';
       const main = [v.brand, v.model, v.year].filter(Boolean).join(' ');
-      const extra = v.engine ? ' ' + v.engine : '';
+      const extra = [v.engine, v.version].filter(Boolean).map(x => ' · ' + x).join('');
       const pl = withPlate && v.plate ? ` (patente ${plate.pretty(v.plate)})` : '';
       return (main + extra || (v.plate ? 'Patente ' + plate.pretty(v.plate) : '')) + (main ? pl : '');
     }
@@ -89,12 +90,12 @@
   /* Consulta y guarda «mi vehículo». valid() permite descartar la respuesta si el cliente cambió la patente. */
   async function identify(p, { source = 'web', valid = () => true } = {}) {
     track('plate_search', { source });
-    const prev = vehicle.get(), res = await lookupPlate(p);
-    if (!valid()) return null;
+    const revision = ++vehicleRevision, prev = vehicle.get(), res = await lookupPlate(p);
+    if (revision !== vehicleRevision || !valid()) return null;
     track('plate_lookup', { found: !!res.vehiculo, source });
     if (res.vehiculo) {
       const d = res.vehiculo;
-      vehicle.set({ plate: p, brand: d.marca || '', model: d.modelo || '', year: /^\d{4}$/.test(String(d.anio || '')) ? d.anio : null, engine: d.motor || '' });
+      vehicle.set({ plate: p, brand: d.marca || '', model: d.modelo || '', year: /^\d{4}$/.test(String(d.anio || '')) ? d.anio : null, engine: d.motor || '', version: d.version || '', fuel: d.combustible || '' });
       return { found: true, plate: p, vehicle: vehicle.get(), message: 'Datos de referencia: no confirman por sí solos la compatibilidad de una pieza.' };
     }
     // Sin datos automáticos: se conserva lo que el cliente ya había indicado para esta misma patente.
@@ -270,7 +271,7 @@
       const p = plate.normalize(input.value);
       if (!/^[A-Z0-9]{6}$/.test(p)) { input.setAttribute('aria-invalid', 'true'); status.textContent = 'Escribe una patente chilena, como BBBB12 o AB1234.'; input.focus(); return; }
       input.value = p; go.disabled = true; status.textContent = 'Identificando tu vehículo…';
-      const r = await identify(p, { source, valid: () => plate.normalize(input.value) === p });
+      const r = await identify(p, { source, valid: () => input.isConnected && input.closest('dialog')?.open !== false && plate.normalize(input.value) === p });
       go.disabled = false; if (!r) { status.textContent = ''; return; }
       status.textContent = r.found ? '' : r.message; onDone?.(r);
     });
@@ -301,14 +302,20 @@
         f('smVehBrand', 'Marca', { maxlength: 60, placeholder: 'Ej.: Toyota', value: v?.brand || '' }),
         f('smVehModel', 'Modelo', { maxlength: 60, placeholder: 'Ej.: Yaris', value: v?.model || '' }),
         f('smVehYear', 'Año', { type: 'number', min: 1950, max: new Date().getFullYear() + 1, inputmode: 'numeric', placeholder: 'Ej.: 2019', value: v?.year || '' }),
-        f('smVehEngine', 'Motor (opcional)', { maxlength: 60, placeholder: 'Ej.: 1.5 bencina', value: v?.engine || '' })),
+        f('smVehEngine', 'Motor (opcional)', { maxlength: 60, placeholder: 'Ej.: 1.5 bencina', value: v?.engine || '' }),
+        f('smVehVersion', 'Versión (opcional)', { maxlength: 60, placeholder: 'Ej. GLX', value: v?.version || '' }),
+        f('smVehFuel', 'Combustible (opcional)', { maxlength: 60, placeholder: 'Ej. Bencina', value: v?.fuel || '' })),
+      known && v?.plate ? el('p', { class: 'sm2-help', text: 'Si cambias la marca o el modelo, se desvinculará la patente. Revisa también el año, motor y versión.' }) : null,
       accountBox, status, el('button', { type: 'submit', class: 'button button-outline', text: 'Guardar estos datos' }));
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const val = id => form.querySelector(id).value.trim(), y = form.querySelector('#smVehYear');
       if (!val('#smVehBrand')) { status.textContent = 'Escribe la marca.'; form.querySelector('#smVehBrand').focus(); return; }
       if (y.value && !y.checkValidity()) { status.textContent = 'Revisa el año.'; y.focus(); return; }
-      vehicle.set({ plate: v?.plate || '', brand: val('#smVehBrand'), model: val('#smVehModel'), year: y.value, engine: val('#smVehEngine') });
+      const changed = (prior, key) => prior && prior.toLowerCase() !== val(key).toLowerCase();
+      const other = changed(v?.brand, '#smVehBrand') || changed(v?.model, '#smVehModel');
+      vehicle.set({ plate: other ? '' : v?.plate || '', brand: val('#smVehBrand'), model: val('#smVehModel'), year: y.value,
+        engine: val('#smVehEngine'), version: val('#smVehVersion'), fuel: val('#smVehFuel') });
       track('vehicle_saved', { has_year: !!y.value });
       if (form.querySelector('#smVehAccount').checked) await saveToAccount(vehicle.get(), status);
       paintVehicleDialog(); vDialog.querySelector('.button-primary')?.focus(); toast('Vehículo guardado: ' + vehicle.label());
@@ -361,7 +368,7 @@
       if (v) bar.replaceChildren(plateTag(v) || svg('car'), el('strong', { text: known ? vehicle.label(v) : 'Patente guardada' }), el('button', { type: 'button', class: 'enlace', text: 'Cambiar', onclick: () => openVehicle() }));
       else bar.replaceChildren( // en teléfono basta un botón: el formulario completo se abre encima
         el('button', { type: 'button', class: 'mi-vehiculo-boton', onclick: () => openVehicle() }, svg('car'), 'Mi vehículo'),
-        plateForm({ id: 'barraPatente', source: 'tienda', button: 'Usar', quiet: true, label: 'Busca para tu vehículo', onDone: r => { if (!r.found) openVehicle({ note: r.message }); } }));
+        plateForm({ id: 'barraPatente', source: 'tienda', button: 'Usar', quiet: true, label: 'Revisa compatibilidad por patente', onDone: r => { if (!r.found) openVehicle({ note: r.message }); } }));
     }
   }
 
@@ -430,6 +437,9 @@
     t.addEventListener('click', () => { document.documentElement.classList.add('sm2-theme-anim'); setTimeout(() => document.documentElement.classList.remove('sm2-theme-anim'), 450); }, true);
   }
 
+  window.addEventListener('storage', e => {
+    if (e.key === KEYS.vehicle || e.key === null) { ++vehicleRevision; emit('sm:vehicle', vehicle.get()); }
+  });
   window.SM = { plate, vehicle, openVehicle, identify, lookupPlate, plateTag, plateForm, track, wa, searchCandidates, isTerm, deaccent, history, favs, compare, toast, money, el, svg, read, write, supa, accountSession };
   function init() {
     renderVehicleBars(); bottomNav(); smoothTheme(); document.addEventListener('sm:vehicle', renderVehicleBars);

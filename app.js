@@ -55,7 +55,7 @@ function refreshCategoryButtons(){
 }
 /* Nombre del producto sin cortar códigos ni medidas («5W-30», «6PK-1195») al final de la línea. */
 function productName(name){return name.split(/(\s+)/).map(w=>{if(!/-/.test(w)||!/\d/.test(w)||w.length>17)return w;const s=document.createElement('span');s.className='sin-corte';s.textContent=w;return s})}
-function mapProduct(p){return {id:p.id,name:p.name,category:p.category,details:p.details||'',price:p.price_clp,imagePath:p.image_path,quoteOnly:p.quote_only===true,stock:Number.isInteger(p.stock)?p.stock:null,oem:typeof p.oem==='string'?p.oem.trim().slice(0,60):'',fitStatus:p.fit_status==='incompatible'?'incompatible':null};}
+function mapProduct(p){return {id:p.id,name:p.name,category:p.category,details:p.details||'',price:p.price_clp,imagePath:p.image_path,quoteOnly:p.quote_only===true,stock:Number.isInteger(p.stock)?p.stock:null,oem:typeof p.oem==='string'?p.oem.trim().slice(0,60):'',applications:Array.isArray(p.applications)?p.applications:null,rulesError:!!p.rulesError};}
 function validProduct(p){return /^[a-z0-9-]{3,50}$/.test(p.id)&&Number.isInteger(p.price_clp)&&p.price_clp>0;}
 function validCatalogItem(p){return p.quote_only===true ? /^consulta-[0-9]{4}$/.test(p.id)&&typeof p.name==='string'&&p.price_clp===null : validProduct(p);}
 function quoteHref(p){const u=new URL('index.html',location.href);u.searchParams.set('producto',p.id);u.searchParams.set('repuesto',p.name);u.hash='cotizar';return u.href;}
@@ -143,7 +143,16 @@ function renderCart(){
      const row=document.createElement('div');row.className='cart-line';row.dataset.id=p.id;
      const thumb=document.createElement('img');thumb.src=photoForProduct(p);thumb.alt='';thumb.width=72;thumb.height=72;thumb.loading='lazy';
      const info=document.createElement('div');info.className='cart-line-info';
-     const name=document.createElement('strong');name.append(...productName(p.name));const unit=document.createElement('small');unit.textContent=money(p.price)+' cada uno';info.append(name,unit,quantityControl(p));
+     const name=document.createElement('strong');name.append(...productName(p.name));const unit=document.createElement('small');unit.textContent=money(p.price)+' cada uno';info.append(name,unit);
+     const car=window.SM?.vehicle.get();
+     if(car&&(car.brand||car.model)&&window.SMCompat){
+       const result=window.SMCompat.assess(p,car);
+       if(result){
+         const status=document.createElement('small');status.className='sm2-badge sm2-badge-'+result.kind;
+         status.textContent=result.text;status.title=result.hint;info.append(status);
+       }
+     }
+     info.append(quantityControl(p));
      const right=document.createElement('div');right.className='line-total';const price=document.createElement('span');price.textContent=money(p.price*p.qty);
      const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='Eliminar';remove.setAttribute('aria-label','Eliminar del carrito: '+p.name);
      remove.addEventListener('click',()=>{delete cart[p.id];saveCart();$('#cartClose')?.focus()});right.append(price,remove);
@@ -163,7 +172,23 @@ function renderCart(){
  document.dispatchEvent(new CustomEvent('sm:cart',{detail:{count}}));
 }
 let focusBeforeCart=null;
-function openOverlay(type){if(type!=='cart')return;const backdrop=$('#dialogBackdrop'),panel=$('#cartPanel');if(!panel)return;focusBeforeCart=document.activeElement;backdrop.classList.add('open');document.body.style.overflow='hidden';panel.inert=false;panel.classList.add('open');panel.setAttribute('aria-hidden','false');$('#cartClose').focus()}
+async function refreshCartChecks(){
+ const items=cartLines().filter(p=>!p.quoteOnly);
+ if(!window.SMCompat||!window.SM?.vehicle.get()||!items.length)return;
+ const ids=items.map(p=>p.id).filter(id=>/^[a-z0-9-]{3,50}$/.test(id));
+ if(!ids.length)return;
+ try{
+   const rows=await catalogRequest('sm_vehicle_applications?select=product_id,product_name,brand,model,year_from,year_to,engine,version,verdict,source,reference&enabled=eq.true&product_id=in.('+ids.join(',')+')');
+   if(!Array.isArray(rows)||rows.length>=1000)throw Error('Datos incompletos');
+   for(const p of items){
+     const target=cartProducts.get(p.id);
+     if(target?.name!==p.name)continue;
+     target.applications=rows.filter(r=>r.product_id===p.id&&r.product_name===p.name);target.rulesError=false;
+   }
+ }catch{for(const p of items){const target=cartProducts.get(p.id);if(target)target.rulesError=true}}
+ renderCart();
+}
+function openOverlay(type){if(type!=='cart')return;renderCart();refreshCartChecks();const backdrop=$('#dialogBackdrop'),panel=$('#cartPanel');if(!panel)return;focusBeforeCart=document.activeElement;backdrop.classList.add('open');document.body.style.overflow='hidden';panel.inert=false;panel.classList.add('open');panel.setAttribute('aria-hidden','false');$('#cartClose').focus()}
 function closeOverlay(){const backdrop=$('#dialogBackdrop'),panel=$('#cartPanel');if(!panel||!panel.classList.contains('open'))return;backdrop.classList.remove('open');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');panel.inert=true;document.body.style.overflow='';if(focusBeforeCart?.isConnected)focusBeforeCart.focus()}
 
 /* Un enlace a una sección (index.html#cotizar) se mantiene en su lugar mientras el catálogo termina de cargar.
@@ -424,7 +449,11 @@ if(quote)quote.addEventListener('submit',async e=>{
    const receipt={reference:String(result.reference||'').slice(0,60),createdAt:Date.now()};
    try{sessionStorage.setItem('solucar-cotizacion-ultima',JSON.stringify({fp,at:Date.now()}))}catch{}
    window.SM?.track('quote_submitted',{with_vehicle:!!vData});
-   if($('#quoteSaveVehicle')?.checked&&window.SM){const c=vData||{};window.SM.vehicle.set({plate:payload.patente,brand:c.marca||window.SM.vehicle.get()?.brand||'',model:c.modelo||window.SM.vehicle.get()?.model||'',year:/^\d{4}$/.test(String(c.anio))?c.anio:window.SM.vehicle.get()?.year||null,engine:c.motor||''})}
+   if($('#quoteSaveVehicle')?.checked&&window.SM){
+     const prior=window.SM.vehicle.get(),c=vData;
+     const info=c?{brand:c.marca||'',model:c.modelo||'',year:/^\d{4}$/.test(String(c.anio))?c.anio:null,engine:c.motor||'',version:c.version||'',fuel:c.combustible||''}:prior?.plate===payload.patente?prior:{};
+     window.SM.vehicle.set({...info,plate:payload.patente});
+   }
    const receiptKey='solucar-cotizacion-recibida-v20';
    let opened=false;
    if(confirmationTab && !confirmationTab.closed){
@@ -459,6 +488,7 @@ const contact=$('#contactForm');if(contact)contact.addEventListener('submit',e=>
 /* La tienda, la vitrina de la portada, la ficha, el buscador, el comparador y los favoritos están en catalogo.js. */
 function initializeApp(){
  setupUI();
+ document.addEventListener('sm:vehicle',()=>{renderCart();if($('#cartPanel')?.classList.contains('open'))refreshCartChecks()});
  setupMailForms();
  if(typeof setupCatalogo==='function')setupCatalogo();
  setupQuoteHelpers();
