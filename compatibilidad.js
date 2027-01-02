@@ -325,7 +325,27 @@
    const state=assessCatalog(p,v);
    return state&&root?.SMManual?root.SMManual.combine(p,v,family(p.name),state):state;
  }
- const api={assess,family,question,reviewMR,matchMR,modelForSearch,compareEngine,fitDetails,alternative,partQuestion};
+ // Qué se muestra cuando el cliente ya indicó su vehículo:
+ //  'si'        la ficha confirma la pieza
+ //  'confirmar' la ficha o el manual incluyen ese modelo y año, pero falta un dato (motor, versión…)
+ //  'cuidado'   limpieza: no depende del modelo
+ //  null        no se muestra (incompatible, fuera de años o sin ficha para ese vehículo)
+ function group(p,v){
+   const st=assess(p,v);
+   if(!st)return null;
+   if(st.kind==='ok')return 'si';
+   if(st.level==='superficie')return 'cuidado';
+   if(st.kind!=='warn'||st.level!=='parcial')return null;
+   if(st.manual)return st.manual.match?'confirmar':null;
+   if(p.mr)return (p.mr.applications||[]).some(a=>{const m=matchMR(a,v);return m&&!m.conflicts.length&&(m.inYears||!validYear(v.year))})?'confirmar':null;
+   return (Array.isArray(p.applications)?p.applications:[]).some(r=>r?.verdict==='fits'&&match(r,v))?'confirmar':null;
+ }
+ // Nombres para buscar en las fichas: el del registro y, si no hay, sin la versión del final («ACCENT GL» → «accent»).
+ function modelNames(v){
+   const words=modelForSearch(v).split(' ').filter(Boolean);
+   return words.map((_,i)=>words.slice(0,words.length-i).join(' '));
+ }
+ const api={assess,group,modelNames,family,question,reviewMR,matchMR,modelForSearch,compareEngine,fitDetails,alternative,partQuestion};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.SMCompat=api;
 })(typeof window!=='undefined'?window:null);

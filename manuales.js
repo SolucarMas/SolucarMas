@@ -108,7 +108,7 @@
        listed.length?'Coincide el tipo '+name+'. Verifica la potencia y la tecnología de la luz.':'La '+name+' no figura en las posiciones de la tabla. Esta comparación solo cubre los faros indicados.';
      if(!listed.length&&ad&&adKnown)return {...result('No compatible con estos faros',hint,rows,{question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}}),kind:'bad',level:'incompatible'};
      return result(ad&&!adKnown?'Verifica la serie AD':compatible.length?'Coincide para una posición':'Revisar tipo de faro',
-       (ad&&!adKnown?'Datos de la serie AD. ':'')+hint,rows,{question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}});
+       (ad&&!adKnown?'Datos de la serie AD. ':'')+hint,rows,{match:compatible.length>0,question:{label:'¿Qué luz vas a cambiar?',choices:positions.map(x=>x[0]),compare}});
    }
    let out;
    if(part==='light'&&ad&&spec.layout==='ad'){
@@ -119,17 +119,17 @@
      out=result(adKnown?'H7 solo para luz alta en A, B y C':'Verifica si es la serie AD',
        (adKnown?'':'Estos datos corresponden al Elantra AD. ')+'La H7 no corresponde a la luz baja de esta edición. '+extra,
        [['Alta · A, B y C',high[0]+' · '+high[1]+' W'],['Baja · A y B',low[0]+' · '+low[1]+' W'],['Baja · C',low[2]+' · '+low[3]+' W'],['Alta y baja · D',shared[0]+' · '+shared[1]+' W']],
-       {question:{label:'¿Qué luz vas a cambiar?',choices:['Baja','Alta','Faro combinado'],compare:x=>x==='Alta'?['parcial','En el AD con faros A, B o C, la luz alta usa H7 de 55 W. '+extra]:['incompatible',x==='Baja'?'La H7 no sirve para la luz baja de los faros AD indicados.':'El faro AD tipo D usa una D8S para ambas luces. No usa H7.']}});
+       {match:true,question:{label:'¿Qué luz vas a cambiar?',choices:['Baja','Alta','Faro combinado'],compare:x=>x==='Alta'?['parcial','En el AD con faros A, B o C, la luz alta usa H7 de 55 W. '+extra]:['incompatible',x==='Baja'?'La H7 no sirve para la luz baja de los faros AD indicados.':'El faro AD tipo D usa una D8S para ambas luces. No usa H7.']}});
    }else if(part==='light'&&!ad&&spec.layout==='led'){
      out=result('El manual indica faros LED','Esta H7 halógena no sirve en los faros LED de fábrica indicados en la tabla. Si tu versión trae otro conjunto óptico, verifica su referencia.',[['Faros originales','LED']]);
    }else if(part==='light'&&!ad&&spec.layout==='halogen'&&spec.low&&spec.high){
      const [code,w]=spec.low,[h1,w1,h2,w2]=spec.high;
      out=result('Revisa los faros halógenos',code==='H7'?'La luz baja halógena indica H7. Verifica la potencia del producto.':'La H7 no figura en las posiciones halógenas de esta tabla. Comprueba si llevas luces diurnas de fábrica.',
-       [['Baja',code+' · '+w+' W'],['Alta sin luz diurna',h1+' · '+w1+' W'],['Alta con luz diurna',h2+' · '+w2+' W']]);
+       [['Baja',code+' · '+w+' W'],['Alta sin luz diurna',h1+' · '+w1+' W'],['Alta con luz diurna',h2+' · '+w2+' W']],{match:[code,h1,h2].includes('H7')});
    }else if(part==='coolant'&&['FL-22','EG'].includes(spec.code)){
      out=result('Refrigerante por confirmar','La ficha del producto no acredita esta especificación. Revisa la etiqueta antes de comprar.',[['Manual',spec.code==='EG'?'Etilenglicol para radiador de aluminio':'Tipo FL-22']]);
    }else if(spec.grade===part&&/W-/.test(part)){
-     out=result('Grado citado en el manual','El grado aparece entre las opciones de la edición. La selección depende del motor, la temperatura y las normas del fabricante. La ficha del aceite no acredita todas esas condiciones.',[['Viscosidad','SAE '+part]]);
+     out=result('Grado citado en el manual','El grado aparece entre las opciones de la edición. La selección depende del motor, la temperatura y las normas del fabricante. La ficha del aceite no acredita todas esas condiciones.',[['Viscosidad','SAE '+part]],{match:true});
    }
    if(!out)return base;
    if(ad&&!adKnown&&part!=='light')out.hint='Confirma que sea un Elantra AD. '+out.hint;

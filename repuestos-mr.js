@@ -35,15 +35,14 @@ window.SMMR = (()=>{
    el('mrAll').href='tienda.html'+(q?'?q='+encodeURIComponent(q):'');
    el('mrCounter').textContent=Number.isInteger(n)?num(n):'';
  }
+ const wrap=p=>({id:'mr-'+p.sku,name:p.name,category:findFamily(p)?.[1]||'Repuestos',price_clp:null,quote_only:true,mr:p});
  async function listing({q='',category='',offset=0,fit=null}={}){
    const filter=families.find(a=>a[1]===category);
    if(retailOnly()||category&&!filter)return {total:0,items:[]};
    const term=[q,fit?.engine].filter(Boolean).join(' ');
    const result=await request({q:term,f:filter?.[0]||'',make:fit?.brand||'',model:window.SMCompat?.modelForSearch(fit)||fit?.model||'',yr:fit?.year||0,off:Math.floor(offset/48)*12});
    if(!Array.isArray(result?.items)||!Number.isInteger(result.total))throw Error('Referencias no disponibles');
-   return {total:result.total,items:result.items.map(p=>({
-     id:'mr-'+p.sku,name:p.name,category:findFamily(p)?.[1]||'Repuestos',price_clp:null,quote_only:true,mr:p
-   }))};
+   return {total:result.total,items:result.items.map(wrap)};
  }
  function imageFor(p,gallery=false){
    return window.SMImagenMR.image(p,{gallery});
@@ -249,7 +248,7 @@ window.SMMR = (()=>{
    input.value=(params.get('q')||'').slice(0,100);input.placeholder='Busca repuesto, código o modelo';
    for(const [key,label] of families)family.add(new Option(label,key));
    family.value=families.some(a=>a[0]===params.get('familia'))?params.get('familia'):'';
-   only.checked=params.get('vehiculo')==='1'&&known(vehicle());
+   only.checked=onlyMine();
    let serial=0,timer,offset=0,expanded=false;
    const renderIndex=indexTopics(family);
    const focusResults=()=>{el('mrResults').focus({preventScroll:true});el('mrResults').scrollIntoView({block:'start'})};
@@ -265,11 +264,11 @@ window.SMMR = (()=>{
      expand.setAttribute('aria-expanded',String(expanded));expand.textContent=expanded?'Ver menos categorías':'Ver las '+tiles.length+' categorías';
    };
    function sync(q,v){
-     if(!known(v))only.checked=false;
+     only.checked=onlyMine();
      el('mrMatches').hidden=!known(v);
      bridge(q);
-     el('mrReset').hidden=!q&&!family.value&&!only.checked;
-     const label=family.value?family.selectedOptions[0].textContent:'Todas las referencias';
+     el('mrReset').hidden=!q&&!family.value;
+     const label=family.value?family.selectedOptions[0].textContent:only.checked?'Repuestos para tu vehículo':'Todas las referencias';
      el('mrResultTitle').textContent=q?'Resultados para «'+q+'»':label;
      const url=new URL(partUrl,location.href);
      if(q)url.searchParams.set('q',q);if(family.value)url.searchParams.set('familia',family.value);
@@ -283,17 +282,20 @@ window.SMMR = (()=>{
      if(!more){offset=0;sync(q,v);grid.replaceChildren();next.hidden=true}
      grid.setAttribute('aria-busy','true');status.textContent='Buscando referencias…';next.disabled=true;
      try{
-       const result=await request({q,f:family.value,...(only.checked?args(v):{}),off:offset});
+     if(only.checked){
+       const r=await searchMine({q,category:family.value?family.selectedOptions[0].textContent:'',partsOnly:true});if(ticket!==serial)return;
+       grid.replaceChildren(...mineNodes(r,{card:p=>card(p.mr,v,'h3',true),q:q||(family.value?family.selectedOptions[0].textContent:'')}));
+       el('mrCounter').textContent=num(r.parts);next.hidden=true;
+       status.textContent=(r.parts===1?'1 repuesto':num(r.parts)+' repuestos')+' para '+carName()+'.'+(r.partial?' '+r.partial:'');
+       return;
+     }
+     const result=await request({q,f:family.value,off:offset});
        if(ticket!==serial)return;
        const {total,items}=result;
        if(!Array.isArray(items)||!Number.isInteger(total))throw Error();
-       if(only.checked&&known(v)){
-         const rank={ok:4,warn:3,unknown:2,neutral:1,bad:0};
-         items.sort((a,b)=>rank[review(b,v).kind]-rank[review(a,v).kind]);
-       }
        const cards=items.map(p=>card(p,v,'h3',true));grid.append(...cards);offset+=cards.length;
        el('mrCounter').textContent=num(total);next.hidden=offset>=total||!items.length;
-       status.textContent=total?'Mostrando '+num(offset)+' de '+num(total)+(total===1?' referencia':' referencias')+(only.checked?' · Coincidencias orientativas por vehículo':''):'Sin fichas para estos filtros. Podemos buscar el repuesto por encargo.';
+       status.textContent=total?'Mostrando '+num(offset)+' de '+num(total)+(total===1?' referencia':' referencias'):'Sin fichas para estos filtros. Podemos buscar el repuesto por encargo.';
        if(!total){const box=element('div','mr-empty');box.append(quote([q,family.value?family.selectedOptions[0].textContent:''].filter(Boolean).join(' · '),'Cotizar por patente'));grid.append(box)}
        if(more)cards[0]?.querySelector('button')?.focus();
      }catch{
@@ -303,14 +305,22 @@ window.SMMR = (()=>{
      }finally{if(ticket===serial){grid.setAttribute('aria-busy','false');next.disabled=false}}
    }
    expand.addEventListener('click',()=>{expanded=!expanded;drawTiles()});
-   family.addEventListener('change',()=>{input.value='';load()});only.addEventListener('change',()=>load());
-   document.addEventListener('sm:vehicle',()=>{if(!known(vehicle()))only.checked=false;load()});
+   family.addEventListener('change',()=>{input.value='';load()});only.addEventListener('change',()=>changeMode(!only.checked));
+   document.addEventListener('sm:vehicle',()=>{family.value='';load()});
+   document.addEventListener('sm:modo',()=>load());
+   document.addEventListener('sm:manual',()=>{if(only.checked)load()});
    next.addEventListener('click',()=>load(true));
-   el('mrReset').addEventListener('click',()=>{input.value='';family.value='';only.checked=false;load()});
+   el('mrReset').addEventListener('click',()=>{input.value='';family.value='';load()});
    input.addEventListener('input',()=>{clearTimeout(timer);++serial;family.value='';timer=setTimeout(()=>load(),290)});
    input.form.addEventListener('submit',e=>{e.preventDefault();input.blur();load();focusResults()});
    load();if(input.value||family.value)requestAnimationFrame(focusResults);
    return true;
  }
- return {start,bridge,listing,card,showPart,categories,retailOnly,imageFor};
+ // Una página de fichas del proveedor, con la misma forma que usa el catálogo.
+ async function parts({q='',f='',make='',model='',yr=0,off=0}={}){
+   const r=await request({q,f,make,model,yr,off});
+   if(!Array.isArray(r?.items)||!Number.isInteger(r.total))throw Error('Referencias no disponibles');
+   return {total:r.total,items:r.items.map(wrap)};
+ }
+ return {PAGE:12,parts,start,bridge,listing,card,showPart,categories,retailOnly,imageFor};
 })();

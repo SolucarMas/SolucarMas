@@ -823,6 +823,14 @@ html[data-theme=dark] .pay-foto .tr{stroke:#cc0c14}html[data-theme=dark] .pay-fo
  .fit-opciones button{min-height:44px}
  .mas-filtros summary{white-space:normal;text-align:center;line-height:1.2}
 }
+/* Catálogo filtrado por vehículo: grupos de tarjetas */
+.grilla-grupo{grid-column:1/-1;display:grid;gap:6px;justify-items:start}
+.grilla-grupo>p{color:var(--tinta-2)}
+.grupo-titulo{margin:0;font:700 clamp(1.4rem,1.9vw,1.75rem)/1.12 var(--titulo);overflow-wrap:anywhere}
+.grupo-motor{display:grid;gap:9px;margin-top:8px;padding:14px 16px;border-radius:var(--r2);background:var(--fondo-2)}
+.grupo-motor small{color:var(--tinta-2);font-size:.94rem;line-height:1.35}
+.fit-resumen .fit-acciones{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:4px 18px}
+@media(max-width:520px){#fitOverview.fit-modo{display:none}.fit-resumen .fit-acciones{flex-basis:100%;padding-left:32px}.fit-resumen .fit-acciones .enlace{margin-left:0;min-height:44px}}
 .cart-line-info .sm2-badge-ok{color:var(--ok)}.cart-line-info .sm2-badge-bad{color:var(--error)}.cart-line-info .sm2-badge-warn{color:var(--aviso)}
 
 /* Especificaciones consultadas en el manual */
